@@ -1,0 +1,78 @@
+import { useCallback, useEffect, useReducer, useState } from 'react';
+import { ordersApi } from './api';
+import { AUTO_REJECT_SECS, type DeclineReason, type Order } from './types';
+
+type Action =
+  | { type: 'loaded'; orders: Order[] }
+  | { type: 'tick' }
+  | { type: 'patch'; id: string; patch: Partial<Order> };
+
+function reducer(state: Order[], action: Action): Order[] {
+  switch (action.type) {
+    case 'loaded':
+      return action.orders;
+    case 'patch':
+      return state.map((o) => (o.id === action.id ? { ...o, ...action.patch } : o));
+    case 'tick': {
+      if (!state.some((o) => o.status === 'incoming')) return state;
+      // Each incoming order has its own independent timer (FR-135). The server is authoritative;
+      // this client tick only drives the countdown display and a local auto-reject preview.
+      return state.map((o) => {
+        if (o.status !== 'incoming') return o;
+        const elapsedSecs = o.elapsedSecs + 1;
+        if (elapsedSecs >= AUTO_REJECT_SECS) {
+          return { ...o, elapsedSecs, status: 'declined', declineReason: 'Auto-rejected: no response within 5 minutes' };
+        }
+        return { ...o, elapsedSecs };
+      });
+    }
+    default:
+      return state;
+  }
+}
+
+export function useOrders(storeId: string) {
+  const [orders, dispatch] = useReducer(reducer, []);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    ordersApi.list(storeId).then((list) => {
+      if (!active) return;
+      dispatch({ type: 'loaded', orders: list });
+      setLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [storeId]);
+
+  useEffect(() => {
+    const t = window.setInterval(() => dispatch({ type: 'tick' }), 1000);
+    return () => window.clearInterval(t);
+  }, []);
+
+  // Optimistic updates. TODO: on a 409 Conflict, refetch and show an inline error (FR-126, FR-129).
+  const accept = useCallback((id: string) => {
+    dispatch({ type: 'patch', id, patch: { status: 'accepted' } });
+    void ordersApi.accept(id);
+  }, []);
+
+  const decline = useCallback((id: string, reason: DeclineReason) => {
+    dispatch({ type: 'patch', id, patch: { status: 'declined', declineReason: `Declined: ${reason}` } });
+    void ordersApi.decline(id, reason);
+  }, []);
+
+  const markReady = useCallback((id: string) => {
+    dispatch({ type: 'patch', id, patch: { status: 'ready' } });
+    void ordersApi.ready(id);
+  }, []);
+
+  const complete = useCallback((id: string) => {
+    dispatch({ type: 'patch', id, patch: { status: 'completed' } });
+    void ordersApi.complete(id);
+  }, []);
+
+  return { orders, loading, accept, decline, markReady, complete };
+}

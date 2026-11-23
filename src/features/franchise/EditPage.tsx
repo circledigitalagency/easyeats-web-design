@@ -1,0 +1,161 @@
+import { useEffect, useRef, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import PageHeader from '../../components/PageHeader';
+import Notice from '../../components/ui/Notice';
+import TextField from '../../components/ui/TextField';
+import { franchiseApi } from './api';
+import { ReadOnlyField, SelectField } from './fields';
+import FranchisePicture from './FranchisePicture';
+import { formatStamp } from './format';
+import { ACCOUNT_TYPES, FOOD_TYPES, type CoreFields, type Franchise } from './types';
+import { useBanks, useFranchises } from './useFranchises';
+import { pictureProblem, validateCore } from './validate';
+
+const BTN = 'inline-flex min-h-[48px] items-center justify-center rounded-xl px-6 text-[15px] font-bold disabled:cursor-not-allowed';
+const FAILED = 'Something went wrong. Your information has been kept — please try again.';
+const KEYS: (keyof CoreFields)[] = ['restaurantName', 'foodType', 'address', 'companyName', 'companyAddress', 'regNo', 'taxNo', 'bankId', 'accountNo', 'accountType'];
+
+export default function EditPage() {
+  const { id } = useParams();
+  const { data, error } = useFranchises();
+  const f = data?.find((x) => x.id === id);
+
+  return (
+    <>
+      <PageHeader title="Edit franchise" description={f ? `${f.name}. Changes only apply to this franchise. Last updated ${formatStamp(f.updatedAt)}.` : undefined} />
+      <div className="px-4 py-6 sm:px-8">
+        {error ? (
+          <Notice>{error}</Notice>
+        ) : !data ? (
+          <p className="py-16 text-center text-sm text-ink-muted">Loading…</p>
+        ) : !f ? (
+          <Notice>We could not find that franchise.</Notice>
+        ) : f.status !== 'active' ? (
+          <Notice tone="warn">Details can be edited once the franchise is approved.</Notice>
+        ) : (
+          <Form key={f.id} f={f} />
+        )}
+      </div>
+    </>
+  );
+}
+
+function Form({ f }: { f: Franchise }) {
+  const navigate = useNavigate();
+  const { banks, failed: banksFailed, retry } = useBanks();
+  const [v, setV] = useState<CoreFields>(() => Object.fromEntries(KEYS.map((k) => [k, f.details[k]])) as unknown as CoreFields);
+  const [tried, setTried] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+  // undefined = leave the picture as it is, File = replace it, null = go back to the placeholder.
+  const [picture, setPicture] = useState<File | null | undefined>(undefined);
+  const [preview, setPreview] = useState<string | undefined>(undefined);
+  const [pictureError, setPictureError] = useState('');
+  const fileInput = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (!(picture instanceof File)) return setPreview(undefined);
+    const url = URL.createObjectURL(picture);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [picture]);
+  const shownPicture = picture === null ? undefined : (preview ?? f.image);
+  const errors = validateCore(KEYS, v, banks);
+  const set = (patch: Partial<CoreFields>) => (setV((x) => ({ ...x, ...patch })), setFailed(false));
+  const e = (k: keyof CoreFields) => (tried ? errors[k] : undefined);
+  const text = (k: keyof CoreFields, label: string, optional = false) => <TextField label={optional ? `${label} (optional)` : label} value={v[k]} onChange={(x) => set({ [k]: x })} error={e(k)} />;
+  const bank = banks.find((b) => b.id === v.bankId);
+
+  async function save() {
+    setTried(true);
+    if (Object.keys(errors).length) return;
+    setSaving(true);
+    setFailed(false);
+    try {
+      await franchiseApi.updateDetails(f.id, { ...v, restaurantName: v.restaurantName.trim(), address: v.address.trim() });
+      if (picture !== undefined) await franchiseApi.setImage(f.id, picture);
+      navigate('/franchise', { state: { toast: 'Franchise details updated successfully.' } });
+    } catch {
+      setFailed(true);
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="flex max-w-[760px] flex-col gap-5">
+      {failed && <Notice>{FAILED}</Notice>}
+
+      <section aria-label="Owners" className="flex flex-col gap-2">
+        <h3 className="m-0 font-heading text-lg font-bold tracking-tight">Owners</h3>
+        <Notice tone="info">Owners can't be changed here. Each owner updates their own details from their EasyEats account.</Notice>
+      </section>
+
+      <section aria-label="Picture" className="flex flex-col gap-2">
+        <h3 className="m-0 font-heading text-lg font-bold tracking-tight">Picture</h3>
+        <div className="flex items-center gap-4">
+          <FranchisePicture src={shownPicture} name={v.restaurantName} className="h-24 w-24" />
+          <div className="flex flex-col items-start gap-1">
+            <input
+              ref={fileInput}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="sr-only"
+              aria-label="Upload picture"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const p = pictureProblem(file);
+                setPictureError(p ?? '');
+                if (!p) (setPicture(file), setFailed(false));
+                e.target.value = '';
+              }}
+            />
+            <button type="button" onClick={() => fileInput.current?.click()} className="min-h-[44px] rounded-xl border border-[#D9D1C5] bg-white px-4 text-sm font-bold hover:bg-page">
+              {shownPicture ? 'Change picture' : 'Upload picture'}
+            </button>
+            {shownPicture && (
+              <button type="button" onClick={() => (setPicture(null), setPictureError(''))} className="min-h-[44px] px-1 text-sm font-bold text-bad hover:underline">
+                Remove picture
+              </button>
+            )}
+            <span className="text-[13px] text-ink-muted">Square works best. JPG, PNG or WebP, up to 5 MB. It is cropped to a square.</span>
+            {pictureError && <span role="alert" className="text-[13px] font-medium text-bad">{pictureError}</span>}
+          </div>
+        </div>
+      </section>
+
+      <h3 className="m-0 mt-2 font-heading text-lg font-bold tracking-tight">Franchise</h3>
+      {text('restaurantName', 'Restaurant name')}
+      <SelectField label="Type of food" value={v.foodType} onChange={(x) => set({ foodType: x })} options={FOOD_TYPES.map((t) => ({ value: t, label: t }))} error={e('foodType')} />
+      {text('address', 'Street address')}
+
+      <h3 className="m-0 mt-2 font-heading text-lg font-bold tracking-tight">Business</h3>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {text('companyName', 'Company name')}
+        {text('companyAddress', 'Company address')}
+        {text('regNo', 'Company registration number')}
+        {text('taxNo', 'Tax number', true)}
+        <SelectField label="Bank" value={v.bankId} onChange={(x) => set({ bankId: x })} options={banks.map((b) => ({ value: b.id, label: b.name }))} placeholder="Select your bank" error={e('bankId')} />
+        <ReadOnlyField label="Branch code" value={bank?.branchCode ?? '—'} hint="Filled in from your bank. You cannot edit it." />
+        {text('accountNo', 'Account number')}
+        <SelectField label="Account type" value={v.accountType} onChange={(x) => set({ accountType: x })} options={ACCOUNT_TYPES.map((t) => ({ value: t, label: t }))} error={e('accountType')} />
+      </div>
+      {banksFailed && (
+        <Notice>
+          We could not load the list of banks, so banking details cannot be changed right now.{' '}
+          <button type="button" onClick={retry} className="font-bold underline">
+            Retry
+          </button>
+        </Notice>
+      )}
+
+      <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
+        <button type="button" onClick={() => navigate('/franchise')} disabled={saving} className={`${BTN} border border-[#D9D1C5] bg-white hover:bg-page`}>
+          Cancel
+        </button>
+        <button type="button" onClick={save} disabled={saving} className={`${BTN} bg-brand text-brand-ink hover:bg-[#D9731A] disabled:bg-[#E4E0DA] disabled:text-[#8A8178]`}>
+          {saving ? 'Saving…' : 'Save changes'}
+        </button>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,64 @@
+import CtaPanels from './CtaPanels';
+import { EYEBROW, PAGE_X, usePageMeta } from './parts';
+
+const BELIEFS = [
+  { title: 'Meet people where they are', text: 'Most people already live in WhatsApp. Ordering dinner should happen where the conversation already is, not in one more app.' },
+  { title: 'Back local', text: 'Every restaurant, from a corner kota spot to a national franchise, deserves a simple way to reach hungry customers nearby.' },
+  { title: 'Keep it simple', text: 'No downloads for customers. Clear orders and clear payouts for restaurants. If something needs a manual, we have more work to do.' },
+];
+
+export default function AboutPage() {
+  usePageMeta('About EasyEats', 'EasyEats lets you order from your favourite local restaurants on WhatsApp, and gives restaurants a simple way to reach more customers. Now live in Johannesburg and surrounding areas.');
+  return (
+    <>
+      <section aria-labelledby="about-title" className="py-12 lg:py-16">
+        <div className={`${PAGE_X} flex flex-col gap-6`}>
+          <p className={EYEBROW}>About us</p>
+          <h1 id="about-title" className="m-0 max-w-[1000px] text-[clamp(30px,3.8vw,54px)] font-medium leading-[1.08] tracking-[-0.02em]">
+            Good food should be <span className="text-[#F4721E]">one message</span> away.
+          </h1>
+          <p className="m-0 max-w-[620px] text-[16px] leading-relaxed text-[#5F5F5F] lg:text-[18px]">
+            EasyEats lets you order from your favourite local restaurants on WhatsApp. No app to download and no account to make. Say hi, share your location, pick a restaurant and pay, all in one chat.
+          </p>
+        </div>
+      </section>
+
+      <section aria-labelledby="what-title" className="border-t border-[#E8E8E8] py-12 lg:py-14">
+        <div className={`${PAGE_X} grid gap-10 lg:grid-cols-[1fr_2fr] lg:gap-16`}>
+          <h2 id="what-title" className="m-0 text-[24px] font-medium tracking-tight sm:text-[28px]">What we do</h2>
+          <div className="grid gap-10 sm:grid-cols-2">
+            <div className="flex flex-col gap-3">
+              <h3 className="m-0 text-[18px] font-medium">For people who are hungry</h3>
+              <p className="m-0 text-[16px] leading-relaxed text-[#5F5F5F]">Order from local kota spots to big names. We show you what is open near you, and your order goes straight to the restaurant.</p>
+            </div>
+            <div className="flex flex-col gap-3">
+              <h3 className="m-0 text-[18px] font-medium">For restaurants</h3>
+              <p className="m-0 text-[16px] leading-relaxed text-[#5F5F5F]">We bring you more customers in your area, from a township spot to a franchise. You run orders, your menu, promotions and payouts from one simple portal.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="believe-title" className="bg-[#F5F5F5] py-12 lg:py-16">
+        <div className={PAGE_X}>
+          <p className={EYEBROW}>What we believe</p>
+          <h2 id="believe-title" className="m-0 mb-8 mt-2 text-[28px] font-bold leading-tight tracking-tight sm:text-[36px]">Three ideas we build on.</h2>
+          <ol className="m-0 grid list-none gap-6 p-0 lg:grid-cols-3 lg:gap-x-16">
+            {BELIEFS.map((b, i) => (
+              <li key={b.title} className="flex flex-col gap-3 bg-white p-6">
+                <span aria-hidden="true" className="flex h-11 w-11 items-center justify-center rounded-full bg-[#F4721E] text-[19px] font-bold text-white">
+                  {i + 1}
+                </span>
+                <h3 className="m-0 text-[19px] font-medium">{b.title}</h3>
+                <p className="m-0 text-[16px] leading-relaxed text-[#5F5F5F]">{b.text}</p>
+              </li>
+            ))}
+          </ol>
+          <p className="m-0 mt-8 text-[15px] text-[#5F5F5F]">Now live in Johannesburg and surrounding areas.</p>
+        </div>
+      </section>
+
+      <CtaPanels />
+    </>
+  );
+}
