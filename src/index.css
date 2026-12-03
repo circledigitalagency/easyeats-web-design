@@ -1,0 +1,28 @@
+@import "tailwindcss";
+@import "./design/styles/design.css";
+
+html, body, #root {
+  width: 100%;
+  min-height: 100%;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+img, svg, video, canvas {
+  max-width: 100%;
+}
+
+/* Google Places autocomplete dropdown renders on <body> outside
+   Radix Dialog portals. Radix modal dialogs set pointer-events:none
+   on <body>, so we must restore pointer-events on .pac-container
+   and ensure it sits above dialog overlays (z-50). */
+.pac-container {
+  z-index: 9999 !important;
+  pointer-events: auto !important;
+}

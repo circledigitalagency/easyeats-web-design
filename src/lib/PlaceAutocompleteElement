@@ -1,0 +1,40 @@
+import React, { useEffect, useRef } from "react";
+import { loadGoogleMaps } from "./loadGoogleMaps"; 
+
+export default function PlaceAutocomplete({ apiKey, onPlace }) {
+  const hostRef = useRef(null);
+
+  useEffect(() => {
+    let el = null;
+    let cancelled = false;
+
+    (async () => {
+      await loadGoogleMaps(apiKey);
+      if (cancelled || !hostRef.current) return;
+
+      el = new google.maps.places.PlaceAutocompleteElement({
+        includedRegionCodes: ["za"], 
+      });
+
+      el.placeholder = "Search address...";
+      hostRef.current.innerHTML = "";
+      hostRef.current.appendChild(el);
+
+      el.addEventListener("gmp-select", async ({ placePrediction }) => {
+        const place = placePrediction.toPlace();
+        await place.fetchFields({
+          fields: ["displayName", "formattedAddress", "location"],
+        });
+
+        onPlace?.(place); 
+      });
+    })();
+
+    return () => {
+      cancelled = true;
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+    };
+  }, [apiKey, onPlace]);
+
+  return <div ref={hostRef} />;
+}

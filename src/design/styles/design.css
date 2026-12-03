@@ -1,0 +1,163 @@
+@theme {
+  --font-display: Syne, Instrument Sans, sans-serif;
+  --font-heading: 'Source Serif 4', Georgia, serif;
+
+  --color-brand: #f28c28;
+  --color-brand-deep: #b85a0a;
+  --color-brand-tint: #fdebd6;
+  --color-brand-ink: #14110e;
+
+  --color-ink: #1a1612;
+  --color-ink-soft: #5a5148;
+  --color-ink-muted: #6f655a;
+
+  --color-line: #e8e2d9;
+  --color-line-soft: #efeae3;
+  --color-line-strong: #e0d9ce;
+
+  --color-page: #f6f3ee;
+
+  --color-site-ink: #1a1a1a;
+  --color-site-soft: #5f5f5f;
+  --color-site-mute: #b5b5b5;
+  --color-site-wash: #f5f5f5;
+  --color-site-line: #e8e8e8;
+  --color-site-orange: #f4721e;
+  --color-site-tint: #fff3e5;
+
+  --color-side: #16130f;
+  --color-side-raised: #1e1914;
+  --color-side-border: #2a2520;
+  --color-side-hover: #221d17;
+  --color-side-active: #2b2016;
+  --color-side-text: #cfc7bc;
+  --color-side-label: #a39a8e;
+
+  --color-good: #2f7d3f;
+  --color-good-tint: #e8f5ea;
+  --color-good-bright: #4ade80;
+
+  --color-bad: #b3261e;
+  --color-bad-tint: #fdecea;
+
+  --color-warn-tint: #fef0d3;
+  --color-warn-fg: #8a4b0b;
+
+  --color-st-incoming-bg: #fef0d3;
+  --color-st-incoming-fg: #7a3e06;
+  --color-st-incoming-accent: #f59e0b;
+
+  --color-st-accepted-bg: #dcfce7;
+  --color-st-accepted-fg: #166534;
+  --color-st-accepted-accent: #3e9b4f;
+
+  --color-st-ready-bg: #dbeafe;
+  --color-st-ready-fg: #1e40af;
+  --color-st-ready-accent: #3b82f6;
+
+  --color-st-completed-bg: #e7e2da;
+  --color-st-completed-fg: #4b433a;
+  --color-st-completed-accent: #b8b0a5;
+
+  --color-st-declined-bg: #fdecea;
+  --color-st-declined-fg: #8f1f18;
+  --color-st-declined-accent: #d0342c;
+
+  --shadow-card:
+    0 1px 2px rgba(26, 22, 18, 0.04), 0 10px 24px rgba(26, 22, 18, 0.04);
+  --shadow-pop: 0 40px 80px rgba(20, 17, 14, 0.4);
+
+  --animate-pulseRing: pulseRing 1.6s ease-out infinite;
+  --animate-streak: streak 0.9s cubic-bezier(0.45, 0, 0.3, 1) forwards;
+  --animate-floaty: floaty 7s ease-in-out infinite;
+  --animate-halo: halo 4.5s ease-in-out infinite;
+
+  @keyframes streak {
+    0% {
+      stroke-dashoffset: 0.2;
+      opacity: 1;
+    }
+    85% {
+      opacity: 1;
+    }
+    100% {
+      stroke-dashoffset: -1;
+      opacity: 0;
+    }
+  }
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(3px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes floaty {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-5px);
+    }
+  }
+  @keyframes halo {
+    0%,
+    100% {
+      opacity: 0.55;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.9;
+      transform: scale(1.08);
+    }
+  }
+  @keyframes pulseRing {
+    0% {
+      box-shadow: 0 0 0 0 rgba(62, 155, 79, 0.45);
+    }
+    100% {
+      box-shadow: 0 0 0 8px rgba(62, 155, 79, 0);
+    }
+  }
+}
+
+/*
+  Everything below applies only inside our screens (.ee-design), so their pages keep
+  their own look. Tailwind 4 changed a few defaults our design was built on; they are
+  restored here, inside the wrapper only.
+*/
+@layer base {
+  .ee-design {
+    --font-sans: 'Instrument Sans', system-ui, sans-serif;
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background-color: var(--color-page);
+    -webkit-font-smoothing: antialiased;
+  }
+  .ee-design *,
+  .ee-design ::after,
+  .ee-design ::before,
+  .ee-design ::backdrop,
+  .ee-design ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+  .ee-design :focus-visible {
+    outline: 2px solid #f28c28;
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ee-design * {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+/* Our screens size everything from a 14px root. Set on <html> only while they are showing. */
+html.ee-compact {
+  font-size: 87.5%;
+}
