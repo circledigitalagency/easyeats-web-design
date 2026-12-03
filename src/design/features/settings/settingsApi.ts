@@ -7,8 +7,8 @@ import type { CodeChallenge, DeviceSession, Language, PhoneTarget, StoreSettings
  * Everything is scoped to the signed-in person, and a manager may only touch their own store (FR-117).
  */
 export interface SettingsApi {
-  /** Name changes apply straight away. Returns the updated user. */
-  updateName(userId: string, firstName: string, surname: string): Promise<User>;
+  /** Name changes apply straight away. Returns the fields that changed, merged into the signed-in user. */
+  updateName(userId: string, firstName: string, surname: string): Promise<Partial<User>>;
 
   /** Sends a link to the new address. The email only changes once it is opened (rejects email_taken). */
   requestEmailChange(userId: string, email: string): Promise<{ pendingEmail: string }>;
@@ -24,7 +24,7 @@ export interface SettingsApi {
    */
   requestPhoneChange(userId: string, target: PhoneTarget, phone: string, currentPassword?: string): Promise<CodeChallenge>;
   /** Writes the number to the target. Returns the updated user (profile) or store settings. */
-  confirmPhoneChange(userId: string, code: string): Promise<{ user?: User; store?: StoreSettings }>;
+  confirmPhoneChange(userId: string, code: string): Promise<{ user?: Partial<User>; store?: StoreSettings }>;
 
   getStore(storeId: string): Promise<StoreSettings>;
   setStoreLanguage(storeId: string, language: Language): Promise<StoreSettings>;

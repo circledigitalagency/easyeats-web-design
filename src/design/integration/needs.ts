@@ -64,13 +64,13 @@ export const menuNeeds: Needs<MenuApi> = {
   load: { method: 'GET', path: '/api/franchises/{id}/menus', purpose: 'Items, categories, option groups and catalogs.', existing: 'GET /api/franchises/{id}/menus and /catalogs' },
   saveItem: { method: 'POST', path: '/api/franchises/{id}/menus', purpose: 'Create or update a menu item (PUT /api/franchises/menus/{itemId} to update).', existing: 'POST /api/franchises/{id}/menus, PUT /api/franchises/menus/{itemId}' },
   deleteItem: { method: 'DELETE', path: '/api/franchises/menus/{itemId}', purpose: 'Delete a menu item.', existing: 'DELETE /api/franchises/menus/{itemId}' },
-  uploadItemImage: { method: 'POST', path: '/api/franchises/{id}/menus/images', purpose: 'Upload an item image and return its URL.' },
+  uploadItemImage: { method: 'POST', path: '/api/franchises/{id}/menus/images', purpose: 'Upload an item image and return its URL. Their items only store an imageUrl text, there is no upload.' },
   setAvailable: { method: 'PATCH', path: '/api/franchises/menus/{itemId}/available', purpose: 'Sold-out switch.' },
   saveGroup: { method: 'PUT', path: '/api/franchises/{id}/option-groups/{groupId}', purpose: 'Create or edit an option group with its options in one call. Their backend can create a group, add options one at a time and delete a group, but not edit one.' },
   addCategory: { method: 'POST', path: '/api/franchises/{id}/categories', purpose: 'Add a menu category.' },
-  uploadCatalog: { method: 'POST', path: '/api/franchises/{id}/catalogs', purpose: 'Upload a menu catalog file.' },
+  uploadCatalog: { method: 'POST', path: '/api/franchises/{id}/catalog', purpose: 'Upload a menu catalog picture. The newest becomes the active one.', existing: 'POST /api/franchises/{id}/catalog' },
   deleteCatalog: { method: 'DELETE', path: '/api/franchises/{id}/catalogs/{catalogId}', purpose: 'Delete a catalog file.' },
-  importCsv: { method: 'POST', path: '/api/franchises/{id}/menus/import', purpose: 'Import menu items from a CSV and return what was added and what failed.' },
+  importCsv: { method: 'POST', path: '/api/franchises/{id}/menus/upload-csv', purpose: 'Import menu items from a CSV, or option groups from /option-groups/upload-csv. A bad file answers 400 or 422 with a report of the rows.', existing: 'POST /api/franchises/{id}/menus/upload-csv and /option-groups/upload-csv' },
 };
 
 export const reportsNeeds: Needs<ReportsApi> = {
@@ -99,11 +99,12 @@ export const casesNeeds: Needs<CasesApi> = {
 
 export const franchiseNeeds: Needs<FranchiseApi> = {
   list: { method: 'GET', path: '/api/franchises', purpose: "The owner's franchises with status.", existing: 'GET /api/franchises' },
-  listBanks: { method: 'GET', path: '/api/banks', purpose: 'South African banks and branch codes for the application form.' },
+  listBanks: { method: 'GET', path: '/api/banks', purpose: 'South African banks and branch codes for the application form.', existing: 'The list is kept in their wizard (BANK_RULES)' },
   loadWizardContext: { method: 'GET', path: '/api/franchises/owners', purpose: 'The verified owners and company details the application form starts from.', existing: 'GET /api/franchises/owners and /api/users/me' },
-  submit: { method: 'POST', path: '/api/franchises', purpose: 'Submit a new franchise application with documents.', existing: 'POST /api/franchises and /api/franchises/{id}/documents' },
-  updateDetails: { method: 'PUT', path: '/api/franchises/{id}', purpose: 'Edit franchise details.', existing: 'PUT /api/franchises/{id}' },
-  setImage: { method: 'PUT', path: '/api/franchises/{id}/image', purpose: 'Set or remove the franchise picture.' },
+  submit: { method: 'POST', path: '/api/franchises/submit', purpose: 'Submit a franchise application, or POST /api/franchises/{id}/reapply to replace a rejected one. Documents go to /api/franchises/{id}/documents afterwards.', existing: 'POST /api/franchises/submit, /{id}/reapply and /{id}/documents' },
+  details: { method: 'GET', path: '/api/franchises/{id}', purpose: 'The full details of one franchise, for the edit form.', existing: 'GET /api/franchises/{id}' },
+  updateDetails: { method: 'PUT', path: '/api/franchises/{id}', purpose: 'Edit franchise details. The portal reads the franchise first and sends back what the form does not change.', existing: 'PUT /api/franchises/{id}' },
+  setImage: { method: 'PUT', path: '/api/franchises/{id}/image', purpose: 'Set or remove the franchise picture. Their franchise pages have no picture upload.' },
   listDocuments: { method: 'GET', path: '/api/franchises/{id}/documents', purpose: 'Uploaded documents.', existing: 'GET /api/franchises/{id}/documents' },
   saveHours: { method: 'PUT', path: '/api/franchises/{id}/operating-hours', purpose: 'Weekly hours and special days.', existing: 'PUT /api/franchises/{id}/operating-hours' },
 };
@@ -111,17 +112,17 @@ export const franchiseNeeds: Needs<FranchiseApi> = {
 export const settingsNeeds: Needs<SettingsApi> = {
   updateName: { method: 'PUT', path: '/api/users/me', purpose: 'Change first name and surname.', existing: 'PUT /api/users/me' },
   requestEmailChange: { method: 'POST', path: '/api/auth/request-email-change', purpose: 'Start an email change. A link goes to the new address.', existing: 'POST /api/auth/request-email-change' },
-  cancelEmailChange: { method: 'DELETE', path: '/api/auth/request-email-change', purpose: 'Cancel a pending email change.' },
-  pendingEmail: { method: 'GET', path: '/api/auth/pending-email', purpose: 'The email waiting to be confirmed, if any.' },
-  verifyPassword: { method: 'POST', path: '/api/auth/verify-password', purpose: 'Check the current password before a sensitive change.' },
-  requestPhoneChange: { method: 'POST', path: '/api/otp/send-phone', purpose: 'Send a code to a new phone number.', existing: 'POST /api/otp/send-phone' },
-  confirmPhoneChange: { method: 'POST', path: '/api/otp/verify', purpose: 'Confirm the code and save the phone number.', existing: 'POST /api/otp/verify' },
+  cancelEmailChange: { method: 'DELETE', path: '/api/auth/request-email-change', purpose: 'Cancel a pending email change. Their page has no cancel.' },
+  pendingEmail: { method: 'GET', path: '/api/auth/pending-email', purpose: 'The email waiting to be confirmed, if any. Their page has no such call.' },
+  verifyPassword: { method: 'POST', path: '/api/users/verify-password', purpose: 'Check the current password before a sensitive change.', existing: 'POST /api/users/verify-password' },
+  requestPhoneChange: { method: 'POST', path: '/api/users/cellphone/initiate', purpose: 'Send a code to a new phone number. Their call changes the signed-in person\'s own number. A store phone has no call yet.', existing: 'POST /api/users/cellphone/initiate' },
+  confirmPhoneChange: { method: 'POST', path: '/api/users/cellphone/verify', purpose: 'Confirm the code and save the phone number.', existing: 'POST /api/users/cellphone/verify' },
   getStore: { method: 'GET', path: '/api/franchises/{id}', purpose: "A store's settings, including the order-message language.", existing: 'GET /api/franchises/{id}' },
-  setStoreLanguage: { method: 'PUT', path: '/api/franchises/{id}/language', purpose: 'Set the language customers get order messages in.' },
-  securityInfo: { method: 'GET', path: '/api/users/me/security', purpose: 'Last sign-in and last password change.' },
-  requestPasswordChange: { method: 'POST', path: '/api/auth/password-change/request', purpose: 'Check the current password and send a code.' },
-  changePassword: { method: 'POST', path: '/api/auth/password-change', purpose: 'Set the new password.' },
-  listSessions: { method: 'GET', path: '/api/auth/sessions', purpose: 'Devices signed in to this account.' },
+  setStoreLanguage: { method: 'PUT', path: '/api/franchises/{id}/language', purpose: 'Set the language customers get order messages in. Their franchise has no language field yet.' },
+  securityInfo: { method: 'GET', path: '/api/users/me/security', purpose: 'Last sign-in and last password change. Their Settings page reads profile.lastLogin and lastPasswordChange but shows placeholder dates when they are missing, so confirm /api/users/me returns them.' },
+  requestPasswordChange: { method: 'POST', path: '/api/auth/request-password-change', purpose: 'Check the current password and send a code.', existing: 'POST /api/auth/request-password-change' },
+  changePassword: { method: 'POST', path: '/api/auth/set-new-password', purpose: 'Set the new password.', existing: 'POST /api/auth/confirm-password-change-token, then POST /api/auth/set-new-password' },
+  listSessions: { method: 'GET', path: '/api/auth/sessions', purpose: 'Devices signed in to this account. Their page shows a fixed "1 active session".' },
   signOutOthers: { method: 'DELETE', path: '/api/auth/sessions/others', purpose: 'Sign out every other device.' },
 };
 
@@ -132,7 +133,7 @@ export const supportNeeds: Needs<SupportApi> = {
 
 export const membershipNeeds: Needs<MembershipApi> = {
   currentTerms: { method: 'GET', path: '/api/terms/current', purpose: 'The version of the terms a new restaurant agrees to.', existing: 'GET /api/terms/current' },
-  apply: { method: 'POST', path: '/api/franchises/public-register', purpose: 'Register a restaurant from the public site with no account.', existing: 'POST /api/franchises/public-register' },
+  apply: { method: 'POST', path: '/api/franchises/public-register', purpose: 'Register a restaurant from the public site with no account. Their own form also verifies each owner email by a one-time code (/api/otp/send-email, /api/otp/verify) before this call. Ours does not yet.', existing: 'POST /api/franchises/public-register and /api/franchises/{id}/documents' },
 };
 
 export const authNeeds: Needs<AuthApi> = {
@@ -140,12 +141,12 @@ export const authNeeds: Needs<AuthApi> = {
   signOut: { method: 'POST', path: '/api/auth/session/invalidate', purpose: 'Sign out.', existing: 'POST /api/auth/session/invalidate' },
   restore: { method: 'GET', path: '/api/users/me', purpose: 'Restore the session on page load.', existing: 'their AuthContext reads the stored token' },
   requestPasswordReset: { method: 'POST', path: '/api/auth/forgot-password', purpose: 'Start a password reset.', existing: 'POST /api/auth/forgot-password' },
-  validateResetToken: { method: 'GET', path: '/api/auth/validate-reset?token=', purpose: 'Check a reset link is still valid.' },
+  validateResetToken: { method: 'GET', path: '/api/auth/validate-reset?token=', purpose: 'Check a reset link is still valid. Their reset page does not check first, it only submits.' },
   resetPassword: { method: 'POST', path: '/api/auth/reset-password', purpose: 'Set a new password from a reset link.', existing: 'POST /api/auth/reset-password' },
-  startPhoneRecovery: { method: 'POST', path: '/api/otp/recovery/send-phone', purpose: 'Account recovery by SMS.', existing: 'POST /api/otp/recovery/send-phone' },
+  startPhoneRecovery: { method: 'POST', path: '/api/otp/recovery/send-phone', purpose: 'Account recovery by SMS. Their call needs the email or username as well as the number, so the recovery page asks for both.', existing: 'POST /api/otp/recovery/send-phone' },
   resendRecoveryCode: { method: 'POST', path: '/api/otp/recovery/send-phone', purpose: 'Send the recovery code again.', existing: 'POST /api/otp/recovery/send-phone' },
   verifyRecoveryCode: { method: 'POST', path: '/api/otp/recovery/verify-phone', purpose: 'Check the recovery code.', existing: 'POST /api/otp/recovery/verify-phone' },
-  completeRecovery: { method: 'POST', path: '/api/otp/recovery/reset-password-email', purpose: 'Finish recovery with a new email or password.', existing: 'POST /api/otp/recovery/reset-password-email' },
+  completeRecovery: { method: 'POST', path: '/api/otp/recovery/reset-password', purpose: 'Finish recovery with a new password. A new email goes through /api/auth/request-email-change first and still has to be confirmed from the link sent to it.', existing: 'POST /api/otp/recovery/reset-password and /api/auth/request-email-change' },
 };
 
 export const dashboardNeeds: Needs<DashboardApi> = {

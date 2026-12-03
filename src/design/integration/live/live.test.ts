@@ -52,6 +52,11 @@ describe('live adapters map their responses', () => {
 });
 
 import { toBanking, toInvoice, toPayoutOrder } from './payments';
+import { toDetails, toDocument, toOwner, toSubmission, toUpdate } from './franchise';
+import { maskEmail, settingsErrorFrom } from './settings';
+import { challengeOf } from './auth';
+import { toRegistration } from './membership';
+import type { ApplicationInput } from '../../features/franchise/types';
 
 describe('payments', () => {
   it('maps banking, invoices and payout orders (rands to cents)', () => {
@@ -63,5 +68,75 @@ describe('payments', () => {
     expect(i).toMatchObject({ netCents: 10000, vatCents: 1500, totalCents: 11500, status: 'paid', due: '2026-12-01' });
     const o = toPayoutOrder({ orderId: 5, orderRef: 'WA-1', dateTime: '2026-12-02T10:00:00Z', orderValue: 200, status: 'PAID', feeBreakdown: { marketplaceFee: 2, gatewayFee: 3, deliveryFee: 0 } }, 's1');
     expect(o).toMatchObject({ grossCents: 20000, platformCents: 200, gatewayCents: 300, status: 'paid', storeId: 's1' });
+  });
+});
+
+describe('franchise', () => {
+  const input = {
+    restaurantName: 'Pizza Palace Soweto', foodType: 'Fast Food', address: '1 Vilakazi St, Soweto, Gauteng', companyName: 'PP Pty', companyAddress: '2 Main Rd', regNo: '2020/1', taxNo: '123',
+    bankId: 'Nedbank', accountNo: '1234567890', accountType: 'Business Current / Cheque', alcohol: true, halal: false, licenceNo: 'GP/L/1', certifier: '', halalExpiry: '',
+    keepOwnerIds: ['1'], newOwners: [{ name: ' Thandi ', surname: 'N', email: 'a@b.co', phone: '82 555 0147' }], documents: { food: [], licence: [], halal: [] }, acceptance: { accurate: true, terms: true, termsVersion: 'x' },
+    addressParts: { street: '1 Vilakazi St', suburb: 'Orlando', city: 'Soweto', province: 'Gauteng', postalCode: '1804' }, idempotencyKey: 'k',
+  } as ApplicationInput;
+  it('builds their submission request', () => {
+    const r = toSubmission(input, 'Nedbank', '198765');
+    expect(r).toMatchObject({ restaurantName: 'Pizza Palace Soweto', alcoholService: 'Alcohol', alcoholLicense: 'GP/L/1', numberOfOwners: 3, registrationNumber: '2020/1' });
+    expect(r.address).toMatchObject({ street: '1 Vilakazi St', suburb: 'Orlando', postalCode: '1804', fullAddress: '1 Vilakazi St, Soweto, Gauteng' });
+    expect(r.banking).toEqual({ bankName: 'Nedbank', bankAccountNumber: '1234567890', bankAccountType: 'Business Current / Cheque', bankBranchCode: '198765' });
+    expect(r.additionalOwners[0]).toEqual({ name: 'Thandi', surname: 'N', email: 'a@b.co', phoneNumber: '+27825550147' });
+  });
+  it('reads a franchise into the edit form and back', () => {
+    const api = { name: 'PP', food_type: 'Italian', alcohol_service: 'Alcohol', street: '1 A', suburb: 'S', city: 'C', province: 'P', postal_code: '1', full_address: '1 A, S', companyDetails: { companyName: 'Co', alcoholLicense: 'L1' }, bankDetails: { bankName: 'ABSA', bankAccountNumber: '99' } };
+    const d = toDetails(api);
+    expect(d).toMatchObject({ restaurantName: 'PP', alcohol: true, licenceNo: 'L1', bankId: 'ABSA', accountNo: '99' });
+    const same = toUpdate('5', api, { ...d }, '632005');
+    expect(same).toMatchObject({ street: '1 A', suburb: 'S', alcohol_service: 'Alcohol', full_address: '1 A, S' });
+    const moved = toUpdate('5', api, { ...d, address: '9 New Rd' }, '632005');
+    expect(moved).toMatchObject({ street: '9 New Rd', suburb: '', full_address: '9 New Rd' });
+    expect(moved.companyDetails.alcoholLicense).toBe('L1');
+  });
+  it('maps owners and documents', () => {
+    expect(toOwner({ id: 7, name: 'A', surname: 'B', email: 'a@b.co', phoneNumber: '+27825550147' })).toMatchObject({ id: '7', phone: '82 555 0147', primary: false });
+    expect(toDocument({ id: 1, documentType: 'HALAL_CERTIFICATE', originalFilename: 'h.pdf', url: 'u' })).toMatchObject({ zone: 'halal', name: 'h.pdf' });
+    expect(toDocument({ id: 2, documentType: 'TAX_CERTIFICATE' })).toBeNull();
+  });
+});
+
+describe('settings and recovery helpers', () => {
+  it('turns their error text into our codes', () => {
+    const e = (status: number, message: string) => ({ response: { status, data: { message } } });
+    expect(settingsErrorFrom(e(400, 'Current password is incorrect')).code).toBe('wrong_password');
+    expect(settingsErrorFrom(e(400, 'Email is already in use')).code).toBe('email_taken');
+    expect(settingsErrorFrom(e(400, 'Code expired')).code).toBe('code_expired');
+    expect(settingsErrorFrom(e(429, 'Too many attempts')).code).toBe('code_locked');
+    expect(settingsErrorFrom(e(500, 'boom')).code).toBe('failed');
+  });
+  it('masks an email and gives recovery codes a countdown', () => {
+    expect(maskEmail('thandi@example.com')).toBe('t•••@example.com');
+    expect(challengeOf(120, 3, 1000)).toEqual({ expiresAt: 121000, resendAvailableAt: 61000, resendsLeft: 3 });
+    expect(challengeOf(undefined, 2, 0).expiresAt).toBe(180000);
+  });
+});
+
+describe('membership', () => {
+  it('builds their public registration', () => {
+    const r = toRegistration({
+      restaurantName: 'Pizza Palace Soweto', foodType: 'Fast Food', address: '1 Vilakazi St, Soweto', companyName: 'PP', companyAddress: '2 Main', regNo: '2020/1', taxNo: '9', bankId: 'ABSA', accountNo: '1', accountType: 'Business Savings',
+      alcohol: false, halal: true, licenceNo: '', certifier: 'SANHA', halalExpiry: '2027-01-01', keepOwnerIds: [], newOwners: [{ name: 'A', surname: 'B', email: 'a@b.co', phone: '082 555 0147' }],
+      documents: { food: [], licence: [], halal: [] }, acceptance: { accurate: true, terms: true, termsVersion: 'x' }, idempotencyKey: 'k',
+    } as unknown as ApplicationInput, '632005');
+    expect(r).toMatchObject({ name: 'Pizza Palace Soweto', email: 'a@b.co', phone_number: '+27825550147', food_compliance: 'Halal', alcohol_service: 'Non-alcohol', street: '1 Vilakazi St, Soweto' });
+    expect(r.owners).toHaveLength(1);
+    expect(r.bankDetails.bankBranchCode).toBe('632005');
+    expect(r.companyDetails.businessLicense).toBe('2020/1');
+  });
+});
+
+import { toImportResult } from './menu';
+describe('menu import', () => {
+  it('reads their counts and their report', () => {
+    expect(toImportResult('menu', { itemsCreated: 4 })).toEqual({ kind: 'menu', added: 4, updated: 0, errors: [] });
+    expect(toImportResult('groups', { report: [{ row: 3, message: 'Price missing' }, { error: 'Bad row' }] }, true)).toEqual({ kind: 'groups', added: 0, updated: 0, errors: [{ row: 3, message: 'Price missing' }, { row: 2, message: 'Bad row' }] });
+    expect(toImportResult('menu', { message: 'Nope' }, true).errors).toEqual([{ row: 1, message: 'Nope' }]);
   });
 });

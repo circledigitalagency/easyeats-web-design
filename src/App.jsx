@@ -16,6 +16,7 @@ import {
   DesignLogin,
   DesignForgotPassword,
   DesignRecover,
+  DesignResetPassword,
   DesignMarketing,
   DesignAbout,
   DesignPrivacy,
@@ -42,6 +43,8 @@ function App() {
               <Route path="/login" element={<DesignLogin />} />
               <Route path="/forgot-password" element={<DesignForgotPassword />} />
               <Route path="/recover" element={<DesignRecover />} />
+              <Route path="/reset-password" element={<DesignResetPassword />} />
+              <Route path="/reset-password/:token" element={<DesignResetPassword />} />
             </Route>
             <Route element={<DesignMarketing />}>
               <Route path="/about" element={<DesignAbout />} />
@@ -59,7 +62,7 @@ function App() {
           <Route path="/legacy/membership" element={<MembershipPage />} />
           <Route path="/legacy/support" element={<SupportPage />} />
           <Route path="/change-password" element={<ChangePasswordPage />} />
-          <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/legacy/reset-password" element={<ResetPasswordPage />} />
           <Route path="/manager/activate" element={<ActivateAccountPage />} />
           <Route path="/owners/activate" element={<ActivateAccountPage />} />
           <Route path="/activate" element={<ActivatePage />} />

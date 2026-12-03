@@ -1,4 +1,4 @@
-import type { ApplicationInput, Bank, CoreFields, Franchise, FranchiseDocument, SpecialDay, SubmitReceipt, WeeklyHours, WizardContext } from './types';
+import type { ApplicationInput, Bank, CoreFields, Franchise, FranchiseDetails, FranchiseDocument, SpecialDay, SubmitReceipt, WeeklyHours, WizardContext } from './types';
 
 /**
  * The server owns: reference numbers, duplicate checks, bank-code derivation, the Jira ticket, emails and the
@@ -12,6 +12,8 @@ export interface FranchiseApi {
   /** Verified owner profiles and the registered company, to pre-fill the wizard (FR-562, FR-593). */
   loadWizardContext(): Promise<WizardContext>;
   submit(input: ApplicationInput): Promise<SubmitReceipt>;
+  /** The full details of one franchise, for the edit form. The list only carries the summary. */
+  details(id: string): Promise<FranchiseDetails>;
   /** Active franchises only. Scoped to this franchise (FR-600). */
   updateDetails(id: string, patch: CoreFields): Promise<Franchise>;
   /** Active franchises only. Takes effect immediately (FR-583). */

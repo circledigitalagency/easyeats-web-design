@@ -103,7 +103,8 @@ export default function DesignProviders({ children }: { children: ReactNode }) {
       signOut: async () => logout(),
       // Their session timer listens for these. Counts as activity (FR-137).
       keepAlive: () => window.dispatchEvent(new Event('mousemove')),
-      updateUser: () => undefined,
+      // Settings returns what changed. Keep it so the menu and header show the new name or number.
+      updateUser: (next) => setMe((m) => ({ ...m, firstName: next.firstName, surname: next.surname, phone: next.phone ?? undefined })),
       can: (p: Permission) => can(role, p),
     };
   }, [their, me, stores, logout]);

@@ -200,6 +200,12 @@ export const mockFranchiseApi: FranchiseApi = {
     return receipt;
   },
 
+  async details(id) {
+    await delay(150);
+    const f = db.find((x) => x.id === id);
+    if (!f) throw new FranchiseError('failed');
+    return { ...f.details };
+  },
   async updateDetails(id, patch) {
     await delay(500);
     if (patch.restaurantName.toLowerCase().includes('demo-fail')) throw new FranchiseError('failed');

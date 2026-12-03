@@ -37,7 +37,7 @@ export function ProfileSection({ toast }: { toast: Toast }) {
     if (!first.trim() || !last.trim()) return;
     setBusy(true);
     try {
-      updateUser(await settingsApi.updateName(u.id, first, last));
+      updateUser({ ...u, ...(await settingsApi.updateName(u.id, first, last)) });
       setTried(false);
       toast('Profile updated');
     } catch {
@@ -212,7 +212,7 @@ export function PhoneSection({ toast }: { toast: Toast }) {
         onCancel={() => (setChallenge(null), setPw(''))}
         verify={async (code) => {
           const r = await settingsApi.confirmPhoneChange(u.id, code);
-          if (r.user) updateUser(r.user);
+          if (r.user) updateUser({ ...u, ...r.user });
           setChallenge(null);
           setPhone('');
           setPw('');

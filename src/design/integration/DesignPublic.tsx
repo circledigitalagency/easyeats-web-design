@@ -12,6 +12,7 @@ import BecomeMemberPage from '../features/membership/BecomeMemberPage';
 import SupportPage from '../features/support/SupportPage';
 import ForgotPasswordPage from '../features/auth/pages/ForgotPasswordPage';
 import LoginPage from '../features/auth/pages/LoginPage';
+import ResetPasswordPage from '../features/auth/pages/ResetPasswordPage';
 import RecoverAccountPage from '../features/auth/pages/RecoverAccountPage';
 import ApiNeeded from './ApiNeeded';
 
@@ -94,6 +95,7 @@ const withApi = (feature: string, page: ReactNode, only?: string[]) => (
 
 export const DesignLogin = () => withApi('auth', <LoginPage />, ['signIn']);
 export const DesignForgotPassword = () => withApi('auth', <ForgotPasswordPage />, ['requestPasswordReset']);
+export const DesignResetPassword = () => withApi('auth', <ResetPasswordPage />, ['resetPassword']);
 export const DesignRecover = () => withApi('auth', <RecoverAccountPage />, ['startPhoneRecovery', 'resendRecoveryCode', 'verifyRecoveryCode', 'completeRecovery']);
 export const DesignMarketing = MarketingLayout; // layout route: renders <Outlet />
 export const DesignAbout = () => <AboutPage />;

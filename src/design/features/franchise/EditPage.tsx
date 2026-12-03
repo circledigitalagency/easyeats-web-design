@@ -34,11 +34,30 @@ export default function EditPage() {
         ) : f.status !== 'active' ? (
           <Notice tone="warn">Details can be edited once the franchise is approved.</Notice>
         ) : (
-          <Form key={f.id} f={f} />
+          <WithDetails f={f} />
         )}
       </div>
     </>
   );
+}
+
+/** The list only has the summary, so the details are fetched before the form opens. Otherwise saving would overwrite them with blanks. */
+function WithDetails({ f }: { f: Franchise }) {
+  const [details, setDetails] = useState<Franchise['details'] | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    franchiseApi.details(f.id).then(
+      (d) => alive && setDetails(d),
+      () => alive && setFailed(true),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [f.id]);
+  if (failed) return <Notice>We could not load the details. Please try again.</Notice>;
+  if (!details) return <p className="py-16 text-center text-sm text-ink-muted">Loading…</p>;
+  return <Form key={f.id} f={{ ...f, details }} />;
 }
 
 function Form({ f }: { f: Franchise }) {

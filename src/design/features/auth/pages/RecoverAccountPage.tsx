@@ -23,6 +23,7 @@ export default function RecoverAccountPage() {
 
   // step 1
   const [phone, setPhone] = useState('');
+  const [identifier, setIdentifier] = useState('');
   const [phoneTried, setPhoneTried] = useState(false);
   // step 2
   const [challenge, setChallenge] = useState<RecoveryChallenge | null>(null);
@@ -42,10 +43,10 @@ export default function RecoverAccountPage() {
     e.preventDefault();
     setPhoneTried(true);
     setNotice(null);
-    if (!phoneValid) return;
+    if (!phoneValid || !identifier.trim()) return;
     setBusy(true);
     try {
-      const res = await authApi.startPhoneRecovery(phone);
+      const res = await authApi.startPhoneRecovery(phone, identifier.trim());
       if (res.status === 'no_phone') return setPhase('no_phone');
       setChallenge(res.challenge);
       setCode('');
@@ -186,6 +187,7 @@ export default function RecoverAccountPage() {
     <AuthLayout title="Recover your account" subtitle="We will text a 6-digit code to the cellphone number on your account." backTo="/login">
       {notice && <Notice>{notice}</Notice>}
       <form onSubmit={sendCode} noValidate className="flex flex-col gap-[18px]">
+        <TextField label="Email or username" autoComplete="username" value={identifier} onChange={setIdentifier} error={phoneTried && !identifier.trim() ? 'Enter the email or username you sign in with' : undefined} />
         <TextField label="Registered cellphone number" type="tel" inputMode="tel" prefix="+27" value={phone} onChange={setPhone} placeholder="82 555 0147" error={phoneTried && !phoneValid ? 'Enter a valid South African number, like 82 555 0147' : undefined} />
         <Button type="submit" disabled={busy}>
           {busy ? 'Sending…' : 'Send code'}

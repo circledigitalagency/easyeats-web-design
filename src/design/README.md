@@ -10,9 +10,11 @@ Everything for the new design lives in this folder. The rest of `src/` is the ex
 
 ## What is connected to their backend
 Dashboard (5 calls), Transactions, Users, Reviews, Support cases, nav counts, Promotions (list, create, edit, deactivate, menu categories),
-Franchise (list, save hours), Menu (load, save/delete item, availability, add category, delete catalog), Settings (check password), Payments (payouts, invoices, banking, change cycle),
-Sign-in, forgot/reset password, support form, terms version. Each lives in `integration/live/<feature>.ts`.
+Franchise (list, details, edit, hours, documents, apply or reapply, banks), Menu (load, save/delete item, availability, add category, catalog upload and delete, CSV import), Settings (name, email, cellphone, password, check password, store details), Payments (payouts, invoices, banking, change cycle),
+Sign-in, forgot/reset password, SMS account recovery, the public restaurant registration, support form, terms version. Each lives in `integration/live/<feature>.ts`.
 Needs checking against the real backend: the sales role name (`STORESALES`), and the field names in `live/*.ts` were taken from their pages, not from live responses.
+Still with the overlay because their backend has no call: promotion images, per-promotion analytics and codes, option-group edits, item images, franchise picture, store language, pending email and cancel, security dates, device sessions, the four reports, support lookup by key.
+Still in their old look: `/activate`, `/manager/activate`, `/owners/activate` and `/change-password`.
 
 ## The "API needed" overlay
 Screens that still have calls the backend does not have get a dashed amber outline and an "API needed · N" tag. Click it to see `METHOD path — purpose`. Calls their backend already has but the code does not call yet are not counted there: they sit in a folded note, and a screen with only those shows a grey "Sample data" tag.

@@ -1,6 +1,7 @@
 import api from '../../../lib/api';
+import { detectKind } from '../../features/menu/csv';
 import type { MenuApi } from '../../features/menu/menuApi';
-import type { CatalogFile, MenuData, MenuItem, OptionGroup } from '../../features/menu/types';
+import type { CatalogFile, ImportResult, MenuData, MenuItem, OptionGroup } from '../../features/menu/types';
 
 /** Their menu pieces, as /api/franchises/{id}/menus, /option-groups, /categories and /catalogs return them. Prices are in rands. */
 type Raw = Record<string, unknown> & { id?: number | string };
@@ -104,4 +105,46 @@ export const live: Partial<MenuApi> = {
   async deleteCatalog(storeId, catalogId) {
     await api.delete(`${base(storeId)}/catalogs/${catalogId}`);
   },
+  /** Their catalog is one picture per store. The newest upload replaces the active one. */
+  async uploadCatalog(storeId, file) {
+    const body = new FormData();
+    body.append('file', file);
+    await api.post(`${base(storeId)}/catalog`, body, { headers: { 'Content-Type': 'multipart/form-data' } });
+  },
+  /** Their backend reads the file. A bad file comes back as 400 or 422 with a report, which is shown as the result, not thrown. */
+  async importCsv(storeId, file) {
+    const kind = detectKind(await file.text());
+    if (!kind) return { kind: 'menu', added: 0, updated: 0, errors: [{ row: 1, message: 'We could not tell what this file is. Use one of the templates.' }] };
+    const body = new FormData();
+    body.append('file', file);
+    try {
+      const r = await api.post(`${base(storeId)}/${kind === 'menu' ? 'menus' : 'option-groups'}/upload-csv`, body, { headers: { 'Content-Type': 'multipart/form-data' } });
+      return toImportResult(kind, r.data);
+    } catch (e) {
+      const res = (e as { response?: { status?: number; data?: unknown } }).response;
+      const d = res?.data as (ApiImport & { importId?: unknown }) | undefined;
+      if ((res?.status === 400 || res?.status === 422) && d && typeof d === 'object' && (d.report || d.importId)) return toImportResult(kind, d, true);
+      throw e;
+    }
+  },
 };
+
+interface ApiImport {
+  itemsCreated?: number;
+  itemsUpdated?: number;
+  groupsCreated?: number;
+  created?: number;
+  updated?: number;
+  report?: Raw[];
+  message?: string;
+}
+
+/** Their upload answers with counts, or with a report of the rows that failed. Rows are one-based like ours. */
+export function toImportResult(kind: ImportResult['kind'], d: ApiImport, failed = false): ImportResult {
+  const errors = (Array.isArray(d.report) ? d.report : []).map((r, i) => ({
+    row: Number(r.row ?? r.rowNumber ?? r.line ?? i + 1),
+    message: s(r.message ?? r.error ?? r.reason ?? 'This row could not be read.'),
+  }));
+  if (failed && !errors.length) errors.push({ row: 1, message: d.message ?? 'The file was not accepted. Nothing was changed.' });
+  return { kind, added: failed ? 0 : Number(d.itemsCreated ?? d.groupsCreated ?? d.created ?? 0), updated: failed ? 0 : Number(d.itemsUpdated ?? d.updated ?? 0), errors };
+}

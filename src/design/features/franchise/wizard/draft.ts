@@ -144,6 +144,7 @@ export function toInput(d: Draft, idempotencyKey: string, supersedes?: string): 
     newOwners: d.owners.flatMap((o) => (o.kind === 'new' ? [o.data] : [])),
     // Proof for an option that is switched off is not sent.
     documents: { food: d.documents.food, licence: d.alcohol ? d.documents.licence : [], halal: d.halal ? d.documents.halal : [] },
+    addressParts: d.manualAddress ? { street: d.street.trim(), suburb: d.suburb.trim(), city: d.city.trim(), province: d.province, postalCode: d.postal.trim() } : undefined,
     acceptance: { accurate: true, terms: true, termsVersion: TERMS_VERSION },
     supersedes,
     idempotencyKey,

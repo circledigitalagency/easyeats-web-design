@@ -18,7 +18,8 @@ export interface AuthApi {
   resetPassword(token: string, newPassword: string): Promise<void>;
 
   /** Phone verification, Method 2 (FR-618 to FR-635). */
-  startPhoneRecovery(phone: string): Promise<RecoveryStart>;
+  /** Their backend also needs the email or username the account was registered with, so it is asked for as well. */
+  startPhoneRecovery(phone: string, identifier?: string): Promise<RecoveryStart>;
   resendRecoveryCode(): Promise<NonNullable<Extract<RecoveryStart, { status: 'sent' }>['challenge']>>;
   verifyRecoveryCode(code: string): Promise<void>;
   completeRecovery(input: { newEmail?: string; newPassword: string }): Promise<void>;

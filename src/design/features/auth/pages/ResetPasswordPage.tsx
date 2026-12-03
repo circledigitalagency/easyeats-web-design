@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import Button from '../../../components/ui/Button';
 import Notice from '../../../components/ui/Notice';
 import TextField from '../../../components/ui/TextField';
@@ -12,7 +12,10 @@ import { AuthError } from '../types';
 type Phase = 'checking' | 'form' | 'invalid' | 'done';
 
 export default function ResetPasswordPage() {
-  const { token = '' } = useParams();
+  // Their emailed link is /reset-password?token=…, ours was /reset-password/:token. Both work.
+  const { token: fromPath } = useParams();
+  const [search] = useSearchParams();
+  const token = fromPath ?? search.get('token') ?? '';
   const navigate = useNavigate();
   const [phase, setPhase] = useState<Phase>('checking');
   const [password, setPassword] = useState('');

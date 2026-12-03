@@ -126,6 +126,8 @@ export interface ApplicationInput extends FranchiseDetails {
   keepOwnerIds: string[];
   newOwners: NewOwner[];
   documents: Record<DocZone, File[]>;
+  /** The address broken into parts, when it was typed in by hand. Their backend keeps the parts as well as the full address. */
+  addressParts?: { street: string; suburb: string; city: string; province: string; postalCode: string };
   acceptance: { accurate: true; terms: true; termsVersion: string };
   /** The rejected application this one replaces, when reapplying (FR-602). */
   supersedes?: string;
