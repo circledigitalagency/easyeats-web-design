@@ -5,7 +5,7 @@ import RegistrationProvider, {
 	useRegistration,
 } from "../membership/RegistrationProvider";
 import { ButtonLink, PAGE_X, WhatsAppIcon } from "./parts";
-import { cssVars, ThemeProvider, ThemeSwitch, useThemeState } from "./theme";
+import { cssVars, ThemeProvider, useThemeState } from "./theme";
 
 const LINK =
 	"inline-flex min-h-[44px] items-center text-[15px] hover:underline";
@@ -29,7 +29,7 @@ export default function MarketingLayout({
 function Layout({ children }: { children?: ReactNode }) {
 	const register = useRegistration();
 	const { pathname, hash } = useLocation();
-	const [theme, toggle] = useThemeState();
+	const [theme] = useThemeState();
 	useEffect(() => {
 		if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
 		else window.scrollTo(0, 0);
@@ -62,7 +62,6 @@ function Layout({ children }: { children?: ReactNode }) {
 							aria-label="Main"
 							className="flex flex-wrap items-center gap-x-6 gap-y-2"
 						>
-							<ThemeSwitch theme={theme} onToggle={toggle} />
 							<Link to="/about" className={`${LINK} hidden sm:inline-flex`}>
 								About
 							</Link>
