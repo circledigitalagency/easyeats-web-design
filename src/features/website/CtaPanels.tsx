@@ -19,7 +19,7 @@ export default function CtaPanels() {
               Order on WhatsApp
             </ButtonLink>
           </div>
-          <img src={hand} alt="A hand holding a phone that shows the EasyEats ordering chat on WhatsApp" width="803" height="1237" loading="lazy" className="mx-auto h-[230px] w-auto self-end object-contain sm:mx-0 sm:h-[280px] sm:self-end" />
+          <img src={hand} alt="A hand holding a phone that shows the EasyEats ordering chat on WhatsApp" width="900" height="1480" loading="lazy" className="-mr-6 ml-auto h-[230px] w-auto self-end object-contain sm:mx-0 sm:h-[280px] sm:self-end" />
         </div>
 
         <div className="flex min-h-[340px] flex-col justify-between gap-8 bg-[var(--s-panel2)] p-6 sm:flex-row sm:p-9">
