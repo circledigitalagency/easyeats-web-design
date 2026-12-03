@@ -130,7 +130,7 @@ export default function UserFormModal({ stores, member, salesOnly = false, onClo
             {errs.store && <span className="text-[13px] font-medium text-bad">{errs.store}</span>}
           </label>
         </div>
-        <p className="m-0 text-[13px] text-ink-muted">{role === 'owner' ? 'Owners can open every page.' : role === 'sales' ? 'Sales people can only view Transactions for their store. They cannot change orders.' : 'Managers only see the store they are assigned to.'}</p>
+        <p className="m-0 text-[13px] text-ink-muted">{role === 'owner' ? 'Owners can open every page.' : role === 'sales' ? 'Sales people work Transactions for their store. They cannot see anything else.' : 'Managers only see the store they are assigned to.'}</p>
         {fail && <Notice>{fail}</Notice>}
       </div>
     </Modal>
