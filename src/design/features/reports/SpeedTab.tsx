@@ -12,6 +12,7 @@ export default function SpeedTab({ ids, range }: { ids: string[]; range: Range }
   const [sort, setSort] = useState<{ key: 'total' | 'prep' | 'handoff'; dir: SortDir }>({ key: 'total', dir: 'asc' });
   const s = useMemo(() => (data ? fulfilmentSummary(data.rows) : null), [data]);
   if (!data || !s) return <Loading failed={failed} retry={retry} />;
+  if (s.orders === 0) return <Section><p className="m-0 py-10 text-center text-sm text-ink-muted">No orders have been collected yet today, so there are no times to show.</p></Section>;
   const rows = [...data.rows].sort((a, b) => (a[sort.key] - b[sort.key]) * (sort.dir === 'asc' ? 1 : -1));
   const click = (key: typeof sort.key) => setSort((p) => ({ key, dir: p.key === key && p.dir === 'asc' ? 'desc' : 'asc' }));
   const diff = s.total - s.yesterday;
@@ -19,7 +20,9 @@ export default function SpeedTab({ ids, range }: { ids: string[]; range: Range }
   const hh = (i: number) => `${String(i).padStart(2, '0')}:00`;
   const slowText = slow.length ? `Orders take longest at ${slow.map(hh).join(', ').replace(/, ([^,]*)$/, ' and $1')}, when they pass ${SLOW_MIN} minutes.` : `No hour went over ${SLOW_MIN} minutes today.`;
   const slowest = [...data.rows].sort((a, b) => b.total - a.total)[0];
-  const max = 40;
+  // The scale grows with the data, so a 55 minute hour is never cut off. Never below 40, so a quiet day still looks quiet.
+  const max = Math.max(40, Math.ceil((Math.max(0, ...s.hourly.filter((v): v is number => v !== null)) + 5) / 10) * 10);
+  const share = (v: number) => (s.total > 0 ? (v / s.total) * 100 : 0);
 
   function exportCsv() {
     downloadText('order-fulfilment.csv', csv([['Location', 'Total (min)', 'Prep (min)', 'Handoff (min)', 'Orders'], ...data!.rows.map((r) => [r.name, r.total, r.prep, r.handoff, r.orders])]));
@@ -45,8 +48,8 @@ export default function SpeedTab({ ids, range }: { ids: string[]; range: Range }
 
       <Section title="Where the time goes">
         <div className="flex h-3 overflow-hidden rounded-full bg-[#EDE7DD]" role="img" aria-label={`${s.prep.toFixed(1)} minutes preparing, ${s.handoff.toFixed(1)} minutes waiting to be handed over`}>
-          <span style={{ width: `${(s.prep / s.total) * 100}%`, backgroundColor: '#F28C28' }} />
-          <span style={{ width: `${(s.handoff / s.total) * 100}%`, backgroundColor: '#2E241C' }} />
+          <span style={{ width: `${share(s.prep)}%`, backgroundColor: '#F28C28' }} />
+          <span style={{ width: `${share(s.handoff)}%`, backgroundColor: '#2E241C' }} />
         </div>
         <div className="flex flex-wrap gap-x-8 gap-y-1 text-sm text-ink-soft">
           <span className="inline-flex items-center gap-2"><span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-brand" />Preparing <b className="tabular-nums text-ink">{Math.round((s.prep / s.total) * 100)}%</b></span>
