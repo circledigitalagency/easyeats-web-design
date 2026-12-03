@@ -1,14 +1,7 @@
-import { USE_MOCKS } from '../../lib/config';
+import { defineFeatureApi } from '../../integration/featureApi';
+import { live } from '../../integration/live/support';
+import { supportNeeds } from '../../integration/needs';
 import { mockSupportApi } from './mockSupportApi';
 import type { SupportApi } from './supportApi';
 
-export const supportApi: SupportApi = USE_MOCKS
-  ? mockSupportApi
-  : {
-      submit() {
-        throw new Error('HTTP supportApi not implemented yet');
-      },
-      resolve() {
-        throw new Error('HTTP supportApi not implemented yet');
-      },
-    };
+export const supportApi = defineFeatureApi<SupportApi>('support', 'Public support form', mockSupportApi, supportNeeds, live);

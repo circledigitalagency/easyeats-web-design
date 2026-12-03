@@ -53,6 +53,7 @@ function useFit() {
     if (!el) return;
     const fit = () => setScale(Math.max(0.6, Math.min(el.clientWidth / W, el.clientHeight / H, 1.15)));
     fit();
+    if (typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     return () => ro.disconnect();

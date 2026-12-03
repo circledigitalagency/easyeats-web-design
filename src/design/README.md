@@ -20,8 +20,15 @@ STOREOWNER→owner, STOREMANAGER→manager, STORESALES→sales (name assumed, co
 ## Old screens
 Still reachable at `/dashboard/legacy/<page>` until the new ones are connected.
 
-## Not routed yet
-Login, public website, become-a-member and our support pages are copied here but the portal's own are still used.
+## Public site and sign-in
+`/`, `/login`, `/forgot-password`, `/recover`, `/about`, `/privacy`, `/become-a-member` and `/support` are our pages (`integration/DesignPublic.tsx`).
+Our sign-in form calls their `login()`, so their AuthContext still signs people in. Connected: sign-in, forgot/reset password, support form (`/api/v1/enquiries`), terms version.
+Still on samples (overlay): phone recovery, reset-link check, support resolve, and the registration submit (`/api/franchises/public-register` needs the payload mapped).
+Kept from their app: `/change-password`, `/reset-password` (email links), `/activate`, `/terms-and-conditions`, `/popia`. Their old pages: `/legacy/home|about|membership|support`.
+
+## Demo build (Netlify preview, no backend)
+`VITE_DEMO=true` answers API calls with sample data. Any password works; an email containing `sales`, `manager` or `admin` picks that role.
+`?demo=sales` on any URL starts signed in. Never set it on a real environment.
 
 ## Checks
 `npm run typecheck:design`, `npx vitest run`.

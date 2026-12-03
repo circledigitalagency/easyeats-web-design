@@ -1,10 +1,7 @@
-import { USE_MOCKS } from '../../lib/config';
+import { defineFeatureApi } from '../../integration/featureApi';
+import { live } from '../../integration/live/auth';
+import { authNeeds } from '../../integration/needs';
 import type { AuthApi } from './authApi';
 import { mockAuthApi } from './mockAuthApi';
 
-/** The one place that decides which implementation the app uses. */
-export const authApi: AuthApi = USE_MOCKS
-  ? mockAuthApi
-  : (() => {
-      throw new Error('HTTP auth API not implemented yet. Set VITE_USE_MOCKS=true or add src/features/auth/httpAuthApi.ts.');
-    })();
+export const authApi = defineFeatureApi<AuthApi>('auth', 'Sign-in and recovery', mockAuthApi, authNeeds, live);

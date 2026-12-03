@@ -1,7 +1,8 @@
 /**
  * Demo mode, for previews on Netlify where the real backend cannot be reached.
- * Build with VITE_DEMO=true. It signs in a sample user and answers API calls with sample data.
- * Pick who you are with ?demo=owner | manager | sales | admin (remembered for the tab).
+ * Build with VITE_DEMO=true. API calls are answered with sample data and any sign-in works.
+ * Sign in with an email containing sales, manager or admin to pick that role (anything else is the owner),
+ * or open a link with ?demo=owner | manager | sales | admin to start already signed in.
  * Off by default: without VITE_DEMO nothing here runs.
  */
 import api from '../../lib/api';
@@ -24,8 +25,18 @@ const orders = [
   { id: 4811, status: 'DECLINED', paidAtIso: minsAgo(120), orderTotal: 80, customerPhone: '+27765556666', declineReason: 'Out of stock', items: [{ itemName: 'Ribs', quantity: 1 }] },
 ];
 
-function answer(url: string): unknown {
+function answer(url: string, body?: unknown): unknown {
   const path = url.replace(/^https?:\/\/[^/]+/, '').split('?')[0];
+  if (path === '/api/auth/login') {
+    // Any password works. The email picks the role: sales@..., manager@..., admin@..., otherwise owner.
+    let id = '';
+    try {
+      id = String((typeof body === 'string' ? JSON.parse(body) : body as { identifier?: string })?.identifier ?? '').toLowerCase();
+    } catch { /* keep owner */ }
+    const who = (['sales', 'manager', 'admin'] as const).find((r) => id.includes(r)) ?? 'owner';
+    sessionStorage.setItem('demo_role', who);
+    return { token: 'demo-token', role: ROLES[who], userId: 1, name: 'Thandi Mokoena', email: id || 'demo@easyeats.example', username: id, firstLogin: false };
+  }
   if (path === '/api/franchises') return stores;
   if (path === '/api/users/me') return { firstName: 'Thandi', surname: 'Mokoena', email: 'demo@easyeats.example', companyName: 'EasyEats Demo' };
   if (/\/api\/transactions\/store\/[^/]+\/orders$/.test(path)) return orders;
@@ -36,20 +47,22 @@ export function startDemo(): void {
   const q = new URLSearchParams(window.location.search).get('demo');
   if (q && ROLES[q]) sessionStorage.setItem('demo_role', q);
   const who = sessionStorage.getItem('demo_role') ?? 'owner';
-  authStorage.set('token', 'demo-token');
-  authStorage.set('role', ROLES[who]);
-  authStorage.set('userId', '1');
-  authStorage.set('name', 'Thandi Mokoena');
-  authStorage.set('email', 'demo@easyeats.example');
-  authStorage.set('firstLogin', 'false');
+  // Public pages stay public. A session is only pre-filled when the link asks for one (?demo=...) or points into the portal.
+  if (q || window.location.pathname.startsWith('/dashboard')) {
+    authStorage.set('token', 'demo-token');
+    authStorage.set('role', ROLES[who]);
+    authStorage.set('userId', '1');
+    authStorage.set('name', 'Thandi Mokoena');
+    authStorage.set('email', 'demo@easyeats.example');
+    authStorage.set('firstLogin', 'false');
+  }
   api.defaults.adapter = async (config) => ({
-    data: answer(String(config.url ?? '')),
+    data: answer(String(config.url ?? ''), config.data),
     status: 200,
     statusText: 'OK',
     headers: {},
     config,
   });
-  if (window.location.pathname === '/') window.history.replaceState(null, '', '/dashboard');
 }
 
 if (import.meta.env.VITE_DEMO === 'true') startDemo();

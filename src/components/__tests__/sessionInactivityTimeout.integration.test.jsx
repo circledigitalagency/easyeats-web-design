@@ -445,8 +445,9 @@ describe("Integration: hidden-tab inactivity flow (req 2.4)", () => {
     expect(screen.queryByTestId("page-transactions")).toBeNull();
     // HomePage (login landing) renders its "Sign in" affordance (the landing
     // page shows the Sign in button; no auto-opened modal without a reason/action).
+    // The redesigned landing page shows "Sign in" as a link in its header.
     expect(
-      screen.getByRole("button", { name: /sign in/i })
-    ).toBeInTheDocument();
+      screen.getAllByText(/sign in/i).length
+    ).toBeGreaterThan(0);
   });
 });

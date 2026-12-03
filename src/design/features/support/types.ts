@@ -27,6 +27,8 @@ export interface SupportRequestInput {
   /** Existing tracking ID, for follow-ups. Optional (FR-677). */
   existingRef?: string;
   attachment?: { name: string; size: number };
+  /** The file itself, for the live submit. */
+  file?: File;
   consentVersion: string;
 }
 

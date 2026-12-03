@@ -1,11 +1,7 @@
-import { USE_MOCKS } from "../../lib/config";
-import type { MembershipApi } from "./membershipApi";
-import { mockMembershipApi } from "./mockMembershipApi";
+import { defineFeatureApi } from '../../integration/featureApi';
+import { live } from '../../integration/live/membership';
+import { membershipNeeds } from '../../integration/needs';
+import type { MembershipApi } from './membershipApi';
+import { mockMembershipApi } from './mockMembershipApi';
 
-const notYet = () => {
-	throw new Error("HTTP membershipApi not implemented yet");
-};
-
-export const membershipApi: MembershipApi = USE_MOCKS
-	? mockMembershipApi
-	: { currentTerms: notYet, apply: notYet };
+export const membershipApi = defineFeatureApi<MembershipApi>('membership', 'Become a member', mockMembershipApi, membershipNeeds, live);

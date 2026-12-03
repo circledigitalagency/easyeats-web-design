@@ -12,5 +12,5 @@ export const SIGN_IN_MESSAGE: Partial<Record<AuthErrorCode, { tone: 'bad' | 'war
   rate_limited: { tone: 'warn', text: 'Too many attempts. Please wait a few minutes and try again.' },
 };
 
-export const IDLE_NOTICE = 'You were signed out after 30 minutes of inactivity. Please sign in again.';
+export const IDLE_NOTICE = 'Your session has expired due to inactivity. Please log in again.';
 export const SMS_UNAVAILABLE = 'Unable to send verification code. Please try again later.';

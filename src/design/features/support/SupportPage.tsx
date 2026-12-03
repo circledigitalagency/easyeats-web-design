@@ -78,6 +78,7 @@ export default function SupportPage() {
       message: v.message.trim(),
       existingRef: v.existingRef.trim().toUpperCase() || undefined,
       attachment: v.file ? { name: v.file.name, size: v.file.size } : undefined,
+      file: v.file ?? undefined,
       consentVersion: CONSENT_VERSION,
     };
     snapshot.current = input; // kept so an uncertain outcome is resolved, never silently re-sent edited (FR-691)
