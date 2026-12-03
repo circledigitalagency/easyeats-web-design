@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
+import AuditsPage from '../features/audits/AuditsPage';
+import EnquiriesPage from '../features/enquiries/EnquiriesPage';
 import CasePage from '../features/cases/CasePage';
 import CasesPage from '../features/cases/CasesPage';
 import DashboardPage from '../features/dashboard/DashboardPage';
@@ -53,3 +55,5 @@ export const DesignCases = () => wrap('support.view', 'cases', <CasesPage />);
 export const DesignCase = () => wrap('support.view', 'cases', <CasePage />);
 export const DesignUsers = () => wrap('users.invite', 'users', <UsersPage />);
 export const DesignSettings = () => wrap('settings.view', 'settings', <SettingsPage />);
+export const DesignEnquiries = () => wrap('admin.tools', 'enquiries', <EnquiriesPage />);
+export const DesignAudits = () => wrap('admin.tools', 'audits', <AuditsPage />);

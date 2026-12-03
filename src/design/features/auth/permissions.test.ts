@@ -10,8 +10,8 @@ describe('permissions', () => {
     expect(can('manager', 'admin.tools')).toBe(false);
     expect(can('sales', 'admin.tools')).toBe(false);
   });
-  it('manager cannot see reports or franchise or manage promotions', () => {
-    expect(can('manager', 'reports.view')).toBe(false);
+  it('manager sees reports but not franchise or payments', () => {
+    expect(can('manager', 'reports.view')).toBe(true); // their Sidebar lists Reports for managers
     expect(can('manager', 'franchise.view')).toBe(false);
     expect(can('manager', 'promotions.manage')).toBe(true); // BR-P-051, BR-P-065
     expect(can('manager', 'orders.act')).toBe(true);
@@ -36,6 +36,12 @@ describe('permissions', () => {
     expect(homePath((p) => can('manager', p))).toBe('/');
     expect(homePath((p) => can('owner', p))).toBe('/');
   });
+  it('admin has no Payments, but has the admin tools', () => {
+    expect(can('admin', 'payments.view')).toBe(false);
+    const labels = visibleGroups((p) => can('admin', p)).flatMap((g) => g.items.map((i) => i.label));
+    expect(labels).toEqual(expect.arrayContaining(['Enquiries', 'Audits', 'Franchise', 'Users']));
+    expect(labels).not.toContain('Payments');
+  });
   it('no role means no access', () => expect(can(undefined, 'dashboard.view')).toBe(false));
   it('every nav item has a route permission that agrees', () => {
     visibleGroups(() => true).forEach((g) => g.items.forEach((i) => expect(ROUTE_PERMISSION[i.to]).toBe(i.permission)));
@@ -43,7 +49,7 @@ describe('permissions', () => {
   it('side menu hides what the role cannot open', () => {
     const labels = visibleGroups((p) => can('manager', p)).flatMap((g) => g.items.map((i) => i.label));
     expect(labels).toContain('Transactions');
-    expect(labels).not.toContain('Reports');
+    expect(labels).toContain('Reports');
     expect(labels).not.toContain('Franchise');
     expect(labels).toContain('Users'); // managers invite sales users
     expect(labels).toContain('Support');

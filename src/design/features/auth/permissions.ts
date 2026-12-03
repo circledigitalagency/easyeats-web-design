@@ -40,6 +40,7 @@ const MANAGER: Permission[] = [
   'promotions.manage', // BR-P-051 and BR-P-065: managers create and manage promotions for their own store
   'reviews.view',
   'reviews.reply',
+  'reports.view', // their Sidebar gives managers Reports
   'users.invite', // sales users only, for their own store. Enforced again on the server
   'support.view', // every signed-in person may ask for help
   'settings.view',
@@ -50,8 +51,8 @@ const SALES: Permission[] = ['orders.view', 'orders.act', 'support.view', 'setti
 
 export const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
   owner: new Set(PERMISSIONS.filter((p) => p !== 'admin.tools')),
-  /** EasyEats staff. Everything an owner has, plus the admin tools (enquiries and audits). */
-  admin: new Set(PERMISSIONS),
+  /** EasyEats staff. Everything an owner has except Payments (their Sidebar gives admins none), plus the admin tools (enquiries and audits). */
+  admin: new Set(PERMISSIONS.filter((p) => p !== 'payments.view')),
   manager: new Set(MANAGER),
   sales: new Set(SALES),
 };

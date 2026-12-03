@@ -12,13 +12,13 @@ import MenuPage from "./pages/MenuPage";
 import PromotionsPage from "./pages/PromotionsPage";
 import TransactionsPage from "./pages/TransactionsPage";
 import UsersPage from "./pages/UsersPage";
-import AuditsPage from "./pages/AuditsPage";
 import ReportsPage from "./pages/ReportsPage";
 import CohortAnalysisPage from "./pages/CohortAnalysisPage";
 import SettingsPage from "./pages/SettingsPage";
 import ReviewsPage from "./pages/ReviewsPage";
 import SupportCasesPage from "./pages/SupportCasesPage";
-import EnquiryQueuePage from "./pages/EnquiryQueuePage";
+import LegacyAudits from "./pages/AuditsPage";
+import LegacyEnquiries from "./pages/EnquiryQueuePage";
 import {
   DesignDashboard,
   DesignOrders,
@@ -35,6 +35,8 @@ import {
   DesignCase,
   DesignUsers,
   DesignSettings,
+  DesignEnquiries,
+  DesignAudits,
 } from "../design/integration/DesignPages";
 
 const MainContent = () => {
@@ -73,17 +75,12 @@ const MainContent = () => {
         <Route path="legacy/reviews" element={<ReviewsPage />} />
         <Route path="legacy/support" element={<SupportCasesPage />} />
         <Route path="legacy/settings" element={<SettingsPage />} />
+        <Route path="legacy/audits" element={<LegacyAudits />} />
+        <Route path="legacy/enquiries" element={<RoleRoute allow={["ADMINISTRATOR"]}><LegacyEnquiries /></RoleRoute>} />
 
-        <Route path="audits" element={<AuditsPage />} />
+        <Route path="audits" element={<DesignAudits />} />
+        <Route path="enquiries" element={<DesignEnquiries />} />
         <Route path="cohort" element={<CohortAnalysisPage />} />
-        <Route
-          path="enquiries"
-          element={
-            <RoleRoute allow={["ADMINISTRATOR"]}>
-              <EnquiryQueuePage />
-            </RoleRoute>
-          }
-        />
         <Route path="payments/payouts-by-order"element={<OwnerRoute><PayoutsByOrderPage /></OwnerRoute>}/>
         <Route path="payments/invoices" element={<OwnerRoute><InvoicesPage /></OwnerRoute>}/>
         <Route path="payments/banking"  element={<OwnerRoute><BankingPage /></OwnerRoute>}/>

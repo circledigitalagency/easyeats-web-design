@@ -13,6 +13,8 @@ import type { ReviewsApi } from '../features/reviews/reviewsApi';
 import type { SettingsApi } from '../features/settings/settingsApi';
 import type { SupportApi } from '../features/support/supportApi';
 import type { UsersApi } from '../features/users/usersApi';
+import type { AuditsApi } from '../features/audits/auditsApi';
+import type { EnquiriesApi } from '../features/enquiries/enquiriesApi';
 import type { Needs } from './featureApi';
 
 /**
@@ -164,4 +166,17 @@ export const dashboardNeeds: Needs<DashboardApi> = {
   orders: { method: 'GET', path: '/api/dashboard/orders', purpose: 'Live orders, top items and busy hours.', existing: 'GET /api/dashboard/orders' },
   ticketSize: { method: 'GET', path: '/api/dashboard/ticket-size', purpose: 'Average ticket against target.', existing: 'GET /api/dashboard/ticket-size' },
   cancellations: { method: 'GET', path: '/api/dashboard/cancellations', purpose: 'Cancellations by customer and restaurant, with the rate trend.', existing: 'GET /api/dashboard/cancellations' },
+};
+
+export const enquiriesNeeds: Needs<EnquiriesApi> = {
+  list: { method: 'GET', path: '/api/v1/enquiries/queue', purpose: 'Every accepted enquiry with its status, owner, age and Jira state.', existing: 'GET /api/v1/enquiries/queue' },
+  assignOwner: { method: 'POST', path: '/api/v1/enquiries/{id}/owner', purpose: 'Assign an EasyEats person to an enquiry.', existing: 'POST /api/v1/enquiries/{id}/owner' },
+  addNote: { method: 'POST', path: '/api/v1/enquiries/{id}/notes', purpose: 'Add an internal note.', existing: 'POST /api/v1/enquiries/{id}/notes' },
+  replayJira: { method: 'POST', path: '/api/v1/enquiries/{id}/replay-jira', purpose: 'Send an enquiry to Jira again.', existing: 'POST /api/v1/enquiries/{id}/replay-jira' },
+  transition: { method: 'POST', path: '/api/v1/enquiries/{id}/transition', purpose: 'Move an enquiry to its next status, with an optional reason and owner.', existing: 'POST /api/v1/enquiries/{id}/transition' },
+};
+
+export const auditsNeeds: Needs<AuditsApi> = {
+  list: { method: 'GET', path: '/api/reports/audit-logs', purpose: 'The system audit trail.', existing: 'GET /api/reports/audit-logs' },
+  clear: { method: 'DELETE', path: '/api/reports/audit-logs', purpose: 'Remove every audit entry.', existing: 'DELETE /api/reports/audit-logs' },
 };

@@ -92,7 +92,7 @@ vi.mock("../../design/integration/DesignPages", () => {
     DesignPromotions: stub("page-promotions"), DesignPromotionForm: stub("page-promotions"), DesignReviews: stub("page-reviews"),
     DesignReports: stub("page-reports"), DesignFranchise: stub("page-franchise"), DesignFranchiseEdit: stub("page-franchise"),
     DesignFranchiseHours: stub("page-franchise"), DesignPayments: stub("page-payments"), DesignCases: stub("page-support"),
-    DesignCase: stub("page-support"), DesignUsers: stub("page-users"), DesignSettings: stub("page-settings"),
+    DesignCase: stub("page-support"), DesignUsers: stub("page-users"), DesignSettings: stub("page-settings"), DesignEnquiries: stub("page-enquiries"), DesignAudits: stub("page-audits"),
   };
 });
 // Sidebar pulls in auth/navigation chrome; stub to keep the layout minimal.
