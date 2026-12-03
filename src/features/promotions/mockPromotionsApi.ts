@@ -10,7 +10,7 @@ const OWNER: Actor = { id: 'u1', name: 'Kagiso Mokoena', role: 'owner' };
 const MANAGER: Actor = { id: 'u2', name: 'Thabo Nkosi', role: 'manager' };
 
 const WEEKDAYS = [true, true, true, true, true, false, false];
-const base: PromotionInput = { type: 'Percentage', name: '', pct: 10, minSpend: 0, buyX: 2, getY: 1, couponMode: 'shareable', code: '', limit: 200, days: WEEKDAYS, from: '12:00', until: '14:00', items: [WHOLE_MENU], start: '', end: '', audience: 'All customers' };
+const base: PromotionInput = { type: 'Percentage', name: '', pct: 10, minSpend: 0, buyX: 2, getY: 1, couponMode: 'shareable', code: '', limit: 200, days: WEEKDAYS, from: '12:00', until: '14:00', items: [WHOLE_MENU], start: '', end: '', audience: 'All customers', recurring: false, repeat: 'weekly', showOnWhatsApp: true };
 
 type Row = Promotion & { deactivated?: boolean; codes?: string[] };
 

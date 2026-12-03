@@ -11,7 +11,7 @@ import { formatDay } from './dates';
 import AnalyticsModal from './AnalyticsModal';
 import PromoPicture from './presets';
 import { itemsText, STATUS_STYLE, tags, TypeIcon } from './summary';
-import { PROMO_STATUSES, PROMO_TYPES, PromotionError, type Actor, type PromoStatus, type PromoType, type Promotion } from './types';
+import { AUDIENCE_LABEL, AUDIENCES, PROMO_STATUSES, PROMO_TYPES, PromotionError, type Actor, type Audience, type PromoStatus, type PromoType, type Promotion } from './types';
 import { usePromotions } from './usePromotions';
 
 type Tab = 'all' | PromoStatus;
@@ -38,6 +38,7 @@ export default function PromotionsPage() {
 
   const [tab, setTab] = useState<Tab>('all');
   const [type, setType] = useState<'all' | PromoType>('all');
+  const [segment, setSegment] = useState<'all' | Audience>('all');
   const [q, setQ] = useState('');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
@@ -62,15 +63,16 @@ export default function PromotionsPage() {
     return all.filter((p) => {
       if (tab !== 'all' && p.status !== tab) return false;
       if (type !== 'all' && p.type !== type) return false;
+      if (segment !== 'all' && p.audience !== segment) return false;
       if (needle && !`${p.name} ${p.type === 'Coupon' ? p.code : ''}`.toLowerCase().includes(needle)) return false; // FR-247
       if (from && p.end < from) return false;
       if (to && p.start > to) return false;
       return true;
     });
-  }, [all, tab, type, q, from, to]);
+  }, [all, tab, type, segment, q, from, to]);
   const count = (s: Tab) => all.filter((p) => s === 'all' || p.status === s).length;
-  const filtered = tab !== 'all' || type !== 'all' || q || from || to;
-  const clear = () => (setTab('all'), setType('all'), setQ(''), setFrom(''), setTo(''));
+  const filtered = tab !== 'all' || type !== 'all' || segment !== 'all' || q || from || to;
+  const clear = () => (setTab('all'), setType('all'), setSegment('all'), setQ(''), setFrom(''), setTo(''));
 
   async function deactivate() {
     if (!confirm) return;
@@ -150,6 +152,17 @@ export default function PromotionsPage() {
               <option value="all">All types</option>
               {PROMO_TYPES.map((t) => (
                 <option key={t}>{t}</option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 text-xs font-bold uppercase tracking-wide text-ink-muted">
+            Segment
+            <select value={segment} onChange={(e) => setSegment(e.target.value as 'all' | Audience)} className={`${FIELD} text-base font-normal normal-case tracking-normal text-ink`}>
+              <option value="all">All Segments</option>
+              {AUDIENCES.map((a) => (
+                <option key={a} value={a}>
+                  {AUDIENCE_LABEL[a]}
+                </option>
               ))}
             </select>
           </label>

@@ -7,7 +7,7 @@ export default function CtaPanels() {
   return (
     <section aria-label="Get started" className="py-12 lg:py-16">
       <div className={`${PAGE_X} grid gap-6 lg:grid-cols-2`}>
-        <div className="flex min-h-[340px] flex-col justify-between gap-8 overflow-hidden bg-[#1A1A1A] pl-6 pt-8 text-white sm:flex-row sm:pl-9 sm:pt-10">
+        <div className="flex min-h-[340px] flex-col justify-between gap-8 overflow-hidden bg-[var(--s-panel1)] pl-6 pt-8 text-white sm:flex-row sm:pl-9 sm:pt-10">
           <div className="flex flex-col items-start gap-5 pb-2 pr-6 sm:max-w-[60%] sm:pb-10 sm:pr-0">
             <p className={`${EYEBROW} !text-[#B5B5B5]`}>Hungry?</p>
             <h2 className="m-0 text-[26px] font-medium leading-[1.12] tracking-tight sm:text-[32px] xl:text-[38px]">Order food on WhatsApp</h2>
@@ -20,11 +20,11 @@ export default function CtaPanels() {
           <img src={hand} alt="A hand holding a phone that shows the EasyEats ordering chat on WhatsApp" width="803" height="1237" loading="lazy" className="mx-auto h-[230px] w-auto self-end object-contain sm:mx-0 sm:h-[280px] sm:self-end" />
         </div>
 
-        <div className="flex min-h-[340px] flex-col justify-between gap-8 bg-[#F5F5F5] p-6 sm:flex-row sm:p-9">
+        <div className="flex min-h-[340px] flex-col justify-between gap-8 bg-[var(--s-panel2)] p-6 sm:flex-row sm:p-9">
           <div className="flex flex-col items-start gap-5 sm:max-w-[56%]">
             <p className={EYEBROW}>Restaurant owner?</p>
             <h2 className="m-0 text-[26px] font-medium leading-[1.12] tracking-tight sm:text-[32px] xl:text-[38px]">List your restaurant</h2>
-            <p className="m-0 text-[15px] leading-relaxed text-[#5F5F5F] sm:text-[16px]">Join EasyEats and reach more customers in your area, from a township spot to a franchise.</p>
+            <p className="m-0 text-[15px] leading-relaxed text-[var(--s-muted)] sm:text-[16px]">Join EasyEats and reach more customers in your area, from a township spot to a franchise.</p>
             <ButtonLink to="/become-a-member" className="mt-1">
               Get listed <span aria-hidden="true">→</span>
             </ButtonLink>

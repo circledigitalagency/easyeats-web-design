@@ -8,14 +8,14 @@ import { addDays, statusFor, summarizeDays, todayISO } from './dates';
 import { mockPromotionsApi as api, resetMockPromotions } from './mockPromotionsApi';
 import { previewBody, tags } from './summary';
 import { validatePromotion } from './validate';
-import { PromotionError, WHOLE_MENU, type Actor, type PromotionInput } from './types';
+import { AUDIENCE_LABEL, AUDIENCES, PromotionError, WHOLE_MENU, type Actor, type PromotionInput } from './types';
 
 const owner: Actor = { id: 'u1', name: 'Kagiso Mokoena', role: 'owner' };
 const manager: Actor = { id: 'u2', name: 'Thabo Nkosi', role: 'manager' };
 const other: Actor = { id: 'u9', name: 'Other Manager', role: 'manager' };
 const t = todayISO();
 
-const pct = (o: Partial<PromotionInput> = {}): PromotionInput => ({ type: 'Percentage', name: 'Test', pct: 10, minSpend: 0, buyX: 2, getY: 1, couponMode: 'shareable', code: '', limit: 200, days: [true, true, true, true, true, false, false], from: '12:00', until: '14:00', items: ['Pizzas'], start: t, end: addDays(t, 7), audience: 'All customers', ...o });
+const pct = (o: Partial<PromotionInput> = {}): PromotionInput => ({ type: 'Percentage', name: 'Test', pct: 10, minSpend: 0, buyX: 2, getY: 1, couponMode: 'shareable', code: '', limit: 200, days: [true, true, true, true, true, false, false], from: '12:00', until: '14:00', items: ['Pizzas'], start: t, end: addDays(t, 7), audience: 'All customers', recurring: false, repeat: 'weekly', showOnWhatsApp: true, ...o });
 
 beforeEach(() => resetMockPromotions());
 
@@ -196,5 +196,18 @@ describe('analytics', () => {
   it('is empty before a promotion starts', async () => {
     const a = await api.analytics('midrand', 'p5'); // Black Friday, scheduled
     expect(a.redemptions).toBe(0);
+  });
+});
+
+describe('segment labels', () => {
+  it('names every segment the way the dropdown shows it', () => {
+    expect(AUDIENCES.map((a) => AUDIENCE_LABEL[a])).toEqual(['All Customers', 'First-Time Buyers', 'Loyal/Repeat Customers', 'VIP']);
+  });
+});
+
+describe('recurring and WhatsApp display', () => {
+  it('shows both in the tags only when they are not the default', () => {
+    expect(tags(pct())).not.toContain('Hidden on WhatsApp');
+    expect(tags(pct({ showOnWhatsApp: false, recurring: true, repeat: 'monthly' }))).toEqual(expect.arrayContaining(['Hidden on WhatsApp', 'Repeats monthly']));
   });
 });

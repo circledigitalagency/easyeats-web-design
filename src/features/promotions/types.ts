@@ -6,7 +6,18 @@ export type PromoStatus = (typeof PROMO_STATUSES)[number];
 
 /** BR-P-061 lists four segments. The design only showed three, High-Spend is added so the form matches the requirement. */
 export const AUDIENCES = ['All customers', 'First-time customers', 'Loyal customers (2+ orders)', 'High-spend customers (over R500)'] as const;
+export const REPEATS = ['weekly', 'monthly'] as const;
+export type Repeat = (typeof REPEATS)[number];
+
 export type Audience = (typeof AUDIENCES)[number];
+
+/** How each segment is named on screen. The stored value stays the same. */
+export const AUDIENCE_LABEL: Record<Audience, string> = {
+  'All customers': 'All Customers',
+  'First-time customers': 'First-Time Buyers',
+  'Loyal customers (2+ orders)': 'Loyal/Repeat Customers',
+  'High-spend customers (over R500)': 'VIP',
+};
 
 export type CouponMode = 'shareable' | 'unique';
 
@@ -42,6 +53,11 @@ export interface PromotionInput {
   start: string; // "YYYY-MM-DD"
   end: string;
   audience: Audience;
+  /** Runs again after the end date, every week or every month. */
+  recurring: boolean;
+  repeat: Repeat;
+  /** Listed in the customer's Promos menu on WhatsApp. Off keeps it usable but hidden. */
+  showOnWhatsApp: boolean;
   image?: PromoImage;
 }
 

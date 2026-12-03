@@ -13,15 +13,15 @@ interface Block {
   body: ReactNode;
 }
 
-const P = ({ children }: { children: ReactNode }) => <p className="m-0 text-[16px] leading-relaxed text-[#5F5F5F]">{children}</p>;
+const P = ({ children }: { children: ReactNode }) => <p className="m-0 text-[16px] leading-relaxed text-[var(--s-muted)]">{children}</p>;
 const UL = ({ items }: { items: ReactNode[] }) => (
-  <ul className="m-0 flex list-disc flex-col gap-2 pl-6 text-[16px] leading-relaxed text-[#5F5F5F]">
+  <ul className="m-0 flex list-disc flex-col gap-2 pl-6 text-[16px] leading-relaxed text-[var(--s-muted)]">
     {items.map((it, i) => (
       <li key={i}>{it}</li>
     ))}
   </ul>
 );
-const H3 = ({ children }: { children: ReactNode }) => <h3 className="m-0 mt-1 text-[17px] font-medium text-[#1A1A1A]">{children}</h3>;
+const H3 = ({ children }: { children: ReactNode }) => <h3 className="m-0 mt-1 text-[17px] font-medium text-[var(--s-text)]">{children}</h3>;
 
 const BLOCKS: Block[] = [
   {
@@ -156,7 +156,7 @@ const BLOCKS: Block[] = [
         />
         <P>
           To use any of these rights, write to our Information Officer at {LEGAL.privacyEmail}. We may need to confirm who you are first. The Information Regulator&apos;s details are at{' '}
-          <a href="https://inforegulator.org.za" target="_blank" rel="noopener noreferrer" className="font-medium text-[#1A1A1A] underline underline-offset-4">
+          <a href="https://inforegulator.org.za" target="_blank" rel="noopener noreferrer" className="font-medium text-[var(--s-text)] underline underline-offset-4">
             inforegulator.org.za
           </a>
           .
@@ -208,17 +208,17 @@ export default function PrivacyPage() {
       <header className="mb-10 flex max-w-[760px] flex-col gap-4">
         <p className={EYEBROW}>Legal</p>
         <h1 className="m-0 text-[clamp(28px,3.4vw,44px)] font-medium leading-[1.1] tracking-[-0.02em]">Privacy policy</h1>
-        <p className="m-0 text-[15px] text-[#5F5F5F]">Last updated: {LEGAL.lastUpdated}</p>
-        <p className="m-0 text-[17px] leading-relaxed text-[#5F5F5F]">Your information is yours. This page explains what we collect when you use EasyEats, why we need it, who sees it and what you can do about it.</p>
+        <p className="m-0 text-[15px] text-[var(--s-muted)]">Last updated: {LEGAL.lastUpdated}</p>
+        <p className="m-0 text-[17px] leading-relaxed text-[var(--s-muted)]">Your information is yours. This page explains what we collect when you use EasyEats, why we need it, who sees it and what you can do about it.</p>
       </header>
 
       <div className="grid gap-10 lg:grid-cols-[220px_1fr] lg:gap-16">
         <nav aria-label="On this page" className="lg:sticky lg:top-8 lg:self-start">
-          <p className="m-0 mb-3 text-sm uppercase tracking-wide text-[#5F5F5F]">On this page</p>
+          <p className="m-0 mb-3 text-sm uppercase tracking-wide text-[var(--s-muted)]">On this page</p>
           <ol className="m-0 flex list-none flex-col p-0">
             {BLOCKS.map((b) => (
               <li key={b.id}>
-                <a href={`#${b.id}`} className="inline-flex min-h-[44px] items-center text-[14px] text-[#1A1A1A] hover:underline">
+                <a href={`#${b.id}`} className="inline-flex min-h-[44px] items-center text-[14px] text-[var(--s-text)] hover:underline">
                   {b.title}
                 </a>
               </li>
@@ -230,7 +230,7 @@ export default function PrivacyPage() {
           {BLOCKS.map((b, i) => (
             <section key={b.id} id={b.id} aria-labelledby={`${b.id}-t`} className="flex scroll-mt-8 flex-col gap-4">
               <h2 id={`${b.id}-t`} className="m-0 text-[22px] font-medium tracking-tight sm:text-[26px]">
-                <span aria-hidden="true" className="mr-3 text-[#5F5F5F]">{String(i + 1).padStart(2, '0')}</span>
+                <span aria-hidden="true" className="mr-3 text-[var(--s-muted)]">{String(i + 1).padStart(2, '0')}</span>
                 {b.title}
               </h2>
               {b.body}

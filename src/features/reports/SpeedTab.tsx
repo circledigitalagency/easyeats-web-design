@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { reportsApi } from './api';
 import { csv, downloadText, fulfilmentSummary, n } from './calc';
-import { ACTION, Delta, Loading, Reveal, Section, SortHead, type SortDir } from './parts';
+import { ACTION, Delta, Kpi, Loading, Reveal, Section, SortHead, type SortDir } from './parts';
 import { SLOW_MIN, type Range } from './types';
 import { useReport } from './useReport';
 
@@ -27,46 +27,45 @@ export default function SpeedTab({ ids, range }: { ids: string[]; range: Range }
   return (
     <>
       <Section aside={<button type="button" onClick={exportCsv} className={ACTION}>Export CSV</button>}>
-        <div className="flex flex-wrap items-end gap-x-10 gap-y-3">
-          <div>
-            <div className="flex items-baseline gap-2">
-              <span data-testid="total" className="font-sans text-4xl font-bold leading-none tabular-nums">{s.total.toFixed(1)}</span>
-              <span className="text-sm text-ink-soft">min on average</span>
-            </div>
-            <p className="m-0 mt-2 text-sm text-ink-muted">From the moment you accept an order to the moment it is collected.</p>
-          </div>
-          {/* Down is good for time (BRULE-ANL-013). Arrow plus words, never colour alone. */}
-          <span className={`text-sm font-bold ${diff <= 0 ? 'text-[#1F7A3A]' : 'text-[#C62828]'}`}>
-            {diff <= 0 ? '▼' : '▲'} {Math.abs(diff).toFixed(1)} min {diff <= 0 ? 'faster' : 'slower'} than yesterday
-          </span>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Kpi label="Average time" testId="total" value={s.total.toFixed(1)} note="min">
+            <p className="m-0 text-[13px] leading-snug text-ink-muted">From the moment you accept an order to the moment it is collected.</p>
+            {/* Down is good for time (BRULE-ANL-013). Arrow plus words, never colour alone. */}
+            <Delta value={diff} unit=" min" suffix="vs yesterday" goodWhenUp={false} />
+          </Kpi>
+          <Kpi label="Preparing the order" value={s.prep.toFixed(1)} note="min">
+            <Delta value={s.prep - s.yesterdayPrep} unit=" min" goodWhenUp={false} suffix="vs yesterday" />
+          </Kpi>
+          <Kpi label="Waiting to be handed over" value={s.handoff.toFixed(1)} note="min">
+            <Delta value={s.handoff - s.yesterdayHandoff} unit=" min" goodWhenUp={false} suffix="vs yesterday" />
+          </Kpi>
         </div>
       </Section>
 
       <Section title="Where the time goes">
         <div className="flex h-3 overflow-hidden rounded-full bg-[#EDE7DD]" role="img" aria-label={`${s.prep.toFixed(1)} minutes preparing, ${s.handoff.toFixed(1)} minutes waiting to be handed over`}>
           <span style={{ width: `${(s.prep / s.total) * 100}%`, backgroundColor: '#F28C28' }} />
-          <span style={{ width: `${(s.handoff / s.total) * 100}%`, backgroundColor: '#3B82F6' }} />
+          <span style={{ width: `${(s.handoff / s.total) * 100}%`, backgroundColor: '#2E241C' }} />
         </div>
-        <div className="grid gap-4 text-sm sm:grid-cols-2">
-          <div className="flex flex-col gap-0.5">
-            <span><b className="font-sans text-lg tabular-nums">{s.prep.toFixed(1)} min</b> <span className="text-ink-soft">preparing the order</span></span>
-            <Delta value={s.prep - s.yesterdayPrep} unit=" min" goodWhenUp={false} suffix="vs yesterday" />
-          </div>
-          <div className="flex flex-col gap-0.5">
-            <span><b className="font-sans text-lg tabular-nums">{s.handoff.toFixed(1)} min</b> <span className="text-ink-soft">waiting to be handed over</span></span>
-            <Delta value={s.handoff - s.yesterdayHandoff} unit=" min" goodWhenUp={false} suffix="vs yesterday" />
-          </div>
+        <div className="flex flex-wrap gap-x-8 gap-y-1 text-sm text-ink-soft">
+          <span className="inline-flex items-center gap-2"><span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-[#F28C28]" />Preparing <b className="tabular-nums text-ink">{Math.round((s.prep / s.total) * 100)}%</b></span>
+          <span className="inline-flex items-center gap-2"><span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-[#2E241C]" />Waiting to be handed over <b className="tabular-nums text-ink">{Math.round((s.handoff / s.total) * 100)}%</b></span>
         </div>
       </Section>
 
       <Section title="When you are slowest today">
-        <div className="flex h-[150px] items-end gap-1" role="img" aria-label={slowText}>
+        <div className="relative">
+        <div className="flex h-[170px] items-end gap-1" role="img" aria-label={slowText}>
           {s.hourly.map((v, i) => (
             <div key={i} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
               {v !== null && v > SLOW_MIN && <span className="text-[10px] font-bold tabular-nums text-[#C62828]">{Math.round(v)}</span>}
-              <span className="w-full rounded-t" style={{ height: v === null ? 0 : `${(v / max) * 100}%`, backgroundColor: v !== null && v > SLOW_MIN ? '#EF4444' : '#DDD6CB' }} />
+              <span className="w-full rounded-t-md" style={{ height: v === null ? 0 : `${(v / max) * 100}%`, backgroundColor: v !== null && v > SLOW_MIN ? '#EF4444' : '#DDD6CB' }} />
             </div>
           ))}
+        </div>
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 border-t border-dashed border-[#E0A29B]" style={{ bottom: `${(SLOW_MIN / max) * 100}%` }}>
+          <span className="absolute right-0 -top-5 text-[11px] font-semibold text-[#A33A30]">{SLOW_MIN} min</span>
+        </div>
         </div>
         <div className="flex gap-1 text-[10px] font-semibold text-ink-muted" aria-hidden="true">
           {s.hourly.map((_, i) => (

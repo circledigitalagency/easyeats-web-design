@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { imageSrc, PLACEHOLDERS } from './placeholders';
+import { findPlaceholder, imageSrc, PLACEHOLDER_BG } from './placeholders';
 import type { ItemImage } from './types';
 
 interface Props {
@@ -16,10 +16,14 @@ export default function ItemPicture({ image, name, className = 'h-11 w-11' }: Pr
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [src]);
 
-  if (src && !failed) return <img src={src} alt="" loading="lazy" onError={() => setFailed(true)} className={`flex-none rounded-xl object-cover ${className}`} />;
+  if (src && !failed) {
+    // Our own artwork keeps its shape and sits on its cream. An uploaded photo fills the tile.
+    const art = image?.kind === 'placeholder';
+    return <img src={src} alt="" loading="lazy" onError={() => setFailed(true)} style={art ? { backgroundColor: PLACEHOLDER_BG } : undefined} className={`flex-none rounded-xl ${art ? 'object-contain' : 'object-cover'} ${className}`} />;
+  }
 
-  const ph = image?.kind === 'placeholder' ? PLACEHOLDERS.find((p) => p.id === image.id) : undefined;
-  const tint = ph?.tint;
+  const ph = image?.kind === 'placeholder' ? findPlaceholder(image.id) : undefined;
+  const tint = ph ? PLACEHOLDER_BG : undefined;
   const letter = (ph?.label ?? name).trim().charAt(0).toUpperCase() || '?';
   return (
     <span style={tint ? { backgroundColor: tint } : undefined} className={`flex flex-none items-center justify-center rounded-xl font-sans font-bold text-brand-deep ${tint ? '' : 'bg-brand-tint'} ${className}`}>

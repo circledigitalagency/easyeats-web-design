@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { pageList } from './parts';
 
 vi.mock('../../lib/delay', () => ({ delay: () => Promise.resolve() }));
 
@@ -77,5 +78,16 @@ describe('payments api', () => {
     const b = await api.banking();
     expect(Object.values(b.account).join(' ')).not.toMatch(/\d{9,}/);
     expect(b.account.accountLast4).toHaveLength(4);
+  });
+});
+
+describe('page numbers', () => {
+  it('shows every page when there are few', () => {
+    expect(pageList(1, 3)).toEqual([1, 2, 3]);
+  });
+  it('keeps the first, last and neighbours, and marks the gaps', () => {
+    expect(pageList(1, 9)).toEqual([1, 2, 'gap', 9]);
+    expect(pageList(5, 9)).toEqual([1, 'gap', 4, 5, 6, 'gap', 9]);
+    expect(pageList(9, 9)).toEqual([1, 'gap', 8, 9]);
   });
 });

@@ -4,7 +4,7 @@ import { Loading, Section, StatusChip } from '../reports/parts';
 import { useReport } from '../reports/useReport';
 import { paymentsApi } from './api';
 import { invoiceSummary } from './calc';
-import { FIELD, Figure } from './parts';
+import { FIELD } from './parts';
 import { VAT_RATE, type Invoice } from './types';
 
 const CHIP = {
@@ -34,15 +34,24 @@ export default function InvoicesTab() {
   return (
     <>
       <Section>
-        <div className="flex flex-wrap items-center gap-x-10 gap-y-4">
-          <Figure label="Outstanding" value={rands2(s.outstandingCents)} tone={s.outstandingCents ? '#7A3E06' : undefined} big />
-          <Figure label={`Paid in ${thisYear}`} value={rands2(s.paidYtdCents)} />
-          <Figure label={`VAT charged in ${thisYear}`} value={rands2(s.vatCents)} />
+        <div className="flex flex-wrap items-stretch gap-4">
+          <div className={`flex min-w-[240px] flex-1 flex-col gap-1 rounded-2xl p-5 ${s.outstandingCents ? 'bg-warn-tint' : 'bg-[#E9F6EE]'}`}>
+            <span className="text-xs font-bold uppercase tracking-wider text-[#7A3E06]">{s.outstandingCents ? 'Outstanding' : 'All paid up'}</span>
+            <span className="font-sans text-[38px] font-extrabold leading-tight tracking-tight tabular-nums">{rands2(s.outstandingCents)}</span>
+            {s.outstandingCents > 0 && <span className="text-sm text-[#7A3E06]">Please pay before the due date on the invoice.</span>}
+          </div>
+          {[[`Paid in ${thisYear}`, rands2(s.paidYtdCents)], [`VAT charged in ${thisYear}`, rands2(s.vatCents)]].map(([l, val]) => (
+            <div key={l} className="flex min-w-[200px] flex-1 flex-col justify-center gap-1 rounded-2xl border border-line p-5">
+              <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">{l}</span>
+              <span className="font-sans text-[28px] font-extrabold leading-tight tracking-tight tabular-nums">{val}</span>
+            </div>
+          ))}
         </div>
       </Section>
 
       <Section
         title="Invoice history"
+        hint="Your monthly invoices from EasyEats."
         aside={
           years.length > 1 && (
             <select aria-label="Year" value={year} onChange={(e) => setYear(e.target.value)} className={FIELD}>

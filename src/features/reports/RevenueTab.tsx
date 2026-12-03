@@ -1,6 +1,7 @@
 import { reportsApi } from './api';
 import { csv, dayLabel, downloadText, monthLabel, n, rands2, revenueSummary, statementPdf, STATUS_STYLE } from './calc';
 import { useState } from 'react';
+import { BalanceHero } from '../payments/parts';
 import { ACTION, Loading, Reveal, Section, StatusChip } from './parts';
 import { SERVICE_FEE_CENTS } from './types';
 import { useReport } from './useReport';
@@ -9,7 +10,6 @@ export default function RevenueTab({ ids, month, months, onMonth }: { ids: strin
   const { data, failed, retry } = useReport(() => reportsApi.revenue(ids, month), `${ids.join()}|${month}`);
   const s = data ? revenueSummary(data.rows) : null;
   if (!data || !s) return <Loading failed={failed} retry={retry} />;
-  const st = STATUS_STYLE[data.payout.status];
   const current = month === months[0];
   const lead = current ? 'Your next payout' : `Your payout for ${monthLabel(month)}`;
   const when = `${data.payout.status === 'Paid' ? 'Paid ' : 'Arrives '}${dayLabel(data.payout.date)} · to account ending ${data.payout.accountLast4}`;
@@ -42,21 +42,18 @@ export default function RevenueTab({ ids, month, months, onMonth }: { ids: strin
           </div>
         }
       >
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="m-0 text-sm text-ink-soft">{lead}</p>
-            <p data-testid="net" className="m-0 font-sans text-4xl font-bold leading-tight tabular-nums">{rands2(s.netCents)}</p>
-            <p className="m-0 mt-1 text-[13px] text-ink-muted">{when}</p>
-          </div>
-          <StatusChip label={data.payout.status} {...st} />
-        </div>
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line pt-5">
-          <Figure label="Your sales" value={rands2(s.grossCents)} />
-          <span aria-hidden="true" className="text-2xl text-ink-muted">−</span>
-          <Figure label="EasyEats fees" value={rands2(s.feesCents)} tone="#C62828" />
-          <span aria-hidden="true" className="text-2xl text-ink-muted">=</span>
-          <Figure label="Paid to you" value={rands2(s.netCents)} tone="#1F7A3A" />
-        </div>
+        <BalanceHero
+          label={lead}
+          chip={{ text: data.payout.status, dot: data.payout.status === 'Paid' ? '#4ADE80' : data.payout.status === 'Processing' ? '#93C5FD' : '#F4A340' }}
+          amount={rands2(s.netCents)}
+          amountTestId="net"
+          sub={when}
+          stats={[
+            { label: 'Your sales', value: rands2(s.grossCents) },
+            { label: 'EasyEats fees', value: rands2(s.feesCents), tone: '#FF9B8F' },
+            { label: 'Paid to you', value: rands2(s.netCents), tone: '#8FE0A8' },
+          ]}
+        />
         <p className="m-0 text-[13px] leading-relaxed text-ink-muted">
           EasyEats charges R2.00 for each completed order. That was {n(s.orders)} orders this month, or {s.ratePct.toFixed(2)}% of your sales. Cancelled, failed and refunded orders are not charged.
         </p>
@@ -204,14 +201,3 @@ function FeeExamples({ avgCents }: { avgCents: number }) {
     </div>
   );
 }
-
-function Figure({ label, value, tone }: { label: string; value: string; tone?: string }) {
-  return (
-    <div>
-      <div className="text-[13px] text-ink-soft">{label}</div>
-      <div className="font-sans text-xl font-bold tabular-nums" style={tone ? { color: tone } : undefined}>{value}</div>
-    </div>
-  );
-}
-
-

@@ -8,10 +8,11 @@ import { imageProblem } from '../menu/validate';
 import { promotionsApi } from './api';
 import { addDays, statusFor, todayISO } from './dates';
 import PromoPreview from './PromoPreview';
-import PromoPicture, { PRESETS } from './presets';
+import PromoPicture, { TYPE_PRESET } from './presets';
 import { canChange, useActor } from './PromotionsPage';
 import { TypeIcon } from './summary';
-import { AUDIENCES, DAY_LABELS, NAME_MAX, PROMO_TYPES, PromotionError, WHOLE_MENU, type Audience, type CouponMode, type PromoImage, type PromoType, type Promotion, type PromotionInput } from './types';
+import Switch from '../../components/ui/Switch';
+import { AUDIENCE_LABEL, AUDIENCES, REPEATS, type Repeat, DAY_LABELS, NAME_MAX, PROMO_TYPES, PromotionError, WHOLE_MENU, type Audience, type CouponMode, type PromoImage, type PromoType, type Promotion, type PromotionInput } from './types';
 import { useMenuTargets, usePromotions } from './usePromotions';
 import { validatePromotion, type Errors } from './validate';
 
@@ -40,12 +41,15 @@ interface Draft {
   start: string;
   end: string;
   audience: Audience;
+  recurring: boolean;
+  repeat: Repeat;
+  showOnWhatsApp: boolean;
   image?: PromoImage;
 }
 
 const blank = (): Draft => {
   const t = todayISO();
-  return { type: 'Percentage', name: '', pct: '10', minSpend: '0', buyX: '2', getY: '1', couponMode: 'shareable', code: '', limit: '200', days: [true, true, true, true, true, false, false], from: '12:00', until: '14:00', items: [], start: t, end: addDays(t, 30), audience: 'All customers' };
+  return { type: 'Percentage', name: '', pct: '10', minSpend: '0', buyX: '2', getY: '1', couponMode: 'shareable', code: '', limit: '200', days: [true, true, true, true, true, false, false], from: '12:00', until: '14:00', items: [], start: t, end: addDays(t, 30), audience: 'All customers', recurring: false, repeat: 'weekly', showOnWhatsApp: true, image: TYPE_PRESET.Percentage };
 };
 const fromPromo = (p: Promotion): Draft => ({ ...p, pct: String(p.pct), minSpend: String(p.minSpend), buyX: String(p.buyX), getY: String(p.getY), limit: String(p.limit), days: [...p.days], items: [...p.items] });
 const num = (s: string) => (s.trim() === '' ? NaN : Number(s));
@@ -189,7 +193,7 @@ function Form({ original, targets, storeId, storeName, onDone, onCancel }: FormP
             {PROMO_TYPES.map((t) => {
               const on = d.type === t;
               return (
-                <button key={t} type="button" role="radio" aria-checked={on} disabled={!!original && !on} onClick={() => set({ type: t })} className={`flex min-h-[64px] items-start gap-3 rounded-xl border p-3 text-left disabled:cursor-not-allowed disabled:opacity-50 ${on ? 'border-brand bg-brand-tint' : 'border-line bg-white hover:bg-page'}`}>
+                <button key={t} type="button" role="radio" aria-checked={on} disabled={!!original && !on} onClick={() => set({ type: t, ...(d.image?.kind === 'upload' ? {} : { image: TYPE_PRESET[t] }) })} className={`flex min-h-[64px] items-start gap-3 rounded-xl border p-3 text-left disabled:cursor-not-allowed disabled:opacity-50 ${on ? 'border-brand bg-brand-tint' : 'border-line bg-white hover:bg-page'}`}>
                   <span className="mt-0.5 text-brand-deep">
                     <TypeIcon type={t} />
                   </span>
@@ -279,7 +283,7 @@ function Form({ original, targets, storeId, storeName, onDone, onCancel }: FormP
             <h2 id="s3" className={H2}>
               3. Picture
             </h2>
-            <span className="text-[13px] text-ink-muted">Shown above your promotion in WhatsApp. Optional, but promotions with a picture get noticed.</span>
+            <span className="text-[13px] text-ink-muted">Shown above your promotion in WhatsApp. We start with a picture that matches the type. Upload your own to replace it.</span>
           </div>
           <div className="flex flex-wrap items-start gap-4">
             <div className="flex aspect-square w-40 items-center justify-center rounded-xl border border-dashed border-[#D9D1C5] bg-page text-sm text-ink-muted">{d.image ? <PromoPicture image={d.image} className="h-full w-full" /> : 'No picture yet'}</div>
@@ -288,26 +292,13 @@ function Form({ original, targets, storeId, storeName, onDone, onCancel }: FormP
               <button type="button" onClick={() => file.current?.click()} className={`${BTN} border border-[#D9D1C5] bg-white hover:bg-page`}>
                 Upload your own picture
               </button>
-              {d.image && (
-                <button type="button" onClick={() => set({ image: undefined })} className="min-h-[44px] px-1 text-sm font-bold text-bad hover:underline">
-                  Remove
+              {d.image?.kind === 'upload' && (
+                <button type="button" onClick={() => set({ image: TYPE_PRESET[d.type] })} className="min-h-[44px] px-1 text-sm font-bold text-bad hover:underline">
+                  Use the default picture
                 </button>
               )}
               <span className="max-w-[260px] text-[13px] text-ink-muted">JPG, PNG or WebP, up to 5 MB. Square, 1080 × 1080 px works best. A non-square picture is cropped to the centre.</span>
               {pictureError && <span role="alert" className="text-[13px] font-medium text-bad">{pictureError}</span>}
-            </div>
-          </div>
-          <div className="flex flex-col gap-2">
-            <span className="text-sm font-semibold">No picture? Pick a ready-made one</span>
-            <div role="radiogroup" aria-label="Ready-made pictures" className="flex flex-wrap gap-3">
-              {PRESETS.map((p) => {
-                const on = d.image?.kind === 'preset' && d.image.id === p.id;
-                return (
-                  <button key={p.id} type="button" role="radio" aria-checked={on} aria-label={p.label} onClick={() => set({ image: { kind: 'preset', id: p.id } })} title={p.label} className={`flex h-[84px] w-[84px] items-center justify-center rounded-xl border-2 p-0.5 ${on ? 'border-brand' : 'border-transparent hover:border-line-strong'}`}>
-                    <PromoPicture image={{ kind: 'preset', id: p.id }} className="h-full w-full" />
-                  </button>
-                );
-              })}
             </div>
           </div>
         </section>
@@ -339,10 +330,43 @@ function Form({ original, targets, storeId, storeName, onDone, onCancel }: FormP
             Who can use it
             <select value={d.audience} onChange={(ev) => set({ audience: ev.target.value as Audience })} className="min-h-[50px] rounded-xl border border-line-strong bg-white px-3.5 text-base font-normal">
               {AUDIENCES.map((a) => (
-                <option key={a}>{a}</option>
+                <option key={a} value={a}>
+                  {AUDIENCE_LABEL[a]}
+                </option>
               ))}
             </select>
           </label>
+          <div className="flex flex-col border-t border-line">
+            <div className="flex items-center justify-between gap-4 py-4">
+              <div className="flex flex-col">
+                <span className="text-[15px] font-bold">Recurring Promotion</span>
+                <span className="text-[13px] text-ink-muted">Starts again after each end date.</span>
+              </div>
+              <Switch checked={d.recurring} onChange={(v) => set({ recurring: v })} label="Recurring Promotion" />
+            </div>
+            {d.recurring && (
+              <label className="-mt-1 mb-4 flex max-w-[260px] flex-col gap-1.5 text-sm font-semibold">
+                Repeats every
+                <select value={d.repeat} onChange={(ev) => set({ repeat: ev.target.value as Repeat })} className="min-h-[50px] rounded-xl border border-line-strong bg-white px-3.5 text-base font-normal">
+                  {REPEATS.map((r) => (
+                    <option key={r} value={r}>
+                      {r === 'weekly' ? 'Week' : 'Month'}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <div className="flex items-center justify-between gap-4 border-t border-line py-4">
+              <div className="flex flex-col">
+                <span className="text-[15px] font-bold">WhatsApp Display</span>
+                <span className="text-[13px] text-ink-muted">Show in customer's WhatsApp Promos menu</span>
+              </div>
+              <Switch checked={d.showOnWhatsApp} onChange={(v) => set({ showOnWhatsApp: v })} label="WhatsApp Display" />
+            </div>
+            <span role="status" className={`-mt-1 mb-2 text-sm font-bold ${d.showOnWhatsApp ? 'text-[#1F7A3A]' : 'text-ink-muted'}`}>
+              {d.showOnWhatsApp ? '✓ Will be visible in WhatsApp Promos menu' : 'Hidden from the WhatsApp Promos menu'}
+            </span>
+          </div>
           <span className="text-[13px] text-ink-muted">Only this franchise (Pizza Palace {storeName}) will see it. Active and Scheduled promotions can be edited. Once a promotion expires it is locked. Deactivating cannot be undone.</span>
         </section>
 

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { reportsApi } from './api';
 import { cohortSummary, csv, downloadText, monthLabel, n } from './calc';
-import { ACTION, Loading, Section, Segmented } from './parts';
+import { ACTION, Kpi, Loading, Section, Segmented } from './parts';
 import type { Acquisition } from './types';
 import { useReport } from './useReport';
 
@@ -30,7 +30,7 @@ export default function CohortsTab({ ids }: { ids: string[] }) {
   }
 
   // average curve, 5 points
-  const X0 = 40, X1 = 540, Y0 = 20, Y1 = 150;
+  const X0 = 50, X1 = 850, Y0 = 24, Y1 = 170;
   const known = s.curve.filter((v): v is number => v != null);
   const hi = Math.max(40, Math.ceil((Math.max(...known, 0) + 6) / 10) * 10);
   const px = (i: number) => X0 + (i / 4) * (X1 - X0);
@@ -43,34 +43,30 @@ export default function CohortsTab({ ids }: { ids: string[] }) {
           <Segmented label="How they first ordered" value={acq} options={ACQ} onChange={setAcq} />
           <button type="button" onClick={exportCsv} className={ACTION}>Export CSV</button>
         </div>
-        <div>
-          <div className="flex items-baseline gap-2">
-            <span data-testid="month1" className="font-sans text-4xl font-bold leading-none tabular-nums">{s.avgMonth1 == null ? '—' : `${s.avgMonth1.toFixed(1)}%`}</span>
-            <span className="text-sm text-ink-soft">ordered again the month after their first order</span>
-          </div>
-          <p className="m-0 mt-2 text-sm text-ink-muted">Average of the last {s.total} months of first-time customers, grouped by when they first ordered.</p>
-        </div>
+        <Kpi label="Came back the next month" testId="month1" value={s.avgMonth1 == null ? '—' : `${s.avgMonth1.toFixed(1)}%`} note="ordered again the month after their first order">
+          <p className="m-0 text-[13px] text-ink-muted">Average of the last {s.total} months of first-time customers, grouped by when they first ordered.</p>
+        </Kpi>
       </Section>
 
       <Section title="How quickly customers drop off">
-        <svg viewBox="0 0 600 186" role="img" aria-label={`Share of first-time customers still ordering: ${s.curve.map((v, i) => (v == null ? '' : `${LATER[i]} ${v.toFixed(0)} percent`)).filter(Boolean).join(', ')}`} className="h-auto w-full max-w-[640px]">
+        <svg viewBox="0 0 900 210" role="img" aria-label={`Share of first-time customers still ordering: ${s.curve.map((v, i) => (v == null ? '' : `${LATER[i]} ${v.toFixed(0)} percent`)).filter(Boolean).join(', ')}`} className="h-auto w-full">
           {[0, hi / 2, hi].map((v) => (
             <g key={v}>
               <line x1={X0} x2={X1} y1={py(v)} y2={py(v)} stroke="#E6DFD3" />
-              <text x={X0 - 8} y={py(v) + 4} textAnchor="end" fontSize="11" fill="#6F655A">{Math.round(v)}%</text>
+              <text x={X0 - 8} y={py(v) + 4} textAnchor="end" fontSize="12" fill="#6F655A">{Math.round(v)}%</text>
             </g>
           ))}
-          <polyline fill="none" stroke="#F28C28" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" points={s.curve.map((v, i) => (v == null ? '' : `${px(i)},${py(v)}`)).filter(Boolean).join(' ')} />
+          <polyline fill="none" stroke="#F28C28" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" points={s.curve.map((v, i) => (v == null ? '' : `${px(i)},${py(v)}`)).filter(Boolean).join(' ')} />
           {s.curve.map((v, i) =>
             v == null ? null : (
               <g key={i}>
-                <circle cx={px(i)} cy={py(v)} r="4.5" fill="#F28C28" />
+                <circle cx={px(i)} cy={py(v)} r="5" fill="#F28C28" />
                 <text x={px(i)} y={py(v) - 10} textAnchor="middle" fontSize="12" fontWeight="700" fill="#2B241D">{v.toFixed(0)}%</text>
               </g>
             ),
           )}
           {LATER.map((l, i) => (
-            <text key={l} x={px(i)} y={174} textAnchor="middle" fontSize="11" fill="#6F655A">{l.replace(' later', '')}</text>
+            <text key={l} x={px(i)} y={200} textAnchor="middle" fontSize="12" fill="#6F655A">{l.replace(' later', '')}</text>
           ))}
         </svg>
         <p className="m-0 text-[13px] text-ink-muted">Share of a month's first-time customers who ordered again, months after their first order. Most customers who stay past month two tend to keep ordering.</p>

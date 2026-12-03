@@ -7,7 +7,7 @@ let n = 0;
 const uid = (p: string) => `${p}${Date.now().toString(36)}${(n++).toString(36)}`;
 const c = (x: string) => Math.round(parseFloat(x) * 100);
 
-const SEED_IMAGE: Record<string, string> = { Pizzas: 'pizza', Burgers: 'burger', Chicken: 'chicken' };
+const SEED_IMAGE: Record<string, string> = { Pizzas: 'pizza', Burgers: 'burgers', Chicken: 'chicken' };
 
 function seed(): MenuData {
   const g = (id: string, name: string, required: boolean, multiple: boolean, min: number, max: number, options: [string, string][]): OptionGroup => ({

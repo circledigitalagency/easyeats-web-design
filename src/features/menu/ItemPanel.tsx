@@ -3,7 +3,7 @@ import Button from '../../components/ui/Button';
 import { Modal, SidePanel } from '../../components/ui/Dialog';
 import Switch from '../../components/ui/Switch';
 import ItemPicture from './ItemPicture';
-import { PLACEHOLDERS } from './placeholders';
+import { findPlaceholder, PLACEHOLDERS } from './placeholders';
 import type { ItemInput, MenuItem, OptionGroup } from './types';
 import { blankItem, draftToItem, imageProblem, itemToDraft, validateItem, type ItemDraft } from './validate';
 
@@ -68,7 +68,7 @@ export default function ItemPanel({ item, groups, categories, onClose, onSave, o
   }
 
   const img = d.image;
-  const imageLabel = !img ? 'No picture yet' : img.kind === 'upload' ? 'Your own picture' : `Placeholder: ${PLACEHOLDERS.find((p) => p.id === img.id)?.label ?? img.id}`;
+  const imageLabel = !img ? 'No picture yet' : img.kind === 'upload' ? 'Your own picture' : `Placeholder: ${findPlaceholder(img.id)?.label ?? img.id}`;
 
   const cats = d.category && !categories.includes(d.category) ? [...categories, d.category] : categories;
 
@@ -108,7 +108,7 @@ export default function ItemPanel({ item, groups, categories, onClose, onSave, o
               Picture <span className="font-medium text-ink-muted">(optional)</span>
             </legend>
             <div className="flex items-center gap-4">
-              <ItemPicture image={d.image} name={d.name || 'Item'} className="h-24 w-24 text-3xl" />
+              <ItemPicture image={d.image} name={d.name || 'Item'} className="h-16 w-16 text-2xl" />
               <div className="flex flex-col items-start gap-1.5">
                 <span className="text-sm text-ink-soft">
                   {uploading ? 'Uploading…' : imageLabel}
@@ -129,13 +129,12 @@ export default function ItemPanel({ item, groups, categories, onClose, onSave, o
             </div>
             {imgProblem && <span className={err}>{imgProblem}</span>}
             <span className="text-[13px] font-semibold text-ink-soft">Or pick a placeholder</span>
-            <div role="radiogroup" aria-label="Placeholder pictures" className="grid grid-cols-4 gap-2.5">
+            <div role="radiogroup" aria-label="Placeholder pictures" className="grid grid-cols-5 gap-1.5 sm:grid-cols-6">
               {PLACEHOLDERS.map((p) => {
-                const on = d.image?.kind === 'placeholder' && d.image.id === p.id;
+                const on = d.image?.kind === 'placeholder' && findPlaceholder(d.image.id)?.id === p.id;
                 return (
-                  <button key={p.id} type="button" role="radio" aria-checked={on} aria-label={p.label} onClick={() => (setImgProblem(null), patch({ image: { kind: 'placeholder', id: p.id } }))} className={`flex flex-col items-center gap-1 rounded-xl border-2 p-1.5 ${on ? 'border-brand bg-brand-tint' : 'border-transparent hover:bg-page'}`}>
-                    <ItemPicture image={{ kind: 'placeholder', id: p.id }} name={p.label} className="aspect-square w-full text-xl" />
-                    <span className="text-xs font-semibold">{p.label}</span>
+                  <button key={p.id} type="button" role="radio" aria-checked={on} aria-label={p.label} onClick={() => (setImgProblem(null), patch({ image: { kind: 'placeholder', id: p.id } }))} title={p.label} className={`flex items-center justify-center rounded-xl border-2 p-1 ${on ? 'border-brand bg-brand-tint' : 'border-transparent hover:bg-page'}`}>
+                    <ItemPicture image={{ kind: 'placeholder', id: p.id }} name={p.label} className="aspect-square w-full text-base" />
                   </button>
                 );
               })}

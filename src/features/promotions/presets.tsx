@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { PromoImage } from './types';
+import type { PromoImage, PromoType } from './types';
 
 export interface Preset {
   id: string;
@@ -21,6 +21,14 @@ export const PRESETS: Preset[] = [
   { id: 'buy-x-get-y', label: 'BOGO', from: '#FFFDF9', to: '#FFFDF9', glyph: '1+1' },
   { id: 'happy-hour', label: 'Happy Hour', from: '#FFFDF9', to: '#FFFDF9', glyph: '12' },
 ];
+
+/** The picture each type starts with. */
+export const TYPE_PRESET: Record<PromoType, PromoImage> = {
+  Percentage: { kind: 'preset', id: 'percentage' },
+  'Happy Hour': { kind: 'preset', id: 'happy-hour' },
+  Coupon: { kind: 'preset', id: 'coupon' },
+  'Buy X Get Y': { kind: 'preset', id: 'buy-x-get-y' },
+};
 
 export const presetSrc = (id: string) => `/promo-presets/${id}.jpg`;
 
