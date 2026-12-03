@@ -6,6 +6,7 @@ import { AuthError, type AuthErrorCode } from '../features/auth/types';
 import AboutPage from '../features/website/AboutPage';
 import HomePage from '../features/website/HomePage';
 import MarketingLayout from '../features/website/MarketingLayout';
+import TermsPage from '../features/website/TermsPage';
 import PrivacyPage from '../features/website/PrivacyPage';
 import BecomeMemberPage from '../features/membership/BecomeMemberPage';
 import SupportPage from '../features/support/SupportPage';
@@ -96,6 +97,7 @@ export const DesignForgotPassword = () => withApi('auth', <ForgotPasswordPage />
 export const DesignRecover = () => withApi('auth', <RecoverAccountPage />, ['startPhoneRecovery', 'resendRecoveryCode', 'verifyRecoveryCode', 'completeRecovery']);
 export const DesignMarketing = MarketingLayout; // layout route: renders <Outlet />
 export const DesignAbout = () => <AboutPage />;
+export const DesignTerms = () => <TermsPage />;
 export const DesignPrivacy = () => <PrivacyPage />;
 export const DesignBecomeMember = () => withApi('membership', <BecomeMemberPage />);
 export const DesignSupport = () => withApi('support', <SupportPage />);

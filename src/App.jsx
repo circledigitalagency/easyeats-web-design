@@ -19,6 +19,7 @@ import {
   DesignMarketing,
   DesignAbout,
   DesignPrivacy,
+  DesignTerms,
   DesignBecomeMember,
   DesignSupport,
 } from "./design/integration/DesignPublic";
@@ -45,6 +46,9 @@ function App() {
             <Route element={<DesignMarketing />}>
               <Route path="/about" element={<DesignAbout />} />
               <Route path="/privacy" element={<DesignPrivacy />} />
+              <Route path="/terms" element={<DesignTerms />} />
+              <Route path="/terms-and-conditions" element={<DesignTerms />} />
+              <Route path="/popia" element={<Navigate to="/privacy" replace />} />
               <Route path="/become-a-member" element={<DesignBecomeMember />} />
             </Route>
             <Route path="/support" element={<DesignSupport />} />
@@ -54,14 +58,13 @@ function App() {
           <Route path="/legacy/about" element={<AboutUsPage />} />
           <Route path="/legacy/membership" element={<MembershipPage />} />
           <Route path="/legacy/support" element={<SupportPage />} />
-          <Route path="/terms" element={<Navigate to="/terms-and-conditions" replace />} />
           <Route path="/change-password" element={<ChangePasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/manager/activate" element={<ActivateAccountPage />} />
           <Route path="/owners/activate" element={<ActivateAccountPage />} />
           <Route path="/activate" element={<ActivatePage />} />
-          <Route path="/terms-and-conditions" element={<TermsAndConditionsPage />} />
-          <Route path="/popia" element={<PopiaNoticePage />} />
+          <Route path="/legacy/terms" element={<TermsAndConditionsPage />} />
+          <Route path="/legacy/popia" element={<PopiaNoticePage />} />
           <Route
             path="/dashboard/*"
             element={

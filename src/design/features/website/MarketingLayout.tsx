@@ -54,7 +54,7 @@ function Layout({ children }: { children?: ReactNode }) {
 						<Link
 							to="/"
 							aria-label="EasyEats home"
-							className="text-[22px] font-medium tracking-tight sm:text-[26px]"
+							className="font-display text-[22px] font-extrabold tracking-tight sm:text-[26px]"
 						>
 							Easy<span className="text-site-orange">Eats</span>
 						</Link>
