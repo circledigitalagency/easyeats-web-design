@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useReducer, useState } from 'react';
 import { ordersApi } from './api';
-import { AUTO_REJECT_SECS, type DeclineReason, type Order } from './types';
+import { AUTO_REJECT_SECS, OrdersError, type DeclineReason, type Order } from './types';
 
 type Action =
   | { type: 'loaded'; orders: Order[] }
@@ -69,9 +69,16 @@ export function useOrders(storeId: string) {
     void ordersApi.ready(id);
   }, []);
 
-  const complete = useCallback((id: string) => {
-    dispatch({ type: 'patch', id, patch: { status: 'completed' } });
-    void ordersApi.complete(id);
+  /** True when the order closed. False when the typed code was wrong, and the order stays Ready. */
+  const complete = useCallback(async (id: string, code?: string): Promise<boolean> => {
+    try {
+      await ordersApi.complete(id, code);
+    } catch (e) {
+      if (e instanceof OrdersError && e.code === 'code_wrong') return false;
+      throw e;
+    }
+    dispatch({ type: 'patch', id, patch: { status: 'completed', completedVia: code === undefined ? 'manual' : 'code' } });
+    return true;
   }, []);
 
   return { orders, loading, accept, decline, markReady, complete };

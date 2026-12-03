@@ -54,9 +54,11 @@ export default function DetailsStep({ d, set, errors, tried, company }: Props) {
       </button>
 
       <Heading>Company</Heading>
-      <CheckField checked={d.sameCompany} onChange={sameCompany}>
-        Same as registered company
-      </CheckField>
+      {company.name && (
+        <CheckField checked={d.sameCompany} onChange={sameCompany}>
+          Same as registered company
+        </CheckField>
+      )}
       {text('companyName', 'Company name')}
       {text('companyAddress', 'Company address')}
     </div>

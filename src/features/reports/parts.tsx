@@ -4,10 +4,9 @@ import Notice from "../../components/ui/Notice";
 export const ACTION =
 	"inline-flex min-h-[44px] items-center rounded-[10px] border border-[#D9D1C5] bg-white px-3.5 text-[13px] font-bold hover:bg-page";
 
-/** `hint` is one line under the title. Giving it also switches the title to the bolder display style. */
+/** Titles are plain. `hint` is still accepted so older call sites compile, but it is not shown. */
 export function Section({
 	title,
-	hint,
 	aside,
 	children,
 }: {

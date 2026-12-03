@@ -1,3 +1,6 @@
+/** Collection: the customer presents the code. Delivery: the driver does. */
+export type Handoff = 'collection' | 'delivery';
+
 export type OrderStatus = 'incoming' | 'accepted' | 'ready' | 'completed' | 'declined';
 
 export interface OrderItem {
@@ -13,12 +16,22 @@ export interface Order {
   /** Already masked by the API: +XX XXX XXX 1234 (FR-461 style). */
   customerPhone: string;
   status: OrderStatus;
+  handoff: Handoff;
+  /** How a Completed order was closed. The code itself never reaches the browser. */
+  completedVia?: 'code' | 'manual';
   /** Seconds since the order was PAID. The server is authoritative (FR-101). */
   elapsedSecs: number;
   total: number;
   notes: string;
   items: OrderItem[];
   declineReason?: string;
+}
+
+export type OrdersErrorCode = 'code_wrong';
+export class OrdersError extends Error {
+  constructor(public code: OrdersErrorCode) {
+    super(code);
+  }
 }
 
 /** Exactly two predefined reasons (FR-111). */

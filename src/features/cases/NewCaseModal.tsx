@@ -36,7 +36,7 @@ export default function NewCaseModal({
 	onClose: () => void;
 }) {
 	const { user } = useAuth();
-	const { store, stores } = useStore();
+	const { store } = useStore();
 	const navigate = useNavigate();
 	const follow = prefill?.follow;
 	const [title, setTitle] = useState(
@@ -45,7 +45,7 @@ export default function NewCaseModal({
 	const [category, setCategory] = useState<Category>(
 		prefill?.category ?? CATEGORIES[0],
 	);
-	const [storeId, setStoreId] = useState(store.id);
+	const storeId = store.id;
 	const [description, setDescription] = useState(
 		follow ? `This is a follow-up to ${follow}.\n\n` : "",
 	);

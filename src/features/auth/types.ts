@@ -1,4 +1,4 @@
-export type Role = 'owner' | 'manager';
+export type Role = 'owner' | 'manager' | 'sales';
 
 export type AccountStatus = 'active' | 'locked' | 'suspended' | 'unapproved';
 
@@ -17,7 +17,7 @@ export interface User {
   phone: string | null;
   role: Role;
   status: AccountStatus;
-  /** Owners: every store they own. Managers: only their assigned store (FR-117). */
+  /** Owners: every store they own. Managers and sales: only their one assigned store (FR-117). */
   stores: Store[];
 }
 

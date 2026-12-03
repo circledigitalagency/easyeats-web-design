@@ -5,10 +5,8 @@ import PageHeader from "../../components/PageHeader";
 import Cancellations from "./Cancellations";
 import Heatmap from "./Heatmap";
 import KpiCard, { Trend, WarnChip } from "./KpiCard";
-import LiveOrders from "./LiveOrders";
 import SalesTrend from "./SalesTrend";
 import TicketGauge from "./TicketGauge";
-import TopItems from "./TopItems";
 import { RANGES, type Range } from "./data";
 
 export default function DashboardPage() {

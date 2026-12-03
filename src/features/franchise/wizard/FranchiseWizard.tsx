@@ -5,7 +5,7 @@ import Icon from '../../../components/Icon';
 import { franchiseApi } from '../api';
 import { useBanks } from '../useFranchises';
 import type { Errors } from '../validate';
-import { FranchiseError, type Franchise, type WizardContext } from '../types';
+import { FranchiseError, type ApplicationInput, type Franchise, type SubmitReceipt, type WizardContext } from '../types';
 import BusinessStep from './BusinessStep';
 import DetailsStep from './DetailsStep';
 import { blankDraft, draftFromRejected, firstBadStep, toInput, validateStep, type Draft, type Step } from './draft';
@@ -15,6 +15,7 @@ import ReviewStep from './ReviewStep';
 const STEP_NAMES = ['Owner details', 'Franchise details', 'Business details', 'Review'];
 
 const FAILED = 'Something went wrong. Your information has been kept. Please try again.';
+const TERMS_CHANGED = 'The Terms and Conditions were updated while you were filling this in. Please read them again and tick the box to confirm.';
 
 interface Props {
   /** The rejected application being replaced, when reapplying (FR-601). */
@@ -22,11 +23,18 @@ interface Props {
   onClose: () => void;
   /** Called once the application is saved, so the list can refresh. */
   onSubmitted: () => void;
+  /** A new member has no signed-in profile yet: the page hands over who they are instead of loading it. */
+  context?: WizardContext;
+  /** Replaces the signed-in submit, for a new member's application. */
+  submitWith?: (input: ApplicationInput) => Promise<SubmitReceipt>;
+  /** Heading and words on the final screen, when the default does not fit. */
+  title?: string;
+  done?: { heading: string; lines: string[]; button: string };
 }
 
 const BTN = 'inline-flex min-h-[48px] items-center justify-center rounded-xl px-6 text-[15px] font-bold transition-colors disabled:cursor-not-allowed';
 
-export default function FranchiseWizard({ rejected, onClose, onSubmitted }: Props) {
+export default function FranchiseWizard({ rejected, onClose, onSubmitted, context, submitWith, title: titleProp, done }: Props) {
   const reapply = !!rejected;
   const { banks, failed: banksFailed, retry } = useBanks();
   const [ctx, setCtx] = useState<WizardContext | null>(null);
@@ -45,7 +53,7 @@ export default function FranchiseWizard({ rejected, onClose, onSubmitted }: Prop
 
   useEffect(() => {
     let live = true;
-    franchiseApi.loadWizardContext().then(
+    (context ? Promise.resolve(context) : franchiseApi.loadWizardContext()).then(
       (c) => {
         if (!live) return;
         setCtx(c);
@@ -56,7 +64,7 @@ export default function FranchiseWizard({ rejected, onClose, onSubmitted }: Prop
     return () => {
       live = false;
     };
-  }, [rejected]);
+  }, [rejected, context]);
 
   // FR-591: warn on browser refresh / close while there is unsaved application data.
   useEffect(() => {
@@ -103,32 +111,36 @@ export default function FranchiseWizard({ rejected, onClose, onSubmitted }: Prop
     setProblem(null);
     setDuplicate(false);
     try {
-      const r = await franchiseApi.submit(toInput(d, key.current, rejected?.reference));
+      const r = await (submitWith ?? franchiseApi.submit)(toInput(d, key.current, rejected?.reference));
       setReference(r.reference);
       onSubmitted();
     } catch (err) {
       if (err instanceof FranchiseError && err.code === 'duplicate') setDuplicate(true);
-      else setProblem(FAILED);
+      else if (err instanceof FranchiseError && err.code === 'terms_changed') {
+        set({ terms: false });
+        setProblem(TERMS_CHANGED);
+      } else setProblem(FAILED);
     } finally {
       setProcessing(false);
     }
   }
 
-  const title = reapply ? 'Reapply: Add New Franchise' : 'Add New Franchise';
+  const title = titleProp ?? (reapply ? 'Reapply: Add New Franchise' : 'Add New Franchise');
 
   if (reference) {
     return (
-      <Sheet title={title} onClose={onClose} footer={<><span className="flex-1" /><button type="button" onClick={onClose} className={`${BTN} bg-brand text-brand-ink hover:bg-[#D9731A]`}>Done</button></>}>
+      <Sheet title={title} onClose={onClose} footer={<><span className="flex-1" /><button type="button" onClick={onClose} className={`${BTN} bg-brand text-brand-ink hover:bg-[#D9731A]`}>{done?.button ?? 'Done'}</button></>}>
         <div className="flex flex-col items-center gap-3 px-2 py-8 text-center">
           <span className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-[#DCFCE7] text-[#166534]">
             <Icon name="check" size={30} strokeWidth={2.6} />
           </span>
-          <h3 className="m-0 font-heading text-2xl font-bold tracking-tight">Your franchise has been submitted for review</h3>
+          <h3 className="m-0 font-heading text-2xl font-bold tracking-tight">{done?.heading ?? 'Your franchise has been submitted for review'}</h3>
           <p className="m-0 text-[15px] text-ink-soft">
             Reference: <strong className="tabular-nums text-ink">{reference}</strong>
           </p>
-          <p className="m-0 max-w-[460px] text-[15px] leading-relaxed text-ink-soft">You will be notified once it is approved. It will not be active until then.</p>
-          <p className="m-0 max-w-[460px] text-sm leading-relaxed text-ink-muted">Our admin team has been notified via Jira with all your submitted information and documents.</p>
+          {(done?.lines ?? ['You will be notified once it is approved. It will not be active until then.', 'Our admin team has been notified via Jira with all your submitted information and documents.']).map((l, i) => (
+            <p key={l} className={`m-0 max-w-[460px] leading-relaxed ${i === 0 ? 'text-[15px] text-ink-soft' : 'text-sm text-ink-muted'}`}>{l}</p>
+          ))}
         </div>
       </Sheet>
     );

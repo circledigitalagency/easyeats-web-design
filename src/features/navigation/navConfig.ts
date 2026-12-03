@@ -38,7 +38,7 @@ export const NAV_GROUPS: NavGroup[] = [
     label: 'Account',
     items: [
       { to: '/franchise', label: 'Franchise', icon: 'franchise', permission: 'franchise.view' },
-      { to: '/users', label: 'Users', icon: 'users', permission: 'users.manage' },
+      { to: '/users', label: 'Users', icon: 'users', permission: 'users.invite' },
       { to: '/cases', label: 'Support', icon: 'support', permission: 'support.view' },
       { to: '/settings', label: 'Settings', icon: 'settings', permission: 'settings.view' },
     ],
@@ -48,4 +48,10 @@ export const NAV_GROUPS: NavGroup[] = [
 /** Groups with only the items this role may open. Empty groups are dropped. */
 export function visibleGroups(can: (p: Permission) => boolean): NavGroup[] {
   return NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => can(i.permission)) })).filter((g) => g.items.length > 0);
+}
+
+/** Where a signed-in person lands. The dashboard when they may open it, otherwise the first page their role has. */
+export function homePath(can: (p: Permission) => boolean): string {
+  if (can('dashboard.view')) return '/';
+  return visibleGroups(can)[0]?.items[0]?.to ?? '/';
 }

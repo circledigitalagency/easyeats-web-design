@@ -1,9 +1,12 @@
-import hand from './assets/hand.webp';
 import { WHATSAPP_URL } from './config';
+import { useRegistration } from '../membership/RegistrationProvider';
 import { ButtonLink, EYEBROW, PAGE_X, StoreIcon, WhatsAppIcon } from './parts';
+
+const HAND_URL = 'https://res.cloudinary.com/dfxorvtuc/image/upload/v1796302369/Hand_and_iPhone_16_Pro_m6b9zy.png';
 
 /** The closing pair: one panel for people who are hungry, one for restaurant owners. */
 export default function CtaPanels() {
+  const register = useRegistration();
   return (
     <section aria-label="Get started" className="py-12 lg:py-16">
       <div className={`${PAGE_X} grid gap-6 lg:grid-cols-2`}>
@@ -17,7 +20,10 @@ export default function CtaPanels() {
               Order on WhatsApp
             </ButtonLink>
           </div>
-          <img src={hand} alt="A hand holding a phone that shows the EasyEats ordering chat on WhatsApp" width="803" height="1237" loading="lazy" className="mx-auto h-[230px] w-auto self-end object-contain sm:mx-0 sm:h-[280px] sm:self-end" />
+          {/* Hosted image. Its transparent margin is cropped here so the phone sits at the panel edge. */}
+          <div className="relative -mr-6 ml-auto aspect-[968/1592] h-[230px] self-end overflow-hidden sm:mx-0 sm:h-[280px]">
+            <img src={HAND_URL} alt="A hand holding a phone that shows the EasyEats ordering chat on WhatsApp" width="1564" height="2032" loading="lazy" className="absolute max-w-none" style={{ width: '161.57%', left: '-61.57%', top: '-27.64%' }} />
+          </div>
         </div>
 
         <div className="flex min-h-[340px] flex-col justify-between gap-8 bg-[var(--s-panel2)] p-6 sm:flex-row sm:p-9">
@@ -25,7 +31,7 @@ export default function CtaPanels() {
             <p className={EYEBROW}>Restaurant owner?</p>
             <h2 className="m-0 text-[26px] font-medium leading-[1.12] tracking-tight sm:text-[32px] xl:text-[38px]">List your restaurant</h2>
             <p className="m-0 text-[15px] leading-relaxed text-[var(--s-muted)] sm:text-[16px]">Join EasyEats and reach more customers in your area, from a township spot to a franchise.</p>
-            <ButtonLink to="/become-a-member" className="mt-1">
+            <ButtonLink onClick={register.open} className="mt-1">
               Get listed <span aria-hidden="true">→</span>
             </ButtonLink>
           </div>

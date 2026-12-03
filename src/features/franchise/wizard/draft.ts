@@ -33,7 +33,8 @@ export const blankOwner = (): NewOwner => ({ name: '', surname: '', email: '', p
 
 export function blankDraft(owners: OwnerProfile[]): Draft {
   return {
-    owners: owners.map((profile) => ({ kind: 'verified', profile })),
+    // Nobody signed in (the public registration): start with one blank owner to fill in.
+    owners: owners.length ? owners.map((profile): OwnerRow => ({ kind: 'verified', profile })) : [{ kind: 'new', key: 'n0', data: blankOwner() }],
     restaurantName: '',
     foodType: '',
     alcohol: false,

@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import Icon from '../../components/Icon';
+import { useAuth } from '../auth/AuthContext';
 import { money } from '../../lib/format';
 import OrderActions, { type OrderHandlers } from './OrderActions';
 import { STATUS } from './status';
@@ -14,6 +15,7 @@ interface Props extends OrderHandlers {
 /** Slide-in order ticket (FR-120): items, quantities, modifiers, notes, totals. */
 export default function TicketPanel({ order, storeName, onClose, ...handlers }: Props) {
   const s = STATUS[order.status];
+  const { can } = useAuth();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -21,7 +23,7 @@ export default function TicketPanel({ order, storeName, onClose, ...handlers }: 
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  const hasActions = order.status === 'incoming' || order.status === 'accepted' || order.status === 'ready';
+  const hasActions = can('orders.act') && (order.status === 'incoming' || order.status === 'accepted' || order.status === 'ready');
 
   return (
     <div className="fixed inset-0 z-40 flex justify-end">
@@ -42,6 +44,7 @@ export default function TicketPanel({ order, storeName, onClose, ...handlers }: 
             <span className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">Order ticket</span>
             <span className="font-sans text-[28px] font-bold tracking-tight">#{order.id}</span>
             <span className={`self-start rounded-full px-2.5 py-1 text-xs font-bold ${s.chip}`}>{s.label}</span>
+            {order.completedVia && <span className="text-[13px] text-ink-muted">{order.completedVia === 'code' ? 'Closed with the order code' : 'Closed without a code'}</span>}
           </div>
           <button
             type="button"
@@ -58,6 +61,7 @@ export default function TicketPanel({ order, storeName, onClose, ...handlers }: 
             {[
               ['Placed', order.placedAt],
               ['Store', storeName],
+              ['Type', order.handoff === 'delivery' ? 'Delivery' : 'Collection'],
               ['Customer', order.customerPhone],
             ].map(([k, v]) => (
               <div key={k} className="flex flex-col gap-0.5">

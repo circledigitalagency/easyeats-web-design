@@ -13,6 +13,7 @@ const seed = (): TeamMember[] => [
   { id: 'm6', firstName: 'Test Manager', surname: 'QA', email: 'testmanager@example.com', phone: null, role: 'manager', storeId: null, status: 'expired', addedAt: '2026-08-27' },
   { id: 'm7', firstName: 'Sipho', surname: 'Dlamini', email: 'sipho@pizzapalace.co.za', phone: '+27725550144', role: 'manager', storeId: 'rosebank', status: 'pending', addedAt: '2026-11-19' },
   { id: 'm8', firstName: 'Jim', surname: 'Carrey', email: 'jim.carrey@example.com', phone: '+27735550155', role: 'manager', storeId: null, status: 'inactive', addedAt: '2026-08-28' },
+  { id: 'm10', firstName: 'Lerato', surname: 'Sales', email: 'lerato@pizzapalace.co.za', phone: '+27815550177', role: 'sales', storeId: 'midrand', status: 'active', addedAt: '2026-11-02' },
   { id: 'm9', firstName: 'Aisha', surname: 'Patel', email: 'aisha@pizzapalace.co.za', phone: '+27795550166', role: 'manager', storeId: 'midrand', status: 'inactive', addedAt: '2026-05-04' },
 ];
 
@@ -32,7 +33,7 @@ const find = (id: string) => {
 };
 const activeOwners = () => members.filter((m) => m.role === 'owner' && m.status === 'active');
 const wouldOrphan = (m: TeamMember) => m.role === 'owner' && m.status === 'active' && activeOwners().length === 1;
-const needsStore = (role: MemberInput['role'], storeId: string | null) => role === 'manager' && !storeId;
+const needsStore = (role: MemberInput['role'], storeId: string | null) => role !== 'owner' && !storeId;
 const sendLink = (m: TeamMember) => console.info(`[demo] Activation link for ${m.email}: https://portal.example/activate/${m.id}-${Date.now()}`);
 
 export const mockUsersApi: UsersApi = {

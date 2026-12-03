@@ -49,4 +49,14 @@ export const STATUS_LABEL: Record<MemberStatus, string> = {
   expired: 'Link expired',
   inactive: 'Inactive',
 };
-export const ROLE_NAME: Record<Role, string> = { owner: 'Owner', manager: 'Store manager' };
+export const ROLE_NAME: Record<Role, string> = { owner: 'Owner', manager: 'Store manager', sales: 'Sales' };
+
+/**
+ * Who may change whom. Owners manage everyone they own. A manager manages only sales people at their own store.
+ * The server enforces the same rule. This only decides what the page offers.
+ */
+export function canManageMember(actorRole: Role | undefined, actorStoreIds: string[], member: Pick<TeamMember, 'role' | 'storeId'>): boolean {
+  if (actorRole === 'owner') return true;
+  if (actorRole === 'manager') return member.role === 'sales' && !!member.storeId && actorStoreIds.includes(member.storeId);
+  return false;
+}

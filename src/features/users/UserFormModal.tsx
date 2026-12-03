@@ -15,19 +15,21 @@ interface Props {
   stores: Store[];
   /** Present when editing. */
   member?: TeamMember;
+  /** A manager inviting: the role is fixed to sales and the store to the manager's own. */
+  salesOnly?: boolean;
   onClose: () => void;
   onSaved: (m: TeamMember, created: boolean) => void;
 }
 
 /** Add or edit one person. The same fields either way, except the email is fixed once it exists. */
-export default function UserFormModal({ stores, member, onClose, onSaved }: Props) {
+export default function UserFormModal({ stores, member, salesOnly = false, onClose, onSaved }: Props) {
   const editing = !!member;
   const [first, setFirst] = useState(member?.firstName ?? '');
   const [last, setLast] = useState(member?.surname ?? '');
   const [email, setEmail] = useState(member?.email ?? '');
   const [phone, setPhone] = useState(member?.phone ? formatZaPhone(member.phone).replace('+27 ', '') : '');
-  const [role, setRole] = useState<Role>(member?.role ?? 'manager');
-  const [store, setStore] = useState<string>(member ? (member.storeId ?? (member.role === 'owner' ? ALL : '')) : '');
+  const [role, setRole] = useState<Role>(salesOnly ? 'sales' : (member?.role ?? 'manager'));
+  const [store, setStore] = useState<string>(member ? (member.storeId ?? (member.role === 'owner' ? ALL : '')) : salesOnly && stores.length === 1 ? stores[0].id : '');
   const [errs, setErrs] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [fail, setFail] = useState<string | null>(null);
@@ -38,7 +40,7 @@ export default function UserFormModal({ stores, member, onClose, onSaved }: Prop
     if (!last.trim()) e.last = 'Enter a surname';
     if (!editing && !/^\S+@\S+\.\S+$/.test(email.trim())) e.email = 'Enter a valid email address';
     if (!normaliseZaPhone(phone)) e.phone = 'Enter a valid South African number, like 82 555 0147';
-    if (role === 'manager' && !store) e.store = 'Choose the store they work at';
+    if (role !== 'owner' && !store) e.store = 'Choose the store they work at';
     setErrs(e);
     setFail(null);
     if (Object.keys(e).length) return;
@@ -59,7 +61,7 @@ export default function UserFormModal({ stores, member, onClose, onSaved }: Prop
 
   return (
     <Modal
-      title={editing ? `Edit ${member.firstName}` : 'Add a user'}
+      title={editing ? `Edit ${member.firstName}` : salesOnly ? 'Add a sales user' : 'Add a user'}
       onClose={onClose}
       footer={
         <>
@@ -89,6 +91,12 @@ export default function UserFormModal({ stores, member, onClose, onSaved }: Prop
         )}
         <TextField label="Cellphone" value={phone} onChange={setPhone} error={errs.phone} prefix="+27" inputMode="tel" autoComplete="off" />
         <div className="grid gap-4 sm:grid-cols-2">
+          {salesOnly ? (
+            <div className="flex flex-col gap-0.5">
+              <span className="text-sm font-semibold">Role</span>
+              <span className="flex min-h-[48px] items-center text-[15px] font-semibold">Sales</span>
+            </div>
+          ) : (
           <label className="flex flex-col gap-1.5 text-sm font-semibold">
             Role
             <select
@@ -98,18 +106,20 @@ export default function UserFormModal({ stores, member, onClose, onSaved }: Prop
                 const r = e.target.value as Role;
                 setRole(r);
                 if (r === 'owner' && !store) setStore(ALL);
-                if (r === 'manager' && store === ALL) setStore('');
+                if (r !== 'owner' && store === ALL) setStore('');
               }}
               className={SELECT}
             >
               <option value="manager">Store manager</option>
+              <option value="sales">Sales</option>
               <option value="owner">Additional owner</option>
             </select>
             {errs.role && <span className="text-[13px] font-medium text-bad">{errs.role}</span>}
           </label>
+          )}
           <label className="flex flex-col gap-1.5 text-sm font-semibold">
             Store
-            <select aria-label="Store" value={store} onChange={(e) => setStore(e.target.value)} className={SELECT} aria-invalid={!!errs.store}>
+            <select aria-label="Store" value={store} onChange={(e) => setStore(e.target.value)} disabled={salesOnly && stores.length === 1} className={SELECT} aria-invalid={!!errs.store}>
               {role === 'owner' ? <option value={ALL}>All stores</option> : <option value="">Select a store</option>}
               {stores.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -120,7 +130,7 @@ export default function UserFormModal({ stores, member, onClose, onSaved }: Prop
             {errs.store && <span className="text-[13px] font-medium text-bad">{errs.store}</span>}
           </label>
         </div>
-        <p className="m-0 text-[13px] text-ink-muted">{role === 'owner' ? 'Owners can open every page.' : 'Managers only see the store they are assigned to.'}</p>
+        <p className="m-0 text-[13px] text-ink-muted">{role === 'owner' ? 'Owners can open every page.' : role === 'sales' ? 'Sales people can only view Transactions for their store. They cannot change orders.' : 'Managers only see the store they are assigned to.'}</p>
         {fail && <Notice>{fail}</Notice>}
       </div>
     </Modal>

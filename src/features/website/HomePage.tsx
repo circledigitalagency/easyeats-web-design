@@ -1,8 +1,6 @@
-import heroDark from "./assets/hero-dark.webp";
-import hero from "./assets/hero.webp";
 import CtaPanels from "./CtaPanels";
 import { WHATSAPP_URL } from "./config";
-import { useSiteTheme } from "./theme";
+import { useRegistration } from "../membership/RegistrationProvider";
 import {
 	ButtonLink,
 	EYEBROW,
@@ -10,6 +8,9 @@ import {
 	usePageMeta,
 	WhatsAppIcon,
 } from "./parts";
+
+const HERO_URL =
+	"https://res.cloudinary.com/dfxorvtuc/image/upload/v1796302899/Group_39808_compressed_appzvv.png";
 
 const STEPS = [
 	{
@@ -27,7 +28,7 @@ const STEPS = [
 ];
 
 export default function HomePage() {
-	const dark = useSiteTheme() === "dark";
+	const register = useRegistration();
 	usePageMeta(
 		"EasyEats: Good food. Near you. One chat.",
 		"Order from your favourite restaurants, from local kota spots to big names, all on WhatsApp. No app needed. Now live in Johannesburg and surrounding areas.",
@@ -68,7 +69,7 @@ export default function HomePage() {
 								Order on WhatsApp
 							</ButtonLink>
 							<ButtonLink
-								to="/become-a-member"
+								onClick={register.open}
 								variant="outline"
 								className="!min-h-[54px] !px-7 !text-[17px]"
 							>
@@ -76,14 +77,14 @@ export default function HomePage() {
 							</ButtonLink>
 						</div>
 					</div>
-					<div className="min-w-0 flex-1">
+					<div className="min-w-0 flex-1 pl-5 sm:pl-10 lg:pl-0">
 						<img
-							src={dark ? heroDark : hero}
+							src={HERO_URL}
 							alt="EasyEats on WhatsApp: a phone showing the choice of cravings next to the full chat on a laptop"
-							width="1800"
-							height="1783"
+							width="10434"
+							height="8486"
 							fetchPriority="high"
-							className="ml-auto block h-auto w-full max-w-none lg:w-[104%] lg:max-w-[780px]"
+							className="ml-auto block h-auto w-full max-w-none lg:max-w-[1100px]"
 						/>
 					</div>
 				</div>

@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Icon from "../../components/Icon";
 import PageHeader from "../../components/PageHeader";
 import Toast, { useToast } from "../../components/Toast";
 import { useStore } from "../../components/StoreContext";
 import { useAuth } from "../auth/AuthContext";
 import { readPref, writePref } from "../../lib/format";
+import CodeModal from "./CodeModal";
 import DeclineModal from "./DeclineModal";
 import OrderCard from "./OrderCard";
 import OrdersTable, { type SortDir, type SortKey } from "./OrdersTable";
@@ -17,13 +18,13 @@ type View = "cards" | "table";
 const VIEWS = ["cards", "table"] as const;
 
 export default function OrdersPage() {
-	const { store, stores, setStoreId } = useStore();
+	const { store } = useStore();
 	const { orders, loading, accept, decline, markReady, complete } = useOrders(
 		store.id,
 	);
 	const toast = useToast();
 	// FR-137: while the live Orders connection is healthy, the session must not idle out.
-	const { keepAlive } = useAuth();
+	const { keepAlive, can } = useAuth();
 	useEffect(() => {
 		keepAlive();
 		const t = window.setInterval(keepAlive, 60_000);
@@ -38,6 +39,7 @@ export default function OrdersPage() {
 	const [sortDir, setSortDir] = useState<SortDir>("desc");
 	const [ticketId, setTicketId] = useState<string | null>(null);
 	const [declineId, setDeclineId] = useState<string | null>(null);
+	const [codeId, setCodeId] = useState<string | null>(null);
 
 	const setView = (v: View) => {
 		setViewState(v);
@@ -81,22 +83,35 @@ export default function OrdersPage() {
 	const handlers = {
 		onAccept: accept,
 		onDecline: (id: string) => setDeclineId(id),
-		onReady: markReady,
-		onComplete: useCallback(
-			(id: string) => {
-				complete(id);
-				setTicketId(null); // closes the ticket when completing from it (MC FR-276)
-				toast.show("Order marked as completed"); // MSG-ORD-001
-			},
-			[complete, toast],
-		),
+		onReady: (id: string) => {
+			markReady(id);
+			const o = orders.find((x) => x.id === id);
+			toast.show(
+				o?.handoff === "delivery"
+					? "Order ready. The driver will show you their code"
+					: "Order ready. We sent the customer their code on WhatsApp",
+			);
+		},
+		// Opens the code check. Closing the order happens from there.
+		onComplete: (id: string) => setCodeId(id),
+	};
+
+	const codeOrder = codeId ? orders.find((o) => o.id === codeId) : undefined;
+	const finish = () => {
+		setCodeId(null);
+		setTicketId(null); // closes the ticket when completing from it (MC FR-276)
+		toast.show("Order marked as completed"); // MSG-ORD-001
 	};
 
 	return (
 		<>
 			<PageHeader
 				title="Orders"
-				description="Accept or decline each paid order within 2 minutes. If you do not respond, we call the store, and the order is rejected automatically after 5 minutes."
+				description={
+					can("orders.act")
+						? "Accept or decline each paid order within 2 minutes. If you do not respond, we call the store, and the order is rejected automatically after 5 minutes."
+						: "Every order for this store. You can look, but not change anything."
+				}
 				footer={
 					<div
 						role="tablist"
@@ -226,6 +241,21 @@ export default function OrdersPage() {
 						decline(declineId, reason);
 						setDeclineId(null);
 						setTicketId(null);
+					}}
+				/>
+			)}
+			{codeOrder && (
+				<CodeModal
+					order={codeOrder}
+					onClose={() => setCodeId(null)}
+					onVerify={async (code) => {
+						const ok = await complete(codeOrder.id, code);
+						if (ok) finish();
+						return ok;
+					}}
+					onManual={async () => {
+						await complete(codeOrder.id);
+						finish();
 					}}
 				/>
 			)}

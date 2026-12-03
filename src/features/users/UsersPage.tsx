@@ -8,7 +8,7 @@ import Notice from '../../components/ui/Notice';
 import { formatZaPhone } from '../../lib/phone';
 import { useAuth } from '../auth/AuthContext';
 import { usersApi } from './api';
-import { ROLE_NAME, STATUS_LABEL, UsersError, type MemberStatus, type TeamMember } from './types';
+import { canManageMember, ROLE_NAME, STATUS_LABEL, UsersError, type MemberStatus, type TeamMember } from './types';
 import UserFormModal from './UserFormModal';
 
 type Tab = 'all' | 'active' | 'awaiting' | 'inactive';
@@ -43,10 +43,11 @@ function Glyph({ name }: { name: keyof typeof GLYPH }) {
   );
 }
 
-/** Owner only. Add, edit, switch off and re-invite the people who sign in to your franchises. */
+/** Owners manage everyone. A manager sees and invites only the sales people at their own store. */
 export default function UsersPage() {
-  const { user } = useAuth();
+  const { user, can } = useAuth();
   const { stores } = useStore();
+  const salesOnly = !can('users.manage');
   const toast = useToast();
   const [data, setData] = useState<TeamMember[] | null>(null);
   const [error, setError] = useState(false);
@@ -56,9 +57,13 @@ export default function UsersPage() {
   const [off, setOff] = useState<TeamMember | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
+  const storeIds = useMemo(() => stores.map((s) => s.id), [stores]);
   const load = () => {
     setError(false);
-    usersApi.list().then(setData, () => setError(true));
+    usersApi.list().then(
+      (all) => setData(salesOnly ? all.filter((m) => canManageMember(user?.role, storeIds, m)) : all),
+      () => setError(true),
+    );
   };
   useEffect(load, []);
 
@@ -118,7 +123,7 @@ export default function UsersPage() {
 
   return (
     <>
-      <PageHeader title="Users" description="The store managers and additional owners who can sign in to your franchises.">
+      <PageHeader title="Users" description={salesOnly ? 'The sales people who can view Transactions for your store.' : 'The store managers, sales people and additional owners who can sign in to your franchises.'}>
         <span className="flex-1" />
         <button type="button" onClick={() => setForm({})} className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-brand px-5 text-[15px] font-bold text-brand-ink hover:bg-[#D9731A]">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden="true">
@@ -236,6 +241,7 @@ export default function UsersPage() {
         <UserFormModal
           stores={stores}
           member={form.member}
+          salesOnly={salesOnly}
           onClose={() => setForm(null)}
           onSaved={(m, created) => {
             setData((d) => (d ? (created ? [...d, m] : d.map((x) => (x.id === m.id ? m : x))) : d));

@@ -1,4 +1,5 @@
 import Icon from '../../components/Icon';
+import { useAuth } from '../auth/AuthContext';
 import type { Order } from './types';
 
 export interface OrderHandlers {
@@ -16,6 +17,8 @@ interface Props extends OrderHandlers {
 
 /** The action buttons for each state (TXN FR-109, FR-123, MC FR-270). */
 export default function OrderActions({ order, variant, onAccept, onDecline, onReady, onComplete }: Props) {
+  const { can } = useAuth();
+  if (!can('orders.act')) return null; // sales is view only
   const base = 'inline-flex min-h-[48px] items-center justify-center gap-2 font-bold';
   const size = variant === 'card' ? `${base} flex-1 rounded-[14px] text-[15px]` : `${base} min-h-[44px] rounded-xl px-4 text-sm`;
 

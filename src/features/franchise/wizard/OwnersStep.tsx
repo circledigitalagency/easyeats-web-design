@@ -30,9 +30,13 @@ export default function OwnersStep({ d, set, errors, tried }: Props) {
 
   return (
     <div className="flex flex-col gap-5">
+      {!d.owners.some((x) => x.kind === 'verified') ? (
+        <Notice tone="info">Add everyone who owns the restaurant. We use these details to contact you about your application.</Notice>
+      ) : (
       <Notice tone="info">
         These details come from the verified owner profiles linked to your business. Owners can update their own profile details from their EasyEats account at any time. Removing an owner only removes their link to this franchise. Their EasyEats account stays active.
       </Notice>
+      )}
 
       <div className="flex items-center gap-3">
         <span id="owner-count-label" className="flex-1 text-sm font-semibold">
@@ -64,7 +68,7 @@ export default function OwnersStep({ d, set, errors, tried }: Props) {
                 </span>
                 <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${isNew ? 'bg-warn-tint text-warn-fg' : 'bg-[#DCFCE7] text-[#166534]'}`}>{isNew ? 'New' : 'Verified'}</span>
                 <span className="flex-1" />
-                {!primary && (
+                {!primary && count > 1 && (
                   <button type="button" onClick={() => remove(i)} className="min-h-[44px] px-2 text-sm font-bold text-bad hover:underline">
                     Remove from franchise
                   </button>
