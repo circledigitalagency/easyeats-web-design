@@ -20,10 +20,7 @@ export default function CtaPanels() {
               Order on WhatsApp
             </ButtonLink>
           </div>
-          {/* Hosted image. Its transparent margin is cropped here so the phone sits at the panel edge. */}
-          <div className="relative -mr-6 ml-auto aspect-[968/1592] h-[230px] self-end overflow-hidden sm:mx-0 sm:h-[280px]">
-            <img src={HAND_URL} alt="A hand holding a phone that shows the EasyEats ordering chat on WhatsApp" width="1564" height="2032" loading="lazy" className="absolute max-w-none" style={{ width: '161.57%', left: '-61.57%', top: '-27.64%' }} />
-          </div>
+          <img src={HAND_URL} alt="A hand holding a phone that shows the EasyEats ordering chat on WhatsApp" loading="lazy" className="-mr-6 ml-auto h-[230px] w-auto max-w-none self-end object-contain object-bottom sm:mx-0 sm:h-[280px]" />
         </div>
 
         <div className="flex min-h-[340px] flex-col justify-between gap-8 bg-[var(--s-panel2)] p-6 sm:flex-row sm:p-9">
