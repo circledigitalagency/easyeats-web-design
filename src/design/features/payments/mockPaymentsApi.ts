@@ -71,24 +71,24 @@ export const mockPaymentsApi: PaymentsApi = {
     return { period, payDate: payDate(period), orders };
   },
 
-  async invoices() {
+  async invoices(_storeId) {
     await delay();
     return INVOICES.map((i) => ({ ...i }));
   },
 
-  async banking() {
+  async banking(_storeId) {
     await delay();
     return banking();
   },
 
-  async scheduleCycle(cycle) {
+  async scheduleCycle(_storeId, cycle) {
     await delay(500);
     if (cycle === cycleState.cycle) throw new PaymentsError('same_cycle');
     cycleState.pending = { cycle, effective: nextPeriodStart(todayISO()) };
     return banking();
   },
 
-  async cancelCycleChange() {
+  async cancelCycleChange(_storeId) {
     await delay();
     if (!cycleState.pending) throw new PaymentsError('no_pending');
     cycleState.pending = null;

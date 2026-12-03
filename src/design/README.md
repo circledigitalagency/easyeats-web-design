@@ -10,7 +10,7 @@ Everything for the new design lives in this folder. The rest of `src/` is the ex
 
 ## What is connected to their backend
 Dashboard (5 calls), Transactions, Users, Reviews, Support cases, nav counts, Promotions (list, create, edit, deactivate, menu categories),
-Franchise (list, save hours), Menu (load, save/delete item, availability, add category, delete catalog), Settings (check password),
+Franchise (list, save hours), Menu (load, save/delete item, availability, add category, delete catalog), Settings (check password), Payments (payouts, invoices, banking, change cycle),
 Sign-in, forgot/reset password, support form, terms version. Each lives in `integration/live/<feature>.ts`.
 Needs checking against the real backend: the sales role name (`STORESALES`), and the field names in `live/*.ts` were taken from their pages, not from live responses.
 

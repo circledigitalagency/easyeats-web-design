@@ -6,6 +6,7 @@ import Notice from "../../components/ui/Notice";
 import { dayLabel, rands2 } from "../reports/calc";
 import { Loading, Section } from "../reports/parts";
 import { useReport } from "../reports/useReport";
+import { useStore } from "../../components/StoreContext";
 import { paymentsApi } from "./api";
 import { Fact } from "./parts";
 import { CYCLE_ORDER, CYCLES, type Banking, type PayoutCycle } from "./types";
@@ -13,9 +14,10 @@ import { dash } from '../../integration/routes';
 
 /** Where your money goes, and how often. */
 export default function BankingTab() {
+	const storeId = useStore().store?.id ?? "";
 	const { data, failed, retry } = useReport(
-		() => paymentsApi.banking(),
-		"banking",
+		() => paymentsApi.banking(storeId),
+		`banking-${storeId}`,
 	);
 	const [b, setB] = useState<Banking | null>(null);
 	const [pick, setPick] = useState<PayoutCycle>("weekly");
@@ -39,13 +41,13 @@ export default function BankingTab() {
 		setFail(false);
 		try {
 			if (pick === b.cycle) {
-				const next = await paymentsApi.cancelCycleChange();
+				const next = await paymentsApi.cancelCycleChange(storeId);
 				setB(next);
 				toast.show(
 					`The change is cancelled. You stay on ${CYCLES[next.cycle].label.toLowerCase()} payouts.`,
 				);
 			} else {
-				const next = await paymentsApi.scheduleCycle(pick);
+				const next = await paymentsApi.scheduleCycle(storeId, pick);
 				setB(next);
 				toast.show(
 					`Your payouts will switch to ${CYCLES[pick].label.toLowerCase()} on ${dayLabel(next.pending!.effective)}.`,
@@ -60,7 +62,7 @@ export default function BankingTab() {
 	async function cancelPending() {
 		setBusy(true);
 		try {
-			const next = await paymentsApi.cancelCycleChange();
+			const next = await paymentsApi.cancelCycleChange(storeId);
 			setB(next);
 			setPick(next.cycle);
 			toast.show(

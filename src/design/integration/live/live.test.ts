@@ -50,3 +50,18 @@ describe('live adapters map their responses', () => {
     expect(toOrder({ id: 1, status: 'INCOMING', orderTotal: 99, items: [{ itemName: 'Pie', quantity: 2 }] }).status).toBe('incoming');
   });
 });
+
+import { toBanking, toInvoice, toPayoutOrder } from './payments';
+
+describe('payments', () => {
+  it('maps banking, invoices and payout orders (rands to cents)', () => {
+    const b = toBanking({ bankAccount: { bankName: 'FNB', maskedAccountNumber: '****4821', branchCode: '250655', accountType: 'Cheque', verifiedDate: '2026-01-05T00:00:00Z' }, cycle: { activeCycle: 'WEEKLY', pendingCycle: 'MONTHLY', pendingEffectiveDate: '2026-12-10', nextPayoutDate: '2026-12-09', nextPayoutAmount: 1234.5 } });
+    expect(b).toMatchObject({ cycle: 'weekly', pending: { cycle: 'monthly', effective: '2026-12-10' }, nextPayout: { date: '2026-12-09', cents: 123450 } });
+    expect(b.account.accountLast4).toBe('4821');
+    expect(b.lastPayout).toBeNull();
+    const i = toInvoice({ id: 1, invoiceNumber: 'INV-1', period: 'October 2026', issueDate: '2026-11-01', netAmount: 100, vatAmount: 15, totalPayable: 115, status: 'PAID' });
+    expect(i).toMatchObject({ netCents: 10000, vatCents: 1500, totalCents: 11500, status: 'paid', due: '2026-12-01' });
+    const o = toPayoutOrder({ orderId: 5, orderRef: 'WA-1', dateTime: '2026-12-02T10:00:00Z', orderValue: 200, status: 'PAID', feeBreakdown: { marketplaceFee: 2, gatewayFee: 3, deliveryFee: 0 } }, 's1');
+    expect(o).toMatchObject({ grossCents: 20000, platformCents: 200, gatewayCents: 300, status: 'paid', storeId: 's1' });
+  });
+});

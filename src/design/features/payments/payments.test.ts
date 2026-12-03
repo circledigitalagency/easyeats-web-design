@@ -65,17 +65,17 @@ describe('payments api', () => {
   });
 
   it('schedules a cycle change for the next period and can cancel it', async () => {
-    expect((await api.banking()).pending).toBeNull();
-    const b = await api.scheduleCycle('monthly');
+    expect((await api.banking('midrand')).pending).toBeNull();
+    const b = await api.scheduleCycle('midrand', 'monthly');
     expect(b.cycle).toBe('weekly');
     expect(b.pending).toEqual({ cycle: 'monthly', effective: nextPeriodStart(todayISO()) });
-    expect((await api.cancelCycleChange()).pending).toBeNull();
-    await expect(api.cancelCycleChange()).rejects.toMatchObject({ code: 'no_pending' });
-    await expect(api.scheduleCycle('weekly')).rejects.toBeInstanceOf(PaymentsError);
+    expect((await api.cancelCycleChange('midrand')).pending).toBeNull();
+    await expect(api.cancelCycleChange('midrand')).rejects.toMatchObject({ code: 'no_pending' });
+    await expect(api.scheduleCycle('midrand', 'weekly')).rejects.toBeInstanceOf(PaymentsError);
   });
 
   it('only the last four digits of the account ever leave the api', async () => {
-    const b = await api.banking();
+    const b = await api.banking('midrand');
     expect(Object.values(b.account).join(' ')).not.toMatch(/\d{9,}/);
     expect(b.account.accountLast4).toHaveLength(4);
   });

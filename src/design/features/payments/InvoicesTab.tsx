@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { csv, dayLabel, downloadText, rands2, statementPdf } from '../reports/calc';
 import { Loading, Section, StatusChip } from '../reports/parts';
+import { useStore } from '../../components/StoreContext';
 import { useReport } from '../reports/useReport';
 import { paymentsApi } from './api';
 import { invoiceSummary } from './calc';
@@ -23,7 +24,8 @@ function download(i: Invoice) {
 
 /** What EasyEats has billed you for its fees, with VAT. */
 export default function InvoicesTab() {
-  const { data, failed, retry } = useReport(() => paymentsApi.invoices(), 'invoices');
+  const storeId = useStore().store?.id ?? '';
+  const { data, failed, retry } = useReport(() => paymentsApi.invoices(storeId), `invoices-${storeId}`);
   const [year, setYear] = useState('all');
   const years = useMemo(() => [...new Set((data ?? []).map((i) => i.issued.slice(0, 4)))].sort().reverse(), [data]);
   if (!data) return <Loading failed={failed} retry={retry} />;

@@ -81,7 +81,7 @@ export const reportsNeeds: Needs<ReportsApi> = {
 };
 
 export const paymentsNeeds: Needs<PaymentsApi> = {
-  periods: { method: 'GET', path: '/api/payments/periods', purpose: 'Payout periods to choose from.' },
+  periods: { method: 'GET', path: '/api/payments/periods', purpose: 'Payout periods to choose from.', existing: 'Weeks are worked out in the portal' },
   payouts: { method: 'GET', path: '/api/payments/payouts', purpose: 'Payouts by order for the stores and period.' },
   invoices: { method: 'GET', path: '/api/payments/invoices', purpose: 'Invoices and their PDF links.' },
   banking: { method: 'GET', path: '/api/payments/banking', purpose: 'Bank account, payout cycle and next payout.' },
