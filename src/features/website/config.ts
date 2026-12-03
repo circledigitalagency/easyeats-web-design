@@ -4,7 +4,7 @@
  */
 
 /** The EasyEats WhatsApp number in international format, digits only, for example 27821234567. */
-export const WHATSAPP_NUMBER = '27000000000';
+export const WHATSAPP_NUMBER = '27670912772';
 
 export const whatsappUrl = (number: string = WHATSAPP_NUMBER, text = 'Hi') => `https://wa.me/${number.replace(/\D/g, '')}?text=${encodeURIComponent(text)}`;
 export const WHATSAPP_URL = whatsappUrl();
