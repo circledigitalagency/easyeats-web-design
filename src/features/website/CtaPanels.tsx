@@ -1,7 +1,8 @@
-import hand from './assets/hand.webp';
 import { WHATSAPP_URL } from './config';
 import { useRegistration } from '../membership/RegistrationProvider';
 import { ButtonLink, EYEBROW, PAGE_X, StoreIcon, WhatsAppIcon } from './parts';
+
+const HAND_URL = 'https://res.cloudinary.com/dfxorvtuc/image/upload/v1796302369/Hand_and_iPhone_16_Pro_m6b9zy.png';
 
 /** The closing pair: one panel for people who are hungry, one for restaurant owners. */
 export default function CtaPanels() {
@@ -19,7 +20,10 @@ export default function CtaPanels() {
               Order on WhatsApp
             </ButtonLink>
           </div>
-          <img src={hand} alt="A hand holding a phone that shows the EasyEats ordering chat on WhatsApp" width="900" height="1480" loading="lazy" className="-mr-6 ml-auto h-[230px] w-auto self-end object-contain sm:mx-0 sm:h-[280px] sm:self-end" />
+          {/* Hosted image. Its transparent margin is cropped here so the phone sits at the panel edge. */}
+          <div className="relative -mr-6 ml-auto aspect-[968/1592] h-[230px] self-end overflow-hidden sm:mx-0 sm:h-[280px]">
+            <img src={HAND_URL} alt="A hand holding a phone that shows the EasyEats ordering chat on WhatsApp" width="1564" height="2032" loading="lazy" className="absolute max-w-none" style={{ width: '161.57%', left: '-61.57%', top: '-27.64%' }} />
+          </div>
         </div>
 
         <div className="flex min-h-[340px] flex-col justify-between gap-8 bg-[var(--s-panel2)] p-6 sm:flex-row sm:p-9">
