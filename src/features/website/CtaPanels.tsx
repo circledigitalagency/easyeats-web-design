@@ -1,9 +1,11 @@
 import hand from './assets/hand.webp';
 import { WHATSAPP_URL } from './config';
+import { useRegistration } from '../membership/RegistrationProvider';
 import { ButtonLink, EYEBROW, PAGE_X, StoreIcon, WhatsAppIcon } from './parts';
 
 /** The closing pair: one panel for people who are hungry, one for restaurant owners. */
 export default function CtaPanels() {
+  const register = useRegistration();
   return (
     <section aria-label="Get started" className="py-12 lg:py-16">
       <div className={`${PAGE_X} grid gap-6 lg:grid-cols-2`}>
@@ -25,7 +27,7 @@ export default function CtaPanels() {
             <p className={EYEBROW}>Restaurant owner?</p>
             <h2 className="m-0 text-[26px] font-medium leading-[1.12] tracking-tight sm:text-[32px] xl:text-[38px]">List your restaurant</h2>
             <p className="m-0 text-[15px] leading-relaxed text-[var(--s-muted)] sm:text-[16px]">Join EasyEats and reach more customers in your area, from a township spot to a franchise.</p>
-            <ButtonLink to="/become-a-member" className="mt-1">
+            <ButtonLink onClick={register.open} className="mt-1">
               Get listed <span aria-hidden="true">→</span>
             </ButtonLink>
           </div>

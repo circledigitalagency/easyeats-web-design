@@ -17,7 +17,7 @@ type View = "cards" | "table";
 const VIEWS = ["cards", "table"] as const;
 
 export default function OrdersPage() {
-	const { store, stores, setStoreId } = useStore();
+	const { store } = useStore();
 	const { orders, loading, accept, decline, markReady, complete } = useOrders(
 		store.id,
 	);

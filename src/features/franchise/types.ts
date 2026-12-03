@@ -142,6 +142,7 @@ export type FranchiseErrorCode =
   | 'duplicate' // FR-573
   | 'invalid' // 422: unknown bank, tampered bank/code, halal + alcohol (FR-567, VAL-FRN-020)
   | 'unavailable' // 503: bank mapping not available (FR-567)
+  | 'terms_changed' // the published terms changed while the application was open
   | 'failed';
 
 export class FranchiseError extends Error {

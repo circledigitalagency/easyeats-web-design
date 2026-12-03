@@ -25,6 +25,7 @@ import MenuPage from './features/menu/MenuPage';
 import OrdersPage from './features/orders/OrdersPage';
 import SupportPage from './features/support/SupportPage';
 import UsersPage from './features/users/UsersPage';
+import BecomeMemberPage from './features/membership/BecomeMemberPage';
 import AboutPage from './features/website/AboutPage';
 import MarketingLayout from './features/website/MarketingLayout';
 import PrivacyPage from './features/website/PrivacyPage';
@@ -43,11 +44,11 @@ export default function App() {
       <Route element={<MarketingLayout />}>
         <Route path="about" element={<AboutPage />} />
         <Route path="privacy" element={<PrivacyPage />} />
+        <Route path="become-a-member" element={<BecomeMemberPage />} />
       </Route>
       <Route path="support" element={<SupportPage />} />
       <Route path="terms" element={<ComingSoon title="Terms" />} />
       <Route path="popia" element={<ComingSoon title="POPIA notice" />} />
-      <Route path="become-a-member" element={<ComingSoon title="Become a member" />} />
 
       <Route element={<RequireAuth />}>
         <Route

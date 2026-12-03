@@ -55,7 +55,7 @@ const DELIVERY = {
 } as const;
 
 export default function ReviewsPage() {
-	const { store, stores, setStoreId, canSwitch } = useStore();
+	const { store } = useStore();
 	const { user, can } = useAuth();
 	const canReply = can("reviews.reply");
 	const actor = { id: user!.id, name: `${user!.firstName} ${user!.surname}` };

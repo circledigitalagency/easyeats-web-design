@@ -18,25 +18,47 @@ const KEY = 'easyeats-site-theme';
 const Ctx = createContext<SiteTheme>('light');
 export const useSiteTheme = () => useContext(Ctx);
 
-function read(): SiteTheme {
-  try {
-    return localStorage.getItem(KEY) === 'dark' ? 'dark' : 'light';
-  } catch {
-    return 'light';
-  }
-}
+const DARK_QUERY = '(prefers-color-scheme: dark)';
 
-/** Holds the chosen theme for the public site and remembers it on this device. */
+/** A saved choice wins. With none, the visitor's own device setting decides. */
+export const resolveTheme = (saved: string | null, systemDark: boolean): SiteTheme => (saved === 'dark' || saved === 'light' ? saved : systemDark ? 'dark' : 'light');
+
+const readSaved = () => {
+  try {
+    return localStorage.getItem(KEY);
+  } catch {
+    return null;
+  }
+};
+const systemQuery = () => (typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia(DARK_QUERY) : null);
+
+/**
+ * The theme for the public site. It follows the visitor's device setting, live, until they use the switch.
+ * Using the switch is a choice, so it is remembered on this device and the device setting stops deciding.
+ */
 export function useThemeState(): [SiteTheme, () => void] {
-  const [theme, setTheme] = useState<SiteTheme>(read);
+  const [saved, setSaved] = useState<string | null>(readSaved);
+  const [systemDark, setSystemDark] = useState(() => !!systemQuery()?.matches);
+
   useEffect(() => {
+    const q = systemQuery();
+    if (!q) return;
+    const on = (e: MediaQueryListEvent) => setSystemDark(e.matches);
+    q.addEventListener('change', on);
+    return () => q.removeEventListener('change', on);
+  }, []);
+
+  const theme = resolveTheme(saved, systemDark);
+  const toggle = () => {
+    const next: SiteTheme = theme === 'dark' ? 'light' : 'dark';
+    setSaved(next);
     try {
-      localStorage.setItem(KEY, theme);
+      localStorage.setItem(KEY, next);
     } catch {
       /* private mode: the choice just lasts until the page closes */
     }
-  }, [theme]);
-  return [theme, () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))];
+  };
+  return [theme, toggle];
 }
 
 export function ThemeProvider({ theme, children }: { theme: SiteTheme; children: ReactNode }) {

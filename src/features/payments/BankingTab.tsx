@@ -7,7 +7,7 @@ import { dayLabel, rands2 } from "../reports/calc";
 import { Loading, Section } from "../reports/parts";
 import { useReport } from "../reports/useReport";
 import { paymentsApi } from "./api";
-import { BalanceHero, Fact } from "./parts";
+import { Fact } from "./parts";
 import { CYCLE_ORDER, CYCLES, type Banking, type PayoutCycle } from "./types";
 
 /** Where your money goes, and how often. */
@@ -75,16 +75,44 @@ export default function BankingTab() {
 	return (
 		<>
 			<Section>
-				<BalanceHero
-					label={`Next payout, ${dayLabel(b.nextPayout.date)}`}
-					chip={{ text: `${CYCLES[b.cycle].label} payouts`, dot: "#F4A340" }}
-					amount={rands2(b.nextPayout.cents)}
-					sub={
-						b.lastPayout
-							? `Last payout, ${dayLabel(b.lastPayout.date)}: ${rands2(b.lastPayout.cents)}`
-							: undefined
-					}
-				/>
+				<div className="grid gap-3 md:grid-cols-3">
+					<div className="flex min-w-0 flex-col gap-2 rounded-2xl border border-line p-5">
+						<span className="text-xs font-bold uppercase tracking-wider text-ink-muted">
+							Primary account
+						</span>
+						<span className="font-sans text-2xl font-extrabold leading-tight tracking-tight">
+							{a.bankName}
+						</span>
+						<span className="text-sm tabular-nums text-ink-muted">
+							•••• {a.accountLast4}
+						</span>
+					</div>
+					<div className="flex min-w-0 flex-col gap-2 rounded-2xl border border-line p-5">
+						<span className="text-xs font-bold uppercase tracking-wider text-ink-muted">
+							Last payout
+						</span>
+						<span className="font-sans text-2xl font-extrabold leading-tight tracking-tight tabular-nums">
+							{b.lastPayout ? rands2(b.lastPayout.cents) : "—"}
+						</span>
+						<span className="text-sm text-ink-muted">
+							{b.lastPayout ? dayLabel(b.lastPayout.date) : "No payout yet"}
+						</span>
+					</div>
+					<div className="flex min-w-0 flex-col gap-2 rounded-2xl bg-[#2E241C] p-5 text-[#F5EEE6]">
+						<span className="text-xs font-bold uppercase tracking-wider text-[#A89F94]">
+							Next expected
+						</span>
+						<span
+							data-testid="next-payout"
+							className="font-sans text-2xl font-extrabold leading-tight tracking-tight tabular-nums"
+						>
+							{rands2(b.nextPayout.cents)}
+						</span>
+						<span className="text-sm text-[#CFC7BC]">
+							Scheduled {dayLabel(b.nextPayout.date)}
+						</span>
+					</div>
+				</div>
 			</Section>
 
 			<Section
@@ -258,7 +286,7 @@ export default function BankingTab() {
 					</div>
 
 					<div aria-live="polite">
-						<h3 className="m-0 mb-3 font-heading text-lg font-extrabold tracking-tight">
+						<h3 className="m-0 mb-3 font-display text-lg font-extrabold tracking-tight">
 							What {info.label.toLowerCase()} means
 						</h3>
 						<dl className="m-0 grid grid-cols-2 gap-x-6 gap-y-4">

@@ -32,10 +32,14 @@ const VARIANT = {
   orange: 'bg-[#F4721E] text-[#1A1A1A] hover:bg-[#E5650F]',
 } as const;
 
-/** A button that is really a link. `to` is a page in this app, `href` is somewhere else. */
-export function ButtonLink({ to, href, variant = 'dark', children, className = '' }: { to?: string; href?: string; variant?: keyof typeof VARIANT; children: ReactNode; className?: string }) {
+/** A button that is really a link. `to` is a page in this app, `href` is somewhere else, `onClick` does something on this page. */
+export function ButtonLink({ to, href, onClick, variant = 'dark', children, className = '' }: { to?: string; href?: string; onClick?: () => void; variant?: keyof typeof VARIANT; children: ReactNode; className?: string }) {
   const cls = `${BASE} ${VARIANT[variant]} ${className}`;
-  return to ? (
+  return onClick ? (
+    <button type="button" onClick={onClick} className={cls}>
+      {children}
+    </button>
+  ) : to ? (
     <Link to={to} className={cls}>
       {children}
     </Link>
