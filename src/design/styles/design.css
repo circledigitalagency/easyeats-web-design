@@ -161,3 +161,61 @@
 html.ee-compact {
   font-size: 87.5%;
 }
+
+/*
+  Dark version of our light screens, for dialogs on the public site (the restaurant registration).
+  Add .ee-dark to a wrapper and every token below flips for everything inside it.
+*/
+.ee-dark {
+  color-scheme: dark;
+  color: var(--color-ink);
+  --color-ink: #f2ece4;
+  --color-ink-soft: #cfc7bc;
+  --color-ink-muted: #a39a8e;
+  --color-line: #3a332b;
+  --color-line-soft: #2e2822;
+  --color-line-strong: #453d33;
+  --color-page: #14110e;
+  --color-brand-tint: #3a2412;
+  --color-brand-deep: #f5a35a;
+  --color-good: #5fcf7a;
+  --color-good-tint: #16301c;
+  --color-bad: #f0766e;
+  --color-bad-tint: #3a1714;
+  --color-warn-tint: #3a2a0f;
+  --color-warn-fg: #f2b45a;
+  --color-st-incoming-bg: #3a2a0f;
+  --color-st-incoming-fg: #f2b45a;
+  --color-st-accepted-bg: #16301c;
+  --color-st-accepted-fg: #86e29c;
+  --color-st-ready-bg: #14233f;
+  --color-st-ready-fg: #8db4ff;
+  --color-st-completed-bg: #2e2822;
+  --color-st-completed-fg: #cfc7bc;
+  --color-st-declined-bg: #3a1714;
+  --color-st-declined-fg: #f0a29c;
+  --shadow-pop: 0 40px 80px rgba(0, 0, 0, 0.6);
+}
+.ee-dark input,
+.ee-dark select,
+.ee-dark textarea {
+  color: var(--color-ink);
+}
+.ee-dark .bg-white {
+  background-color: #1e1914;
+}
+.ee-dark .border-\[\#D9D1C5\] {
+  border-color: #453d33;
+}
+.ee-dark .text-\[\#8A8178\] {
+  color: #a39a8e;
+}
+.ee-dark .bg-\[\#E4E0DA\] {
+  background-color: #3a332b;
+}
+.ee-dark .bg-\[\#B9B1A6\] {
+  background-color: #5a5148;
+}
+.ee-dark ::placeholder {
+  color: #8a8178;
+}
