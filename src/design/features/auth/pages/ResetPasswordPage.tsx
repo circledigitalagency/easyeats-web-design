@@ -31,7 +31,7 @@ export default function ResetPasswordPage() {
     };
   }, [token]);
 
-  const rules = checkPassword(password, confirm);
+  const rules = checkPassword(password, confirm, undefined, 'basic');
   const ok = rules.every((r) => r.ok);
 
   async function submit(e: FormEvent) {

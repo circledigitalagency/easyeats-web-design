@@ -39,8 +39,6 @@ const details = (o: Partial<FranchiseDetails> & Pick<FranchiseDetails, 'restaura
   alcohol: false,
   halal: false,
   licenceNo: '',
-  certifier: '',
-  halalExpiry: '',
   ...o,
 });
 
@@ -61,7 +59,7 @@ function seed(): Franchise[] {
   return [
     f('f1', 'Pizza Palace Midrand', '14 Old Pretoria Road, Midrand', 'active', 'EE-FRN-2026-0012', '2026-03-02T09:00:00+02:00', '2026-10-28T14:12:00+02:00', {
       hours: week('10:00', '22:00'),
-      details: details({ restaurantName: 'Pizza Palace Midrand', address: '14 Old Pretoria Road, Midrand', halal: true, certifier: 'SANHA', halalExpiry: '2027-03-31' }),
+      details: details({ restaurantName: 'Pizza Palace Midrand', address: '14 Old Pretoria Road, Midrand', halal: true }),
       specials: [
         { id: 's1', date: '2026-12-25', closed: true, from: '10:00', to: '22:00' },
         { id: 's2', date: '2026-12-31', closed: false, from: '10:00', to: '18:00' },

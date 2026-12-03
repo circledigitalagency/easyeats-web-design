@@ -74,7 +74,7 @@ describe('payments', () => {
 describe('franchise', () => {
   const input = {
     restaurantName: 'Pizza Palace Soweto', foodType: 'Fast Food', address: '1 Vilakazi St, Soweto, Gauteng', companyName: 'PP Pty', companyAddress: '2 Main Rd', regNo: '2020/1', taxNo: '123',
-    bankId: 'Nedbank', accountNo: '1234567890', accountType: 'Business Current / Cheque', alcohol: true, halal: false, licenceNo: 'GP/L/1', certifier: '', halalExpiry: '',
+    bankId: 'Nedbank', accountNo: '1234567890', accountType: 'Business Current / Cheque', alcohol: true, halal: false, licenceNo: 'GP/L/1',
     keepOwnerIds: ['1'], newOwners: [{ name: ' Thandi ', surname: 'N', email: 'a@b.co', phone: '82 555 0147' }], documents: { food: [], licence: [], halal: [], tax: [], cipc: [], banking: [] }, acceptance: { accurate: true, terms: true, termsVersion: 'x' },
     addressParts: { street: '1 Vilakazi St', suburb: 'Orlando', city: 'Soweto', province: 'Gauteng', postalCode: '1804' }, idempotencyKey: 'k',
   } as ApplicationInput;
@@ -124,7 +124,7 @@ describe('membership', () => {
   it('builds their public registration', () => {
     const r = toRegistration({
       restaurantName: 'Pizza Palace Soweto', foodType: 'Fast Food', address: '1 Vilakazi St, Soweto', companyName: 'PP', companyAddress: '2 Main', regNo: '2020/1', taxNo: '9', bankId: 'ABSA', accountNo: '1', accountType: 'Business Savings',
-      alcohol: false, halal: true, licenceNo: '', certifier: 'SANHA', halalExpiry: '2027-01-01', keepOwnerIds: [], newOwners: [{ name: 'A', surname: 'B', email: 'a@b.co', phone: '082 555 0147' }],
+      alcohol: false, halal: true, licenceNo: '', keepOwnerIds: [], newOwners: [{ name: 'A', surname: 'B', email: 'a@b.co', phone: '082 555 0147' }],
       documents: { food: [], licence: [], halal: [], tax: [], cipc: [], banking: [] }, acceptance: { accurate: true, terms: true, termsVersion: 'x' }, idempotencyKey: 'k',
     } as unknown as ApplicationInput, '632005');
     expect(r).toMatchObject({ name: 'Pizza Palace Soweto', email: 'a@b.co', phone_number: '+27825550147', food_compliance: 'Halal', alcohol_service: 'Non-alcohol', street: '1 Vilakazi St, Soweto' });

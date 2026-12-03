@@ -18,7 +18,7 @@ export default function ChangePasswordPage({ onChanged }: { onChanged: () => voi
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
-  const rules = checkPassword(password, confirm);
+  const rules = checkPassword(password, confirm, undefined, 'basic');
   const ok = rules.every((r) => r.ok);
 
   async function submit(e: FormEvent) {

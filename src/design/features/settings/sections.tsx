@@ -242,7 +242,7 @@ export function PasswordSection({ toast }: { toast: Toast }) {
   const [next, setNext] = useState('');
   const [again, setAgain] = useState('');
   const [tried, setTried] = useState(false);
-  const rules = checkPassword(next, again);
+  const rules = checkPassword(next, again, undefined, 'basic');
   const err = {
     next: tried ? (next.length < 12 ? 'Use at least 12 characters' : !rules.slice(1, 5).every((r) => r.ok) ? 'Include upper and lower case, a number and a special character' : undefined) : undefined,
     again: tried && next !== again ? 'The passwords don’t match' : undefined,

@@ -103,7 +103,7 @@ describe('wizard steps', () => {
     expect(alc.licenceNo).toBeTruthy();
     expect(alc.licenceDoc).toBeTruthy();
     const hal = validateStep(3, await filledDraft({ halal: true }), BANKS);
-    expect(hal.certifier && hal.halalExpiry && hal.halalDoc).toBeTruthy();
+    expect(Object.keys(hal)).toEqual(["halalDoc"]);
   });
   it('requires the food certificate', async () => {
     expect(validateStep(3, await filledDraft({ documents: { food: [], licence: [], halal: [], tax: [], cipc: [], banking: [] } }), BANKS).foodDoc).toBeTruthy();

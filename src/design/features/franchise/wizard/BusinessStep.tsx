@@ -1,7 +1,7 @@
 import Notice from '../../../components/ui/Notice';
 import TextField from '../../../components/ui/TextField';
 import { Heading, ReadOnlyField, SelectField, UploadZone } from '../fields';
-import { ACCOUNT_TYPES, CERTIFIERS, type ApplicationZone, type Bank } from '../types';
+import { ACCOUNT_TYPES, type ApplicationZone, type Bank } from '../types';
 import type { Errors } from '../validate';
 import { isPublic, type Draft } from './draft';
 
@@ -42,11 +42,7 @@ export default function BusinessStep({ d, set, errors, tried, banks, banksFailed
 
       {d.halal && (
         <>
-          <Heading>Halal certification</Heading>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <SelectField label="Certifier" value={d.certifier} onChange={(v) => set({ certifier: v })} options={CERTIFIERS.map((c) => ({ value: c, label: c }))} placeholder="Select a certifier" error={e('certifier')} valid={ok('certifier', d.certifier)} />
-            {text('halalExpiry', 'Certificate expiry date', { type: 'date' })}
-          </div>
+          <Heading>Halal certificate</Heading>
           <UploadZone label="Halal certificate" required files={d.documents.halal} onChange={docs('halal')} error={e('halalDoc')} />
         </>
       )}

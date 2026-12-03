@@ -172,7 +172,7 @@ export const mockAuthApi: AuthApi = {
     const t = resetTokens.get(token);
     if (!t || t.used || t.expiresAt < Date.now()) throw new AuthError('token_invalid');
     const acct = accounts.find((a) => a.id === t.accountId)!;
-    if (!isPasswordValid(newPassword, newPassword, acct.password)) throw new AuthError('weak_password');
+    if (!isPasswordValid(newPassword, newPassword, acct.password, 'basic')) throw new AuthError('weak_password');
     acct.password = newPassword;
     acct.passwordExpired = false;
     acct.failedLogins = 0;
@@ -239,7 +239,7 @@ export const mockAuthApi: AuthApi = {
       recovery = null;
       throw new AuthError('recovery_session_expired');
     }
-    if (!isPasswordValid(newPassword, newPassword, r.account.password)) throw new AuthError('weak_password');
+    if (!isPasswordValid(newPassword, newPassword, r.account.password, 'recovery')) throw new AuthError('weak_password');
     const email = newEmail?.trim().toLowerCase();
     if (email && accounts.some((a) => a.id !== r.account.id && a.email.toLowerCase() === email)) throw new AuthError('email_taken');
     r.account.password = newPassword;
@@ -270,10 +270,10 @@ export const mockAuthApi: AuthApi = {
   async activate({ flow, password, code }) {
     await delay();
     if (flow === 'code' && code !== DEMO_RECOVERY_CODE) throw new AuthError('code_invalid');
-    if (!isPasswordValid(password, password)) throw new AuthError('weak_password');
+    if (!isPasswordValid(password, password, undefined, flow === 'code' ? 'owner' : 'staff')) throw new AuthError('weak_password');
   },
   async changeFirstPassword(newPassword) {
     await delay();
-    if (!isPasswordValid(newPassword, newPassword)) throw new AuthError('weak_password');
+    if (!isPasswordValid(newPassword, newPassword, undefined, 'basic')) throw new AuthError('weak_password');
   },
 };

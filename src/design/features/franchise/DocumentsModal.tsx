@@ -13,7 +13,6 @@ const ORDER: DocZone[] = ['food', 'licence', 'halal', 'tax', 'cipc', 'banking', 
 function detail(f: Franchise, zone: DocZone): string | null {
   const d = f.details;
   if (zone === 'licence' && d.licenceNo) return `Licence no. ${d.licenceNo}`;
-  if (zone === 'halal' && d.certifier) return `${d.certifier}${d.halalExpiry ? ` · expires ${new Date(`${d.halalExpiry}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}` : ''}`;
   return null;
 }
 

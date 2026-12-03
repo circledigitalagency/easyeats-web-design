@@ -2,8 +2,6 @@ export type FranchiseStatus = 'active' | 'pending' | 'rejected';
 
 export const FOOD_TYPES = ['African', 'Fast Food', 'Seafood', 'Shisanyama', 'Chinese', 'Italian', 'Other'] as const;
 export const ACCOUNT_TYPES = ['Business Current / Cheque', 'Business Savings', 'Business Transmission'] as const;
-/** Initial accepted bodies (BR-P-153). The real list is admin-managed, so this should come from the server later. */
-export const CERTIFIERS = ['SANHA', 'MJC Halaal Trust'] as const;
 export const PROVINCES = ['Eastern Cape', 'Free State', 'Gauteng', 'KwaZulu-Natal', 'Limpopo', 'Mpumalanga', 'Northern Cape', 'North West', 'Western Cape'] as const;
 
 /** Version of the terms the owner accepts at submission (FR-596). */
@@ -34,8 +32,6 @@ export interface FranchiseDetails extends CoreFields {
   alcohol: boolean;
   halal: boolean;
   licenceNo: string;
-  certifier: string;
-  halalExpiry: string;
 }
 
 export interface TimeSlot {

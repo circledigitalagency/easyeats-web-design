@@ -48,7 +48,7 @@ export function toFranchise(f: ApiFranchise): Franchise {
     status === 'active' && (wd.open || f.saturday_open || f.sunday_open) ? [wd, wd, wd, wd, wd, day(f.saturday_open, f.saturday_close), day(f.sunday_open, f.sunday_close)] : null;
   const address = f.full_address || [f.street, f.suburb, f.city, f.province, f.postal_code || f.postalCode].filter(Boolean).join(', ');
   const now = new Date().toISOString();
-  const blank = { restaurantName: f.name ?? '', foodType: '', address, companyName: '', companyAddress: '', regNo: '', taxNo: '', bankId: '', accountNo: '', accountType: '', alcohol: false, halal: false, licenceNo: '', certifier: '', halalExpiry: '' };
+  const blank = { restaurantName: f.name ?? '', foodType: '', address, companyName: '', companyAddress: '', regNo: '', taxNo: '', bankId: '', accountNo: '', accountType: '', alcohol: false, halal: false, licenceNo: '' };
   return {
     id: String(f.id),
     name: f.name || 'Unnamed franchise',
@@ -164,8 +164,6 @@ export function toDetails(d: ApiDetail): FranchiseDetails {
     alcohol: String(d.alcohol_service ?? '').toLowerCase() === 'alcohol',
     halal: false,
     licenceNo: c.alcoholLicense ?? '',
-    certifier: '',
-    halalExpiry: '',
   };
 }
 

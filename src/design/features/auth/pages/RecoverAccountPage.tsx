@@ -93,7 +93,7 @@ export default function RecoverAccountPage() {
     }
   }
 
-  const rules = checkPassword(password, confirm);
+  const rules = checkPassword(password, confirm, undefined, 'recovery');
   const passwordOk = rules.every((r) => r.ok);
 
   async function finish(e: FormEvent) {

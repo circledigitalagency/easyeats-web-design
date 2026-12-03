@@ -32,7 +32,7 @@ export default function ReviewStep({ d, set, banks, goTo, duplicate }: Props) {
         ['Restaurant name', d.restaurantName],
         ['Type of food', d.foodType],
         ['Alcohol service', d.alcohol ? 'Alcohol' : 'Non-alcohol'],
-        ['Halal certified', d.halal ? `Yes · ${d.certifier}` : 'No'],
+        ['Halal certified', d.halal ? 'Yes' : 'No'],
         ['Address', addressText(d)],
         ['Company', `${d.companyName}, ${d.companyAddress}`],
       ],

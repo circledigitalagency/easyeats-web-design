@@ -19,9 +19,7 @@ export async function uploadDocuments(franchiseId: string, input: ApplicationInp
     }
   };
   for (const zone of Object.keys(types) as ApplicationZone[]) {
-    // Their upload keeps extra fields next to the file. The halal certifier and expiry have no field of their own on the application.
-    const extra: Record<string, string> = zone === 'halal' ? { certifier: input.certifier, expiryDate: input.halalExpiry } : {};
-    for (const file of input.documents[zone]) await send(file, types[zone], extra);
+    for (const file of input.documents[zone]) await send(file, types[zone]);
   }
   const ids = input.ownerIds ?? [];
   for (let i = 0; i < ids.length; i++) for (const file of ids[i] ?? []) await send(file, 'ID_DOCUMENT', { ownerIndex: String(i) });

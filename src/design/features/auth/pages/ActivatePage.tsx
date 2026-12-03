@@ -58,7 +58,7 @@ export default function ActivatePage({ flow }: { flow: ActivationFlow }) {
     };
   }, [token, flow]);
 
-  const rules = checkPassword(password, confirm);
+  const rules = checkPassword(password, confirm, undefined, flow === 'code' ? 'owner' : 'staff');
   const passwordOk = rules.every((r) => r.ok);
 
   async function sendCode(via: 'email' | 'sms', again = false) {

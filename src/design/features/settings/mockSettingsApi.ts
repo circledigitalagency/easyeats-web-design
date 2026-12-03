@@ -141,7 +141,7 @@ export const mockSettingsApi: SettingsApi = {
       throw t.attempts >= MAX_CODE_ATTEMPTS ? new SettingsError('code_locked') : new SettingsError('code_invalid', { attemptsLeft: MAX_CODE_ATTEMPTS - t.attempts });
     }
     const current = mockAccountOps.passwordOf(userId) ?? '';
-    if (!checkPassword(next, next, current).every((r) => r.ok)) throw new SettingsError('weak_password');
+    if (!checkPassword(next, next, current, 'basic').every((r) => r.ok)) throw new SettingsError('weak_password');
     mockAccountOps.setPassword(userId, next);
     pwTokens.delete(userId);
     passwordChangedAt.set(userId, new Date().toISOString());

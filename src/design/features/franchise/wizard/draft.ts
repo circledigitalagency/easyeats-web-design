@@ -20,8 +20,6 @@ export interface Draft extends CoreFields {
   postal: string;
   sameCompany: boolean;
   licenceNo: string;
-  certifier: string;
-  halalExpiry: string;
   documents: Record<ApplicationZone, File[]>;
   /** One ID document per new owner, by the owner's row key. */
   ownerIds: Record<string, File[]>;
@@ -58,8 +56,6 @@ export function blankDraft(owners: OwnerProfile[]): Draft {
     regNo: '',
     taxNo: '',
     licenceNo: '',
-    certifier: '',
-    halalExpiry: '',
     bankId: '',
     accountNo: '',
     accountType: '',
@@ -73,7 +69,7 @@ export function blankDraft(owners: OwnerProfile[]): Draft {
 /** Reapply: everything is carried over from the rejected record except documents and the two declarations (FR-601). */
 export function draftFromRejected(owners: OwnerProfile[], f: Franchise): Draft {
   const d = f.details;
-  return { ...blankDraft(owners), restaurantName: d.restaurantName, foodType: d.foodType, alcohol: d.alcohol, halal: d.halal, address: d.address, companyName: d.companyName, companyAddress: d.companyAddress, regNo: d.regNo, taxNo: d.taxNo, licenceNo: d.licenceNo, certifier: d.certifier, halalExpiry: d.halalExpiry, bankId: d.bankId, accountNo: d.accountNo, accountType: d.accountType };
+  return { ...blankDraft(owners), restaurantName: d.restaurantName, foodType: d.foodType, alcohol: d.alcohol, halal: d.halal, address: d.address, companyName: d.companyName, companyAddress: d.companyAddress, regNo: d.regNo, taxNo: d.taxNo, licenceNo: d.licenceNo, bankId: d.bankId, accountNo: d.accountNo, accountType: d.accountType };
 }
 
 /** The address as one line: the search box, or the manual parts joined. */
@@ -82,8 +78,6 @@ export function addressText(d: Draft): string {
 }
 
 export const newOwnerErrorKey = (key: string, field: keyof NewOwner) => `owner:${key}:${field}`;
-
-const today = () => new Date().toISOString().slice(0, 10);
 
 export function validateStep(step: Step, d: Draft, banks: Bank[]): Errors {
   const e: Errors = {};
@@ -113,13 +107,7 @@ export function validateStep(step: Step, d: Draft, banks: Bank[]): Errors {
       if (!d.licenceNo.trim()) e.licenceNo = 'Alcohol licence number is required';
       if (!d.documents.licence.length) e.licenceDoc = DOC_REQUIRED.licence;
     }
-    if (d.halal) {
-      if (!d.certifier) e.certifier = 'Certifier is required';
-      if (!d.halalExpiry) e.halalExpiry = 'Expiry date is required';
-      // ASSUMPTION: an expired certificate is not acceptable. The requirements capture the date but give no rule.
-      else if (d.halalExpiry <= today()) e.halalExpiry = 'Expiry date must be in the future';
-      if (!d.documents.halal.length) e.halalDoc = DOC_REQUIRED.halal;
-    }
+    if (d.halal && !d.documents.halal.length) e.halalDoc = DOC_REQUIRED.halal;
     if (!d.documents.food.length) e.foodDoc = DOC_REQUIRED.food;
     if (isPublic(d)) {
       if (!d.documents.tax.length) e.taxDoc = DOC_REQUIRED.tax;
@@ -151,8 +139,6 @@ export function toInput(d: Draft, idempotencyKey: string, supersedes?: string): 
     alcohol: d.alcohol,
     halal: d.halal,
     licenceNo: d.alcohol ? d.licenceNo.trim() : '',
-    certifier: d.halal ? d.certifier : '',
-    halalExpiry: d.halal ? d.halalExpiry : '',
     keepOwnerIds: d.owners.flatMap((o) => (o.kind === 'verified' ? [o.profile.id] : [])),
     newOwners: d.owners.flatMap((o) => (o.kind === 'new' ? [o.data] : [])),
     // Proof for an option that is switched off is not sent.
