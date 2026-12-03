@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Modal, Sheet } from '../../../components/ui/Dialog';
 import Notice from '../../../components/ui/Notice';
 import Icon from '../../../components/Icon';
+import { normaliseZaPhone } from '../../../lib/phone';
+import { membershipApi } from '../../membership/api';
+import VerifyContactModal from '../../membership/VerifyContactModal';
 import { franchiseApi } from '../api';
 import { useBanks } from '../useFranchises';
 import type { Errors } from '../validate';
@@ -30,11 +33,13 @@ interface Props {
   /** Heading and words on the final screen, when the default does not fit. */
   title?: string;
   done?: { heading: string; lines: string[]; button: string };
+  /** The public registration: the first owner proves their email and phone with a code before the form carries on. */
+  verifyContact?: boolean;
 }
 
 const BTN = 'inline-flex min-h-[48px] items-center justify-center rounded-xl px-6 text-[15px] font-bold transition-colors disabled:cursor-not-allowed';
 
-export default function FranchiseWizard({ rejected, onClose, onSubmitted, context, submitWith, title: titleProp, done }: Props) {
+export default function FranchiseWizard({ rejected, onClose, onSubmitted, context, submitWith, title: titleProp, done, verifyContact }: Props) {
   const reapply = !!rejected;
   const { banks, failed: banksFailed, retry } = useBanks();
   const [ctx, setCtx] = useState<WizardContext | null>(null);
@@ -48,6 +53,10 @@ export default function FranchiseWizard({ rejected, onClose, onSubmitted, contex
   const [problem, setProblem] = useState<string | null>(null);
   const [duplicate, setDuplicate] = useState(false);
   const [reference, setReference] = useState<string | null>(null);
+  // The email and phone that were verified, so going back and forward does not ask again, and changing either does.
+  const [verified, setVerified] = useState<string | null>(null);
+  const [contact, setContact] = useState<{ email: string; phone: string } | null>(null);
+  const [checking, setChecking] = useState(false);
   const key = useRef(crypto.randomUUID());
   const top = useRef<HTMLDivElement>(null);
 
@@ -92,11 +101,33 @@ export default function FranchiseWizard({ rejected, onClose, onSubmitted, contex
 
   const askClose = () => (reference || !dirty ? onClose() : setConfirmDiscard(true));
 
-  function next() {
-    if (!d) return;
+  async function next() {
+    if (!d || checking) return;
     const e = validateStep(step, d, banks);
     setTried((t) => ({ ...t, [step]: true }));
-    if (Object.keys(e).length === 0) setStep((s) => (s + 1) as Step);
+    if (Object.keys(e).length) return;
+    if (step === 1 && verifyContact) {
+      const first = d.owners[0];
+      const phone = first?.kind === 'new' ? normaliseZaPhone(first.data.phone) : null;
+      if (first?.kind === 'new' && phone) {
+        setChecking(true);
+        setProblem(null);
+        try {
+          for (const o of d.owners) {
+            if (o.kind !== 'new') continue;
+            if (!(await membershipApi.emailAvailable(o.data.email.trim()))) {
+              setProblem(`${o.data.email.trim()} is already registered on EasyEats. Use a different email address.`);
+              return;
+            }
+          }
+        } finally {
+          setChecking(false);
+        }
+        const email = first.data.email.trim();
+        if (verified !== `${email.toLowerCase()}|${phone}`) return setContact({ email, phone });
+      }
+    }
+    setStep((s) => (s + 1) as Step);
   }
 
   async function submit() {
@@ -169,8 +200,8 @@ export default function FranchiseWizard({ rejected, onClose, onSubmitted, contex
         {step === 1 ? 'Cancel' : 'Back'}
       </button>
       <span className="flex-1" />
-      <button type="button" onClick={step === 4 ? submit : next} disabled={!d || processing || (step === 4 && !ready)} className={`${BTN} bg-brand text-brand-ink hover:bg-[#D9731A] disabled:bg-[#E4E0DA] disabled:text-[#8A8178]`}>
-        {processing ? 'Submitting…' : step === 4 ? 'Submit application' : 'Next'}
+      <button type="button" onClick={step === 4 ? submit : next} disabled={!d || processing || checking || (step === 4 && !ready)} className={`${BTN} bg-brand text-brand-ink hover:bg-[#D9731A] disabled:bg-[#E4E0DA] disabled:text-[#8A8178]`}>
+        {processing ? 'Submitting…' : checking ? 'Checking…' : step === 4 ? 'Submit application' : 'Next'}
       </button>
     </>
   );
@@ -198,6 +229,19 @@ export default function FranchiseWizard({ rejected, onClose, onSubmitted, contex
           )}
         </div>
       </Sheet>
+
+      {contact && (
+        <VerifyContactModal
+          email={contact.email}
+          phone={contact.phone}
+          onBack={() => setContact(null)}
+          onVerified={() => {
+            setVerified(`${contact.email.toLowerCase()}|${contact.phone}`);
+            setContact(null);
+            setStep(2);
+          }}
+        />
+      )}
 
       {confirmDiscard && (
         <Modal

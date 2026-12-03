@@ -7,7 +7,10 @@ import {
 } from "../franchise/types";
 import { hasHalalAlcoholConflict } from "../franchise/validate";
 import type { MembershipApi } from "./membershipApi";
-import { MembershipError } from "./types";
+import { ContactVerificationError, MembershipError } from "./types";
+
+/** The one code the sample data accepts, for email and phone. */
+export const DEMO_CONTACT_CODE = "123456";
 
 interface Application {
 	reference: string;
@@ -35,6 +38,24 @@ export const mockMembershipApi: MembershipApi = {
 	async currentTerms() {
 		await delay(150);
 		return { versionNumber: terms };
+	},
+
+	async emailAvailable(email) {
+		await delay(200);
+		return email.trim().toLowerCase() !== "taken@example.com";
+	},
+	async sendEmailCode() {
+		await delay(400);
+	},
+	async sendPhoneCode() {
+		await delay(400);
+	},
+	async verifyContact({ emailCode, phone, phoneCode }) {
+		await delay(500);
+		if (emailCode !== undefined && emailCode !== DEMO_CONTACT_CODE)
+			throw new ContactVerificationError("email", "That email code is not right. Check it and try again.");
+		if (phone && phoneCode !== undefined && phoneCode !== DEMO_CONTACT_CODE)
+			throw new ContactVerificationError("phone", "That phone code is not right. Check it and try again.");
 	},
 
 	async apply(input) {

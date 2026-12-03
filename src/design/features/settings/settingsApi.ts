@@ -20,11 +20,11 @@ export interface SettingsApi {
 
   /**
    * Sends a 6-digit code by SMS to the new number. Nothing changes until `confirmPhoneChange`.
-   * Changing your own number needs the current password too (rejects wrong_password).
+   * Needs the current password too (rejects wrong_password).
    */
   requestPhoneChange(userId: string, target: PhoneTarget, phone: string, currentPassword?: string): Promise<CodeChallenge>;
-  /** Writes the number to the target. Returns the updated user (profile) or store settings. */
-  confirmPhoneChange(userId: string, code: string): Promise<{ user?: Partial<User>; store?: StoreSettings }>;
+  /** Writes the number to the profile. Returns the updated user. */
+  confirmPhoneChange(userId: string, code: string): Promise<{ user?: Partial<User> }>;
 
   getStore(storeId: string): Promise<StoreSettings>;
   setStoreLanguage(storeId: string, language: Language): Promise<StoreSettings>;

@@ -1,9 +1,9 @@
 import Notice from '../../../components/ui/Notice';
 import TextField from '../../../components/ui/TextField';
 import { Heading, ReadOnlyField, SelectField, UploadZone } from '../fields';
-import { ACCOUNT_TYPES, CERTIFIERS, type Bank, type DocZone } from '../types';
+import { ACCOUNT_TYPES, CERTIFIERS, type ApplicationZone, type Bank } from '../types';
 import type { Errors } from '../validate';
-import type { Draft } from './draft';
+import { isPublic, type Draft } from './draft';
 
 interface Props {
   d: Draft;
@@ -21,7 +21,7 @@ export default function BusinessStep({ d, set, errors, tried, banks, banksFailed
   const text = (k: keyof Draft & string, label: string, extra: { placeholder?: string; type?: string; optional?: boolean } = {}) => (
     <TextField label={extra.optional ? `${label} (optional)` : label} value={d[k] as string} onChange={(v) => set({ [k]: v } as Partial<Draft>)} error={e(k)} valid={ok(k, d[k] as string)} placeholder={extra.placeholder} type={extra.type} />
   );
-  const docs = (zone: DocZone) => (files: File[]) => set({ documents: { ...d.documents, [zone]: files } });
+  const docs = (zone: ApplicationZone) => (files: File[]) => set({ documents: { ...d.documents, [zone]: files } });
   const bank = banks.find((b) => b.id === d.bankId);
 
   return (
@@ -69,6 +69,9 @@ export default function BusinessStep({ d, set, errors, tried, banks, banksFailed
 
       <Heading>Documents</Heading>
       <UploadZone label="Food compliance certificate" required files={d.documents.food} onChange={docs('food')} error={e('foodDoc')} />
+      <UploadZone label="Tax certificate" required={isPublic(d)} files={d.documents.tax} onChange={docs('tax')} error={e('taxDoc')} />
+      <UploadZone label="Company registration (CIPC) certificate" required={isPublic(d)} files={d.documents.cipc} onChange={docs('cipc')} error={e('cipcDoc')} />
+      <UploadZone label="Proof of banking" required={isPublic(d)} files={d.documents.banking} onChange={docs('banking')} error={e('bankingDoc')} />
     </div>
   );
 }

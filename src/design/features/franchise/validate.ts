@@ -63,6 +63,10 @@ export const DOC_REQUIRED: Record<DocZone, string> = {
   food: 'Food compliance certificate is required',
   licence: 'Liquor licence document is required',
   halal: 'Halal certificate is required',
+  tax: 'Tax certificate is required',
+  cipc: 'Company registration (CIPC) certificate is required',
+  banking: 'Proof of banking is required',
+  id: 'An ID document is required for each owner',
 };
 
 export const fileSize = (bytes: number) => `${(bytes / 1048576).toFixed(1)} MB`;

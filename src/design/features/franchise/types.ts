@@ -101,12 +101,19 @@ export interface WizardContext {
   company: { name: string; address: string };
 }
 
-export type DocZone = 'food' | 'licence' | 'halal';
+/** The kinds of document an application or a franchise can hold. */
+export type DocZone = 'food' | 'licence' | 'halal' | 'tax' | 'cipc' | 'banking' | 'id';
+/** What the application form uploads itself. ID documents go per owner, in `ownerIds`. */
+export type ApplicationZone = Exclude<DocZone, 'id'>;
 
 export const DOC_LABEL: Record<DocZone, string> = {
   food: 'Food compliance certificate',
   licence: 'Liquor licence',
   halal: 'Halal certificate',
+  tax: 'Tax certificate',
+  cipc: 'Company registration (CIPC) certificate',
+  banking: 'Proof of banking',
+  id: 'ID document',
 };
 
 /** A document uploaded with an application. Read-only: to change one, the application is replaced (reapply). */
@@ -125,7 +132,9 @@ export interface ApplicationInput extends FranchiseDetails {
   /** Verified owners that stay linked. Removed ones are simply left out (FR-594). */
   keepOwnerIds: string[];
   newOwners: NewOwner[];
-  documents: Record<DocZone, File[]>;
+  documents: Record<ApplicationZone, File[]>;
+  /** One ID document per new owner, in the same order as `newOwners`. Asked for in the public registration. */
+  ownerIds?: File[][];
   /** The address broken into parts, when it was typed in by hand. Their backend keeps the parts as well as the full address. */
   addressParts?: { street: string; suburb: string; city: string; province: string; postalCode: string };
   acceptance: { accurate: true; terms: true; termsVersion: string };

@@ -101,4 +101,28 @@ describe('phone recovery', () => {
     await api.verifyRecoveryCode(DEMO_RECOVERY_CODE);
     expect(await code(api.completeRecovery({ newEmail: 'kagiso@pizzapalace.co.za', newPassword: 'An0ther!Passw0rd' }))).toBe('email_taken');
   });
+  it('only changes the email once its token is confirmed', async () => {
+    await api.startPhoneRecovery('0715550192');
+    await api.verifyRecoveryCode('123456');
+    const r = await api.completeRecovery({ newEmail: 'New.Address@example.com', newPassword: 'Fresh!Passw0rd9' });
+    expect(r.emailToConfirm).toBe('new.address@example.com');
+    expect(await code(api.signIn({ email: 'new.address@example.com', password: 'Fresh!Passw0rd9', remember: false }))).toBe('invalid_credentials');
+    expect(await code(api.confirmRecoveryEmail('000000'))).toBe('code_invalid');
+    await api.confirmRecoveryEmail('123456');
+    expect((await api.signIn({ email: 'new.address@example.com', password: 'Fresh!Passw0rd9', remember: false })).user.email).toBe('new.address@example.com');
+  });
+});
+
+describe('activation', () => {
+  it('says why a link cannot be used', async () => {
+    await expect(api.validateActivation('expired', 'link')).rejects.toMatchObject({ code: 'token_invalid', meta: { reason: 'expired' } });
+    await expect(api.validateActivation('used', 'code')).rejects.toMatchObject({ meta: { reason: 'used' } });
+    expect((await api.validateActivation('abc', 'link')).email).toContain('@');
+  });
+  it('needs the right code for an owner link, and a strong password', async () => {
+    await expect(api.activate({ token: 'abc', flow: 'code', password: 'Str0ng!Passw0rd', code: '000000' })).rejects.toMatchObject({ code: 'code_invalid' });
+    await expect(api.activate({ token: 'abc', flow: 'code', password: 'weak', code: '123456' })).rejects.toMatchObject({ code: 'weak_password' });
+    await expect(api.activate({ token: 'abc', flow: 'code', password: 'Str0ng!Passw0rd', code: '123456' })).resolves.toBeUndefined();
+    await expect(api.activate({ token: 'abc', flow: 'link', password: 'Str0ng!Passw0rd' })).resolves.toBeUndefined();
+  });
 });

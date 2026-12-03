@@ -1,6 +1,7 @@
 import { useEffect, useMemo, type ReactNode } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth as useTheirAuth } from '../../components/context/AuthContext';
+import { clearSession } from '../../lib/api';
 import { AuthBridge, type AuthCtx } from '../features/auth/AuthContext';
 import { AuthError, type AuthErrorCode } from '../features/auth/types';
 import AboutPage from '../features/website/AboutPage';
@@ -12,6 +13,8 @@ import BecomeMemberPage from '../features/membership/BecomeMemberPage';
 import SupportPage from '../features/support/SupportPage';
 import ForgotPasswordPage from '../features/auth/pages/ForgotPasswordPage';
 import LoginPage from '../features/auth/pages/LoginPage';
+import ActivatePage from '../features/auth/pages/ActivatePage';
+import ChangePasswordPage from '../features/auth/pages/ChangePasswordPage';
 import ResetPasswordPage from '../features/auth/pages/ResetPasswordPage';
 import RecoverAccountPage from '../features/auth/pages/RecoverAccountPage';
 import ApiNeeded from './ApiNeeded';
@@ -96,7 +99,28 @@ const withApi = (feature: string, page: ReactNode, only?: string[]) => (
 export const DesignLogin = () => withApi('auth', <LoginPage />, ['signIn']);
 export const DesignForgotPassword = () => withApi('auth', <ForgotPasswordPage />, ['requestPasswordReset']);
 export const DesignResetPassword = () => withApi('auth', <ResetPasswordPage />, ['resetPassword']);
-export const DesignRecover = () => withApi('auth', <RecoverAccountPage />, ['startPhoneRecovery', 'resendRecoveryCode', 'verifyRecoveryCode', 'completeRecovery']);
+export const DesignActivateLink = () => withApi('auth', <ActivatePage flow="link" />, ['validateActivation', 'activate']);
+export const DesignActivateOwner = () => withApi('auth', <ActivatePage flow="code" />, ['validateActivation', 'sendActivationCode', 'activate']);
+
+/** Only for someone signed in with a temporary password. Everyone else goes home. */
+export function DesignChangePassword() {
+  const { user, authReady } = useTheirAuth() as unknown as TheirAuth & { user: { token?: string; firstLogin?: boolean } | null };
+  if (!authReady) return null;
+  if (!user?.token || !user?.firstLogin) return <Navigate to="/" replace />;
+  return withApi(
+    'auth',
+    <ChangePasswordPage
+      onChanged={() => {
+        clearSession();
+        sessionStorage.removeItem('cp_identifier');
+        sessionStorage.removeItem('cp_currentPassword');
+        window.location.href = '/login';
+      }}
+    />,
+    ['changeFirstPassword'],
+  );
+}
+export const DesignRecover = () => withApi('auth', <RecoverAccountPage />, ['startPhoneRecovery', 'resendRecoveryCode', 'verifyRecoveryCode', 'completeRecovery', 'confirmRecoveryEmail']);
 export const DesignMarketing = MarketingLayout; // layout route: renders <Outlet />
 export const DesignAbout = () => <AboutPage />;
 export const DesignTerms = () => <TermsPage />;

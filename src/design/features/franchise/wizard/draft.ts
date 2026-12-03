@@ -1,4 +1,4 @@
-import type { ApplicationInput, Bank, DocZone, Franchise, NewOwner, OwnerProfile } from '../types';
+import type { ApplicationInput, ApplicationZone, Bank, Franchise, NewOwner, OwnerProfile } from '../types';
 import { TERMS_VERSION } from '../types';
 import { DOC_REQUIRED, hasHalalAlcoholConflict, HALAL_ALCOHOL_CONFLICT, validateCore, validateNewOwner, type Errors } from '../validate';
 import type { CoreFields } from '../types';
@@ -22,12 +22,18 @@ export interface Draft extends CoreFields {
   licenceNo: string;
   certifier: string;
   halalExpiry: string;
-  documents: Record<DocZone, File[]>;
+  documents: Record<ApplicationZone, File[]>;
+  /** One ID document per new owner, by the owner's row key. */
+  ownerIds: Record<string, File[]>;
   accurate: boolean;
   terms: boolean;
 }
 
 export const MAX_OWNERS = 6;
+
+/** The public registration has nobody signed in, so no verified owner. It asks for every supporting document. The signed-in form keeps them optional. */
+export const isPublic = (d: Draft) => !d.owners.some((o) => o.kind === 'verified');
+export const ownerIdKey = (key: string) => `ownerId:${key}`;
 
 export const blankOwner = (): NewOwner => ({ name: '', surname: '', email: '', phone: '' });
 
@@ -57,7 +63,8 @@ export function blankDraft(owners: OwnerProfile[]): Draft {
     bankId: '',
     accountNo: '',
     accountType: '',
-    documents: { food: [], licence: [], halal: [] },
+    documents: { food: [], licence: [], halal: [], tax: [], cipc: [], banking: [] },
+    ownerIds: {},
     accurate: false,
     terms: false,
   };
@@ -85,6 +92,7 @@ export function validateStep(step: Step, d: Draft, banks: Bank[]): Errors {
       if (o.kind !== 'new') continue;
       const oe = validateNewOwner(o.data);
       for (const [f, m] of Object.entries(oe)) e[newOwnerErrorKey(o.key, f as keyof NewOwner)] = m;
+      if (isPublic(d) && !(d.ownerIds[o.key]?.length)) e[ownerIdKey(o.key)] = DOC_REQUIRED.id;
     }
   }
   if (step === 2) {
@@ -113,6 +121,11 @@ export function validateStep(step: Step, d: Draft, banks: Bank[]): Errors {
       if (!d.documents.halal.length) e.halalDoc = DOC_REQUIRED.halal;
     }
     if (!d.documents.food.length) e.foodDoc = DOC_REQUIRED.food;
+    if (isPublic(d)) {
+      if (!d.documents.tax.length) e.taxDoc = DOC_REQUIRED.tax;
+      if (!d.documents.cipc.length) e.cipcDoc = DOC_REQUIRED.cipc;
+      if (!d.documents.banking.length) e.bankingDoc = DOC_REQUIRED.banking;
+    }
   }
   return e;
 }
@@ -143,7 +156,8 @@ export function toInput(d: Draft, idempotencyKey: string, supersedes?: string): 
     keepOwnerIds: d.owners.flatMap((o) => (o.kind === 'verified' ? [o.profile.id] : [])),
     newOwners: d.owners.flatMap((o) => (o.kind === 'new' ? [o.data] : [])),
     // Proof for an option that is switched off is not sent.
-    documents: { food: d.documents.food, licence: d.alcohol ? d.documents.licence : [], halal: d.halal ? d.documents.halal : [] },
+    documents: { food: d.documents.food, licence: d.alcohol ? d.documents.licence : [], halal: d.halal ? d.documents.halal : [], tax: d.documents.tax, cipc: d.documents.cipc, banking: d.documents.banking },
+    ownerIds: d.owners.flatMap((o) => (o.kind === 'new' ? [d.ownerIds[o.key] ?? []] : [])),
     addressParts: d.manualAddress ? { street: d.street.trim(), suburb: d.suburb.trim(), city: d.city.trim(), province: d.province, postalCode: d.postal.trim() } : undefined,
     acceptance: { accurate: true, terms: true, termsVersion: TERMS_VERSION },
     supersedes,

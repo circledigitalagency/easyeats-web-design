@@ -10,9 +10,8 @@ import { useAuth } from '../auth/AuthContext';
 import { settingsApi } from './api';
 import CodeForm from './CodeForm';
 import { useNotificationPrefs, type Permission } from './notifications';
-import { EditRow, Fact, PasswordField, PasswordGate } from './parts';
+import { Fact, PasswordField, PasswordGate } from './parts';
 import { LANGUAGES, SettingsError, type CodeChallenge, type DeviceSession, type Language, type NotificationPrefs, type StoreSettings } from './types';
-import VerifyCodeModal from './VerifyCodeModal';
 
 type Toast = (m: string) => void;
 const WRONG_PW = 'That is not your current password';
@@ -295,14 +294,11 @@ export function PasswordSection({ toast }: { toast: Toast }) {
   );
 }
 
-/** Extra (not in the old portal): the store's phone and the language of the reminder call (FR-107). */
+/** Extra (not in the old portal): the store's phone, read only, and the language of the reminder call (FR-107). */
 export function StoreSection({ toast }: { toast: Toast }) {
   const { store } = useStore();
-  const { user } = useAuth();
   const [data, setData] = useState<StoreSettings | null>(null);
   const [failed, setFailed] = useState(false);
-  const [challenge, setChallenge] = useState<CodeChallenge | null>(null);
-
   useEffect(() => {
     let live = true;
     setData(null);
@@ -333,28 +329,8 @@ export function StoreSection({ toast }: { toast: Toast }) {
   if (!data) return <p className="m-0 py-6 text-sm text-ink-muted">Loading…</p>;
   return (
     <>
-      <p className="m-0 text-[13px] text-ink-muted">Pizza Palace {store.name}. Each store has its own phone number and language. Switch store from the menu at the top left.</p>
-      <EditRow
-        label="Store phone"
-        hint="We call this number if an order is not answered"
-        value={formatZaPhone(data.phone)}
-        edit={{
-          initial: formatZaPhone(data.phone).replace('+27 ', ''),
-          prefix: '+27',
-          inputMode: 'tel',
-          saveLabel: 'Verify and save',
-          note: 'We send a code by SMS to confirm the new number.',
-          onSave: async (draft) => {
-            if (!normaliseZaPhone(draft)) return 'Enter a valid South African number, like 11 555 0100';
-            try {
-              setChallenge(await settingsApi.requestPhoneChange(user!.id, { kind: 'store', storeId: store.id }, draft));
-              return null;
-            } catch {
-              return 'We could not send the code. Please try again.';
-            }
-          },
-        }}
-      />
+      <p className="m-0 text-[13px] text-ink-muted">Pizza Palace {store.name}. Each store has its own language for the reminder call. Switch store from the menu at the top left.</p>
+      <Fact label="Store phone" value={data.phone ? formatZaPhone(data.phone) : 'Not set'} hint="We call this number if an order is not answered. To change it, contact support." />
       <div className="flex flex-col gap-2">
         <div className="text-[13px] font-semibold text-ink-soft">Reminder call language</div>
         <p className="m-0 max-w-[560px] text-xs text-ink-muted">If nobody responds to a new order within 2 minutes, we phone the store up to 3 times to remind you. The call names the order and when it was placed. You can't accept or decline by phone.</p>
@@ -372,18 +348,6 @@ export function StoreSection({ toast }: { toast: Toast }) {
           })}
         </div>
       </div>
-      {challenge && (
-        <VerifyCodeModal
-          userId={user!.id}
-          challenge={challenge}
-          onClose={() => setChallenge(null)}
-          onVerified={(r) => {
-            if (r.store) setData(r.store);
-            setChallenge(null);
-            toast('Store phone updated');
-          }}
-        />
-      )}
     </>
   );
 }

@@ -17,6 +17,9 @@ import {
   DesignForgotPassword,
   DesignRecover,
   DesignResetPassword,
+  DesignActivateLink,
+  DesignActivateOwner,
+  DesignChangePassword,
   DesignMarketing,
   DesignAbout,
   DesignPrivacy,
@@ -55,17 +58,21 @@ function App() {
               <Route path="/become-a-member" element={<DesignBecomeMember />} />
             </Route>
             <Route path="/support" element={<DesignSupport />} />
+            <Route path="/activate" element={<DesignActivateLink />} />
+            <Route path="/manager/activate" element={<DesignActivateOwner />} />
+            <Route path="/owners/activate" element={<DesignActivateOwner />} />
+            <Route path="/change-password" element={<DesignChangePassword />} />
           </Route>
           <Route path="/membership" element={<Navigate to="/become-a-member" replace />} />
           <Route path="/legacy/home" element={<HomePage />} />
           <Route path="/legacy/about" element={<AboutUsPage />} />
           <Route path="/legacy/membership" element={<MembershipPage />} />
           <Route path="/legacy/support" element={<SupportPage />} />
-          <Route path="/change-password" element={<ChangePasswordPage />} />
+          <Route path="/legacy/change-password" element={<ChangePasswordPage />} />
           <Route path="/legacy/reset-password" element={<ResetPasswordPage />} />
-          <Route path="/manager/activate" element={<ActivateAccountPage />} />
-          <Route path="/owners/activate" element={<ActivateAccountPage />} />
-          <Route path="/activate" element={<ActivatePage />} />
+          <Route path="/legacy/manager/activate" element={<ActivateAccountPage />} />
+          <Route path="/legacy/owners/activate" element={<ActivateAccountPage />} />
+          <Route path="/legacy/activate" element={<ActivatePage />} />
           <Route path="/legacy/terms" element={<TermsAndConditionsPage />} />
           <Route path="/legacy/popia" element={<PopiaNoticePage />} />
           <Route

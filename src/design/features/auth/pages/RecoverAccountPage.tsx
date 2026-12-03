@@ -12,7 +12,7 @@ import PasswordRules from '../PasswordRules';
 import { AuthError, type RecoveryChallenge } from '../types';
 import { mmss, useCountdown } from '../useCountdown';
 
-type Phase = 'phone' | 'code' | 'set' | 'done' | 'no_phone' | 'locked';
+type Phase = 'phone' | 'code' | 'set' | 'confirm_email' | 'done' | 'no_phone' | 'locked';
 
 /** Recovery by SMS, Method 2 (FR-618 to FR-635). Four steps: number, code, new details, done. */
 export default function RecoverAccountPage() {
@@ -36,6 +36,11 @@ export default function RecoverAccountPage() {
   const [emailError, setEmailError] = useState<string | undefined>();
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
+  // step 4, only when a new email was asked for
+  const [emailToConfirm, setEmailToConfirm] = useState<string | null>(null);
+  const [emailConfirmed, setEmailConfirmed] = useState(false);
+  const [emailToken, setEmailToken] = useState('');
+  const [tokenError, setTokenError] = useState<string | null>(null);
 
   const phoneValid = !!normaliseZaPhone(phone);
 
@@ -98,8 +103,9 @@ export default function RecoverAccountPage() {
     if (newEmail.trim() && !/^\S+@\S+\.\S+$/.test(newEmail.trim())) return setEmailError('Enter a valid email address');
     setBusy(true);
     try {
-      await authApi.completeRecovery({ newEmail: newEmail.trim() || undefined, newPassword: password });
-      setPhase('done');
+      const r = await authApi.completeRecovery({ newEmail: newEmail.trim() || undefined, newPassword: password });
+      setEmailToConfirm(r.emailToConfirm);
+      setPhase(r.emailToConfirm ? 'confirm_email' : 'done');
     } catch (err) {
       if (!(err instanceof AuthError)) return;
       if (err.code === 'email_taken') setEmailError('That email already belongs to another account. Use a different one.'); // FR-634
@@ -126,9 +132,40 @@ export default function RecoverAccountPage() {
       </AuthLayout>
     );
 
+  async function confirmEmail(e: FormEvent) {
+    e.preventDefault();
+    if (!emailToken.trim()) return setTokenError('Enter the code we sent to your new email');
+    setBusy(true);
+    setTokenError(null);
+    try {
+      await authApi.confirmRecoveryEmail(emailToken);
+      setEmailConfirmed(true);
+      setPhase('done');
+    } catch (err) {
+      setTokenError(err instanceof AuthError && err.code === 'code_expired' ? 'That code has expired. Sign in with your old email and request the change again from Settings.' : "That code isn't right. Check the email and try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (phase === 'confirm_email')
+    return (
+      <AuthLayout title="Confirm your new email" subtitle={`Your password is updated. We sent a code to ${emailToConfirm}. Enter it to switch your sign-in email to that address.`} badge={{ icon: 'check', tone: 'good' }}>
+        <form onSubmit={confirmEmail} noValidate className="flex flex-col gap-[18px]">
+          <TextField label="Code from your new email" value={emailToken} onChange={(v) => (setEmailToken(v.trim()), setTokenError(null))} error={tokenError ?? undefined} autoComplete="one-time-code" />
+          <Button type="submit" disabled={busy}>
+            {busy ? 'Checking…' : 'Confirm email'}
+          </Button>
+          <Button variant="link" onClick={() => setPhase('done')}>
+            Skip for now
+          </Button>
+        </form>
+      </AuthLayout>
+    );
+
   if (phase === 'done')
     return (
-      <AuthLayout title="All set" subtitle="Your details are updated and the code is no longer valid. Sign in with your new details." badge={{ icon: 'check', tone: 'good' }}>
+      <AuthLayout title="All set" subtitle={emailToConfirm && !emailConfirmed ? `Your password is updated. Your email is still the old one until you confirm ${emailToConfirm}. Sign in with the old email for now.` : 'Your details are updated and the code is no longer valid. Sign in with your new details.'} badge={{ icon: 'check', tone: 'good' }}>
         <Button onClick={() => navigate('/login', { replace: true })}>Sign in</Button>
       </AuthLayout>
     );

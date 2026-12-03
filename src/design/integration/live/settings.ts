@@ -91,9 +91,7 @@ export const live: Partial<SettingsApi> = {
     return { pendingEmail: newEmail };
   },
 
-  async requestPhoneChange(_userId, target, phone, currentPassword) {
-    // Their cellphone flow changes the signed-in person's own number. A store's number has no call yet.
-    if (target.kind !== 'profile') throw new SettingsError('failed');
+  async requestPhoneChange(_userId, _target, phone, currentPassword) {
     try {
       await api.post('/api/users/cellphone/initiate', { currentPassword: currentPassword ?? '', newPhoneNumber: phone });
     } catch (e) {

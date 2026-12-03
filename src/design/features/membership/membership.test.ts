@@ -46,7 +46,8 @@ function filled() {
 		bankId: BANKS[4].id,
 		accountNo: "62012345678",
 		accountType: "Business Current / Cheque",
-		documents: { food: [pdf()], licence: [], halal: [] },
+		documents: { food: [pdf()], licence: [], halal: [], tax: [pdf()], cipc: [pdf()], banking: [pdf()] },
+		ownerIds: { [owner.key]: [pdf()] },
 		accurate: true,
 		terms: true,
 	};
@@ -65,11 +66,16 @@ describe("the public registration form", () => {
 	});
 	it("asks for the owner details first", () => {
 		const e = validateStep(1, blankDraft([]), BANKS);
-		expect(Object.keys(e)).toHaveLength(4);
+		expect(Object.keys(e)).toHaveLength(5); // four details and an ID document
 		expect(firstBadStep(blankDraft([]), BANKS)).toBe(1);
 	});
 	it("is ready to submit once everything is filled in", () =>
 		expect(firstBadStep(filled(), BANKS)).toBeNull());
+	it("asks for every supporting document, and an ID for each owner", () => {
+		const d = { ...filled(), documents: { food: [pdf()], licence: [], halal: [], tax: [], cipc: [], banking: [] }, ownerIds: {} };
+		expect(Object.keys(validateStep(1, d, BANKS))).toEqual(["ownerId:" + (d.owners[0] as { key: string }).key]);
+		expect(Object.keys(validateStep(3, d, BANKS)).sort()).toEqual(["bankingDoc", "cipcDoc", "taxDoc"]);
+	});
 	it("sends the owner as a new owner, with the current terms version", () => {
 		const input = toInput(filled(), "k");
 		expect(input.keepOwnerIds).toEqual([]);
@@ -118,11 +124,25 @@ describe("applying", () => {
 		).rejects.toBeInstanceOf(MembershipError);
 		await expect(
 			api.apply(
-				application({ documents: { food: [], licence: [], halal: [] } }),
+				application({ documents: { food: [], licence: [], halal: [], tax: [], cipc: [], banking: [] } }),
 			),
 		).rejects.toBeInstanceOf(MembershipError);
 		await expect(
 			api.apply(application({ newOwners: [] })),
 		).rejects.toBeInstanceOf(MembershipError);
+	});
+});
+
+describe("verifying the owner's email and phone", () => {
+	it("says when an email already has an account", async () => {
+		expect(await api.emailAvailable("taken@example.com")).toBe(false);
+		expect(await api.emailAvailable("new@example.com")).toBe(true);
+	});
+	it("accepts the right codes and says which one was wrong", async () => {
+		await expect(api.verifyContact({ email: "a@b.co", emailCode: "123456" })).resolves.toBeUndefined();
+		await expect(api.verifyContact({ email: "a@b.co", emailCode: "000000" })).rejects.toMatchObject({ field: "email" });
+		await expect(api.verifyContact({ email: "a@b.co", emailCode: "123456", phone: "+27825550147", phoneCode: "111111" })).rejects.toMatchObject({ field: "phone" });
+		// SMS on its own is enough.
+		await expect(api.verifyContact({ phone: "+27825550147", phoneCode: "123456" })).resolves.toBeUndefined();
 	});
 });

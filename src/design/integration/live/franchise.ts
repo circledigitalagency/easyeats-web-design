@@ -1,7 +1,8 @@
 import api from '../../../lib/api';
 import type { FranchiseApi } from '../../features/franchise/franchiseApi';
+import { uploadDocuments } from './uploads';
 import { BANK_RULES, HALAL_DOCUMENT_TYPE } from '../../../components/franchise/redesign/franchiseData';
-import { FranchiseError, type Bank, type DayHours, type DocZone, type ApplicationInput, type CoreFields, type FranchiseDetails, type Franchise, type FranchiseDocument, type OwnerProfile, type FranchiseStatus, type SpecialDay, type WeeklyHours } from '../../features/franchise/types';
+import { FranchiseError, type Bank, type DayHours, type ApplicationZone, type DocZone, type ApplicationInput, type CoreFields, type FranchiseDetails, type Franchise, type FranchiseDocument, type OwnerProfile, type FranchiseStatus, type SpecialDay, type WeeklyHours } from '../../features/franchise/types';
 
 /** Their franchise row, as /api/franchises returns it. */
 interface ApiFranchise {
@@ -68,8 +69,9 @@ const DAYS = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'
 const list = (): Promise<Franchise[]> => api.get('/api/franchises').then((r) => (Array.isArray(r.data) ? (r.data as ApiFranchise[]).map(toFranchise) : []));
 
 /** Their document types for the three kinds of proof we ask for. */
-const DOC_TYPE: Record<DocZone, string> = { food: 'FOOD_COMPLIANCE', licence: 'ALCOHOL_LICENSE', halal: HALAL_DOCUMENT_TYPE };
-const ZONE_OF = Object.fromEntries(Object.entries(DOC_TYPE).map(([zone, type]) => [type, zone])) as Record<string, DocZone>;
+const DOC_TYPE: Record<ApplicationZone, string> = { food: 'FOOD_COMPLIANCE', licence: 'ALCOHOL_LICENSE', halal: HALAL_DOCUMENT_TYPE, tax: 'TAX_CERTIFICATE', cipc: 'BUSINESS_LICENSE', banking: 'PROOF_OF_BANKING' };
+/** Both forms name some types differently, so the list reads either. */
+const ZONE_OF: Record<string, DocZone> = { ...Object.fromEntries(Object.entries(DOC_TYPE).map(([zone, type]) => [type, zone])), TAX: 'tax', CIPC: 'cipc', ID_DOCUMENT: 'id' };
 
 interface ApiOwner {
   id?: number | string;
@@ -224,15 +226,7 @@ export const live: Partial<FranchiseApi> = {
       if (status === 400 || status === 422) throw new FranchiseError('invalid', errorMessage(e));
       throw new FranchiseError('failed', errorMessage(e));
     }
-    // The application is saved at this point. A document that fails to upload is reported, not hidden.
-    for (const zone of Object.keys(DOC_TYPE) as DocZone[]) {
-      for (const file of input.documents[zone]) {
-        const body = new FormData();
-        body.append('file', file);
-        body.append('documentType', DOC_TYPE[zone]);
-        await api.post(`/api/franchises/${franchiseId}/documents`, body, { headers: { 'Content-Type': 'multipart/form-data' } });
-      }
-    }
+    await uploadDocuments(franchiseId, input, DOC_TYPE);
     return { franchiseId, reference };
   },
 

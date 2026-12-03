@@ -23,7 +23,7 @@ async function filledDraft(over: Partial<Draft> = {}): Promise<Draft> {
     bankId: 'standard-bank',
     accountNo: '1234567890',
     accountType: 'Business Savings',
-    documents: { food: [pdf()], licence: [], halal: [] },
+    documents: { food: [pdf()], licence: [], halal: [], tax: [], cipc: [], banking: [] },
     accurate: true,
     terms: true,
     ...over,
@@ -106,7 +106,7 @@ describe('wizard steps', () => {
     expect(hal.certifier && hal.halalExpiry && hal.halalDoc).toBeTruthy();
   });
   it('requires the food certificate', async () => {
-    expect(validateStep(3, await filledDraft({ documents: { food: [], licence: [], halal: [] } }), BANKS).foodDoc).toBeTruthy();
+    expect(validateStep(3, await filledDraft({ documents: { food: [], licence: [], halal: [], tax: [], cipc: [], banking: [] } }), BANKS).foodDoc).toBeTruthy();
   });
   it('manual address needs every part', async () => {
     const e = validateStep(2, await filledDraft({ manualAddress: true, street: '1 Main' }), BANKS);
@@ -118,7 +118,7 @@ describe('wizard steps', () => {
     expect(firstBadStep(await filledDraft({ restaurantName: '' }), BANKS)).toBe(2);
   });
   it('does not send proof for options that are switched off', async () => {
-    const d = await filledDraft({ documents: { food: [pdf()], licence: [pdf('l.pdf')], halal: [pdf('h.pdf')] } });
+    const d = await filledDraft({ documents: { food: [pdf()], licence: [pdf('l.pdf')], halal: [pdf('h.pdf')], tax: [], cipc: [], banking: [] } });
     const i = toInput(d, 'k');
     expect(i.documents.licence).toHaveLength(0);
     expect(i.documents.halal).toHaveLength(0);
@@ -148,7 +148,7 @@ describe('submitting (FR-574, FR-575, FR-585)', () => {
   });
   it('rejects an unknown bank and the halal + alcohol conflict on the server too', async () => {
     await expect(api.submit(toInput(await filledDraft({ bankId: 'nope' }), 'b'))).rejects.toMatchObject({ code: 'invalid' });
-    const conflict = toInput(await filledDraft({ alcohol: true, halal: true, licenceNo: '1', documents: { food: [pdf()], licence: [pdf()], halal: [pdf()] } }), 'c');
+    const conflict = toInput(await filledDraft({ alcohol: true, halal: true, licenceNo: '1', documents: { food: [pdf()], licence: [pdf()], halal: [pdf()], tax: [], cipc: [], banking: [] } }), 'c');
     await expect(api.submit(conflict)).rejects.toMatchObject({ code: 'invalid' });
   });
   it('fails cleanly with the demo trigger', async () => {
@@ -164,7 +164,7 @@ describe('reapplying (FR-601, FR-602)', () => {
     const d = draftFromRejected((await api.loadWizardContext()).owners, rejected);
     expect(d.restaurantName).toBe(rejected.name);
     expect(d.bankId).toBe('standard-bank');
-    expect(d.documents).toEqual({ food: [], licence: [], halal: [] });
+    expect(d.documents).toEqual({ food: [], licence: [], halal: [], tax: [], cipc: [], banking: [] });
     expect(d.accurate || d.terms).toBe(false);
   });
   it('supersedes the old record with a new reference and ignores it in the duplicate check', async () => {

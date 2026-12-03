@@ -115,7 +115,7 @@ export const settingsNeeds: Needs<SettingsApi> = {
   cancelEmailChange: { method: 'DELETE', path: '/api/auth/request-email-change', purpose: 'Cancel a pending email change. Their page has no cancel.' },
   pendingEmail: { method: 'GET', path: '/api/auth/pending-email', purpose: 'The email waiting to be confirmed, if any. Their page has no such call.' },
   verifyPassword: { method: 'POST', path: '/api/users/verify-password', purpose: 'Check the current password before a sensitive change.', existing: 'POST /api/users/verify-password' },
-  requestPhoneChange: { method: 'POST', path: '/api/users/cellphone/initiate', purpose: 'Send a code to a new phone number. Their call changes the signed-in person\'s own number. A store phone has no call yet.', existing: 'POST /api/users/cellphone/initiate' },
+  requestPhoneChange: { method: 'POST', path: '/api/users/cellphone/initiate', purpose: 'Send a code to a new phone number. Their call changes the signed-in person\'s own number. A store phone is read only here.', existing: 'POST /api/users/cellphone/initiate' },
   confirmPhoneChange: { method: 'POST', path: '/api/users/cellphone/verify', purpose: 'Confirm the code and save the phone number.', existing: 'POST /api/users/cellphone/verify' },
   getStore: { method: 'GET', path: '/api/franchises/{id}', purpose: "A store's settings, including the order-message language.", existing: 'GET /api/franchises/{id}' },
   setStoreLanguage: { method: 'PUT', path: '/api/franchises/{id}/language', purpose: 'Set the language customers get order messages in. Their franchise has no language field yet.' },
@@ -133,7 +133,11 @@ export const supportNeeds: Needs<SupportApi> = {
 
 export const membershipNeeds: Needs<MembershipApi> = {
   currentTerms: { method: 'GET', path: '/api/terms/current', purpose: 'The version of the terms a new restaurant agrees to.', existing: 'GET /api/terms/current' },
-  apply: { method: 'POST', path: '/api/franchises/public-register', purpose: 'Register a restaurant from the public site with no account. Their own form also verifies each owner email by a one-time code (/api/otp/send-email, /api/otp/verify) before this call. Ours does not yet.', existing: 'POST /api/franchises/public-register and /api/franchises/{id}/documents' },
+  apply: { method: 'POST', path: '/api/franchises/public-register', purpose: 'Register a restaurant from the public site with no account. Each owner email and phone is verified by one-time code first.', existing: 'POST /api/franchises/public-register and /api/franchises/{id}/documents' },
+  emailAvailable: { method: 'POST', path: '/api/otp/check-email', purpose: 'Check that no account already uses an owner email.', existing: 'POST /api/otp/check-email' },
+  sendEmailCode: { method: 'POST', path: '/api/otp/send-email', purpose: 'Email a 6-digit code to the owner.', existing: 'POST /api/otp/send-email' },
+  sendPhoneCode: { method: 'POST', path: '/api/otp/send-phone', purpose: 'Send a 6-digit code to the owner by WhatsApp or SMS.', existing: 'POST /api/otp/send-phone' },
+  verifyContact: { method: 'POST', path: '/api/otp/verify', purpose: 'Check the email and phone codes. SMS can be checked on its own.', existing: 'POST /api/otp/verify' },
 };
 
 export const authNeeds: Needs<AuthApi> = {
@@ -146,7 +150,12 @@ export const authNeeds: Needs<AuthApi> = {
   startPhoneRecovery: { method: 'POST', path: '/api/otp/recovery/send-phone', purpose: 'Account recovery by SMS. Their call needs the email or username as well as the number, so the recovery page asks for both.', existing: 'POST /api/otp/recovery/send-phone' },
   resendRecoveryCode: { method: 'POST', path: '/api/otp/recovery/send-phone', purpose: 'Send the recovery code again.', existing: 'POST /api/otp/recovery/send-phone' },
   verifyRecoveryCode: { method: 'POST', path: '/api/otp/recovery/verify-phone', purpose: 'Check the recovery code.', existing: 'POST /api/otp/recovery/verify-phone' },
-  completeRecovery: { method: 'POST', path: '/api/otp/recovery/reset-password', purpose: 'Finish recovery with a new password. A new email goes through /api/auth/request-email-change first and still has to be confirmed from the link sent to it.', existing: 'POST /api/otp/recovery/reset-password and /api/auth/request-email-change' },
+  completeRecovery: { method: 'POST', path: '/api/otp/recovery/reset-password', purpose: 'Finish recovery with a new password. A new email is requested with /api/auth/request-email-change and only changes once confirmed.', existing: 'POST /api/otp/recovery/reset-password and /api/auth/request-email-change' },
+  confirmRecoveryEmail: { method: 'POST', path: '/api/auth/confirm-email-change?token=', purpose: 'Confirm the new email with the token sent to it.', existing: 'POST /api/auth/confirm-email-change' },
+  validateActivation: { method: 'GET', path: '/api/auth/validate-activation?token=', purpose: 'Check an invite link and say who it is for. Owner links use /api/auth/activate/validate. A bad link answers with a reason: EXPIRED, USED, INVALIDATED or NOT_FOUND.', existing: 'GET /api/auth/validate-activation and /api/auth/activate/validate' },
+  sendActivationCode: { method: 'POST', path: '/api/auth/activate/send-otp', purpose: 'Send the owner a 6-digit code by email or SMS.', existing: 'POST /api/auth/activate/send-otp' },
+  activate: { method: 'POST', path: '/api/auth/complete-activation', purpose: 'Set the password and switch the account on. Owner links use POST /api/auth/activate with the code as well.', existing: 'POST /api/auth/complete-activation and /api/auth/activate' },
+  changeFirstPassword: { method: 'POST', path: '/api/auth/change-password-first-login', purpose: 'Replace the temporary password at the first sign-in.', existing: 'POST /api/auth/change-password-first-login' },
 };
 
 export const dashboardNeeds: Needs<DashboardApi> = {

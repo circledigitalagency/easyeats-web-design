@@ -2,7 +2,7 @@ import { delay } from '../../lib/delay';
 import { blankHours, cloneHours } from './format';
 import type { FranchiseApi } from './franchiseApi';
 import { hasHalalAlcoholConflict, hoursProblems } from './validate';
-import { FranchiseError, type ApplicationInput, type Bank, type DocZone, type Franchise, type FranchiseDocument, type FranchiseDetails, type SubmitReceipt, type WeeklyHours } from './types';
+import { FranchiseError, type ApplicationInput, type ApplicationZone, type Bank, type DocZone, type Franchise, type FranchiseDocument, type FranchiseDetails, type SubmitReceipt, type WeeklyHours } from './types';
 
 /** Stand-in for the approved, versioned bank mapping (FR-567). Sorted by name. */
 export const BANKS: Bank[] = [
@@ -183,7 +183,7 @@ export const mockFranchiseApi: FranchiseApi = {
     }
 
     const stored: FranchiseDocument[] = [];
-    (Object.keys(input.documents) as DocZone[]).forEach((zone) =>
+    (Object.keys(input.documents) as ApplicationZone[]).forEach((zone) =>
       input.documents[zone].forEach((file, i) => stored.push({ id: `${id}-${zone}-${i}`, zone, name: file.name, size: file.size, uploadedAt: now, url: typeof URL.createObjectURL === 'function' ? URL.createObjectURL(file) : undefined })),
     );
     docs.set(id, stored);

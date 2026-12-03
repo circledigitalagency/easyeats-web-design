@@ -55,10 +55,13 @@ export type AuthErrorCode =
   | 'weak_password'
   | 'recovery_session_expired';
 
+/** Why an activation link cannot be used. */
+export type LinkProblem = 'expired' | 'used' | 'invalidated' | 'not_found';
+
 export class AuthError extends Error {
   constructor(
     public code: AuthErrorCode,
-    public meta: { attemptsLeft?: number; retryAfterSec?: number } = {},
+    public meta: { attemptsLeft?: number; retryAfterSec?: number; reason?: LinkProblem } = {},
   ) {
     super(code);
     this.name = 'AuthError';
@@ -74,3 +77,20 @@ export interface RecoveryChallenge {
 }
 
 export type RecoveryStart = { status: 'sent'; challenge: RecoveryChallenge } | { status: 'no_phone' };
+
+/** Who an activation link is for, shown for the person to confirm before they set a password. */
+export interface ActivationDetails {
+  name: string;
+  surname: string;
+  email: string;
+  phone?: string;
+  role?: string;
+  /** The restaurant, when the account belongs to one. */
+  store?: string;
+}
+
+/**
+ * Two kinds of activation link exist. A staff member invited by an owner just sets a password ('link'). An owner
+ * approved by EasyEats also proves their identity with a code sent by email or SMS ('code').
+ */
+export type ActivationFlow = 'link' | 'code';

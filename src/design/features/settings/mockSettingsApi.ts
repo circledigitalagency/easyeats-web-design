@@ -83,7 +83,7 @@ export const mockSettingsApi: SettingsApi = {
     await delay(500);
     const e164 = normaliseZaPhone(phone);
     if (!e164) throw new SettingsError('invalid');
-    if (target.kind === 'profile' && mockAccountOps.passwordOf(userId) !== currentPassword) throw new SettingsError('wrong_password');
+    if (mockAccountOps.passwordOf(userId) !== currentPassword) throw new SettingsError('wrong_password');
     pending = { userId, target, phone: e164, expiresAt: Date.now() + CODE_TTL_MS, attempts: 0 };
     return { expiresAt: pending.expiresAt, sentTo: maskPhone(e164) };
   },
@@ -98,14 +98,8 @@ export const mockSettingsApi: SettingsApi = {
       throw p.attempts >= MAX_CODE_ATTEMPTS ? new SettingsError('code_locked') : new SettingsError('code_invalid', { attemptsLeft: MAX_CODE_ATTEMPTS - p.attempts });
     }
     pending = null;
-    if (p.target.kind === 'profile') {
-      mockAccountOps.setPhone(userId, p.phone);
-      return { user: mockAccountOps.user(userId)! };
-    }
-    const s = stores[p.target.storeId];
-    if (!s) throw new SettingsError('failed');
-    s.phone = p.phone;
-    return { store: copy(s) };
+    mockAccountOps.setPhone(userId, p.phone);
+    return { user: mockAccountOps.user(userId)! };
   },
 
   async getStore(storeId) {

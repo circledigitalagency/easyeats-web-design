@@ -27,6 +27,10 @@ const DOCS: [DocZone, string | null][] = [
 	["food", null],
 	["licence", "Only needed if you serve alcohol."],
 	["halal", "Only needed if your restaurant is halal certified."],
+	["tax", null],
+	["cipc", null],
+	["banking", "A bank letter or a recent statement."],
+	["id", "One for each owner."],
 ];
 
 /** What joining involves. The registration itself opens as a modal from here and from every "List your restaurant" button. */

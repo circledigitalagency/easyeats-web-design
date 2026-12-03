@@ -7,7 +7,7 @@ import { formatStamp } from './format';
 import { DOC_LABEL, type DocZone, type Franchise, type FranchiseDocument } from './types';
 import { fileSize } from './validate';
 
-const ORDER: DocZone[] = ['food', 'licence', 'halal'];
+const ORDER: DocZone[] = ['food', 'licence', 'halal', 'tax', 'cipc', 'banking', 'id'];
 
 /** Extra line under a document type, taken from what was typed in the wizard. */
 function detail(f: Franchise, zone: DocZone): string | null {

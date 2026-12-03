@@ -44,12 +44,6 @@ describe('phone verification', () => {
     await expect(api.confirmPhoneChange(OWNER, '111111')).rejects.toMatchObject({ code: 'code_locked' });
     await expect(api.confirmPhoneChange(OWNER, DEMO_PHONE_CODE)).rejects.toMatchObject({ code: 'code_locked' });
   });
-  it('writes a verified store phone to that store only', async () => {
-    await api.requestPhoneChange(OWNER, { kind: 'store', storeId: 'sandton' }, '11 555 0999');
-    const r = await api.confirmPhoneChange(OWNER, DEMO_PHONE_CODE);
-    expect(r.store).toMatchObject({ storeId: 'sandton', phone: '+27115550999' });
-    expect((await api.getStore('midrand')).phone).toBe('+27115550100');
-  });
 });
 
 describe('store', () => {

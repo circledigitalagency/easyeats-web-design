@@ -14,7 +14,7 @@ interface Props {
 
 export default function ReviewStep({ d, set, banks, goTo, duplicate }: Props) {
   const bank = banks.find((b) => b.id === d.bankId);
-  const docNames = [...d.documents.food, ...(d.alcohol ? d.documents.licence : []), ...(d.halal ? d.documents.halal : [])].map((f) => f.name).join(', ');
+  const docNames = [...d.documents.food, ...(d.alcohol ? d.documents.licence : []), ...(d.halal ? d.documents.halal : []), ...d.documents.tax, ...d.documents.cipc, ...d.documents.banking, ...Object.values(d.ownerIds).flat()].map((f) => f.name).join(', ');
 
   const groups: { title: string; step: Step; rows: [string, string][] }[] = [
     {

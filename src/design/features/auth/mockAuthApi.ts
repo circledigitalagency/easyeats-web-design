@@ -47,6 +47,7 @@ const publicUser = ({ password: _p, failedLogins: _f, passwordExpired: _e, ...u 
 /** Phone numbers that trigger demo failure states. */
 const DEMO_SMS_DOWN = '+27821110001';
 export const DEMO_RECOVERY_CODE = '123456';
+let pendingEmail: { account: { email: string }; email: string } | null = null;
 
 interface RecoveryState {
   account: Account;
@@ -104,6 +105,9 @@ export const mockAccountOps = {
     if (a) a.password = password;
   },
 };
+
+/** Sample invite links. Anything else is a valid link. */
+const DEMO_LINKS: Record<string, 'expired' | 'used' | 'invalidated' | 'not_found'> = { expired: 'expired', used: 'used', invalidated: 'invalidated', missing: 'not_found' };
 
 export const mockAuthApi: AuthApi = {
   async signIn({ email, password, remember }) {
@@ -238,9 +242,38 @@ export const mockAuthApi: AuthApi = {
     if (!isPasswordValid(newPassword, newPassword, r.account.password)) throw new AuthError('weak_password');
     const email = newEmail?.trim().toLowerCase();
     if (email && accounts.some((a) => a.id !== r.account.id && a.email.toLowerCase() === email)) throw new AuthError('email_taken');
-    if (email) r.account.email = email;
     r.account.password = newPassword;
+    // The new email only takes effect once the token sent to it is confirmed.
+    pendingEmail = email ? { account: r.account, email } : null;
     recovery = null; // code and restricted session end here (FR-629)
     await mockAuthApi.signOut();
+    return { emailToConfirm: email ?? null };
+  },
+  async confirmRecoveryEmail(token) {
+    await delay();
+    if (!pendingEmail) throw new AuthError('code_expired');
+    if (token.trim() !== DEMO_RECOVERY_CODE) throw new AuthError('code_invalid');
+    pendingEmail.account.email = pendingEmail.email;
+    pendingEmail = null;
+  },
+  async validateActivation(token) {
+    await delay();
+    const reason = DEMO_LINKS[token];
+    if (reason) throw new AuthError('token_invalid', { reason });
+    return { name: 'Naledi', surname: 'Khumalo', email: 'naledi@pizzapalace.co.za', phone: '+27 82 555 0199', role: 'Store manager', store: 'Pizza Palace Midrand' };
+  },
+  async sendActivationCode() {
+    await delay();
+    const now = Date.now();
+    return { expiresAt: now + AUTH_RULES.codeTtlMs, resendAvailableAt: now + AUTH_RULES.resendCooldownMs, resendsLeft: AUTH_RULES.maxResends };
+  },
+  async activate({ flow, password, code }) {
+    await delay();
+    if (flow === 'code' && code !== DEMO_RECOVERY_CODE) throw new AuthError('code_invalid');
+    if (!isPasswordValid(password, password)) throw new AuthError('weak_password');
+  },
+  async changeFirstPassword(newPassword) {
+    await delay();
+    if (!isPasswordValid(newPassword, newPassword)) throw new AuthError('weak_password');
   },
 };

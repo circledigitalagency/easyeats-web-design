@@ -85,6 +85,7 @@ export default function RegistrationProvider({
             title="Restaurant registration"
             context={NO_PROFILE}
             submitWith={submitWith}
+            verifyContact
             done={DONE}
             onSubmitted={() => {}}
             onClose={() => setShown(false)}

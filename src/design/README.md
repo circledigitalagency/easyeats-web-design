@@ -10,11 +10,11 @@ Everything for the new design lives in this folder. The rest of `src/` is the ex
 
 ## What is connected to their backend
 Dashboard (5 calls), Transactions, Users, Reviews, Support cases, nav counts, Promotions (list, create, edit, deactivate, menu categories),
-Franchise (list, details, edit, hours, documents, apply or reapply, banks), Menu (load, save/delete item, availability, add category, catalog upload and delete, CSV import), Settings (name, email, cellphone, password, check password, store details), Payments (payouts, invoices, banking, change cycle),
-Sign-in, forgot/reset password, SMS account recovery, the public restaurant registration, support form, terms version. Each lives in `integration/live/<feature>.ts`.
+Franchise (list, details, edit, hours, documents, apply or reapply, banks), Menu (load, save/delete item, availability, add category, catalog upload and delete, CSV import), Settings (name, email, cellphone, password, check password, store phone shown read only), Payments (payouts, invoices, banking, change cycle),
+Sign-in, forgot/reset password, SMS account recovery (with the new email confirmed), invite activation (staff and owners) and the first-login password change, the public restaurant registration (owner email and phone codes, every supporting document), support form, terms version. Each lives in `integration/live/<feature>.ts`.
 Needs checking against the real backend: the sales role name (`STORESALES`), and the field names in `live/*.ts` were taken from their pages, not from live responses.
 Still with the overlay because their backend has no call: promotion images, per-promotion analytics and codes, option-group edits, item images, franchise picture, store language, pending email and cancel, security dates, device sessions, the four reports, support lookup by key.
-Still in their old look: `/activate`, `/manager/activate`, `/owners/activate` and `/change-password`.
+Their old versions of reset password, activation and change password stay at `/legacy/...` for reference.
 
 ## The "API needed" overlay
 Screens that still have calls the backend does not have get a dashed amber outline and an "API needed · N" tag. Click it to see `METHOD path — purpose`. Calls their backend already has but the code does not call yet are not counted there: they sit in a folded note, and a screen with only those shows a grey "Sample data" tag.
@@ -32,7 +32,7 @@ Still reachable at `/dashboard/legacy/<page>` until the new ones are connected.
 `/`, `/login`, `/forgot-password`, `/recover`, `/about`, `/privacy`, `/become-a-member` and `/support` are our pages (`integration/DesignPublic.tsx`).
 Our sign-in form calls their `login()`, so their AuthContext still signs people in. Connected: sign-in, forgot/reset password, support form (`/api/v1/enquiries`), terms version.
 Still on samples (overlay): phone recovery, reset-link check, support resolve, and the registration submit (`/api/franchises/public-register` needs the payload mapped).
-Kept from their app: `/change-password`, `/reset-password` (email links), `/activate`, `/terms-and-conditions`, `/popia`. Their old pages: `/legacy/home|about|membership|support`.
+Account emails land on our pages: `/reset-password`, `/activate`, `/manager/activate`, `/owners/activate`, `/change-password`. Their old pages: `/legacy/home|about|membership|support|activate|reset-password|change-password`. Also kept: `/terms-and-conditions`, `/popia`.
 
 ## Demo build (Netlify preview, no backend)
 `VITE_DEMO=true` answers API calls with sample data. Any password works; an email containing `sales`, `manager` or `admin` picks that role.

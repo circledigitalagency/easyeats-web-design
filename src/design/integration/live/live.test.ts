@@ -75,7 +75,7 @@ describe('franchise', () => {
   const input = {
     restaurantName: 'Pizza Palace Soweto', foodType: 'Fast Food', address: '1 Vilakazi St, Soweto, Gauteng', companyName: 'PP Pty', companyAddress: '2 Main Rd', regNo: '2020/1', taxNo: '123',
     bankId: 'Nedbank', accountNo: '1234567890', accountType: 'Business Current / Cheque', alcohol: true, halal: false, licenceNo: 'GP/L/1', certifier: '', halalExpiry: '',
-    keepOwnerIds: ['1'], newOwners: [{ name: ' Thandi ', surname: 'N', email: 'a@b.co', phone: '82 555 0147' }], documents: { food: [], licence: [], halal: [] }, acceptance: { accurate: true, terms: true, termsVersion: 'x' },
+    keepOwnerIds: ['1'], newOwners: [{ name: ' Thandi ', surname: 'N', email: 'a@b.co', phone: '82 555 0147' }], documents: { food: [], licence: [], halal: [], tax: [], cipc: [], banking: [] }, acceptance: { accurate: true, terms: true, termsVersion: 'x' },
     addressParts: { street: '1 Vilakazi St', suburb: 'Orlando', city: 'Soweto', province: 'Gauteng', postalCode: '1804' }, idempotencyKey: 'k',
   } as ApplicationInput;
   it('builds their submission request', () => {
@@ -98,7 +98,9 @@ describe('franchise', () => {
   it('maps owners and documents', () => {
     expect(toOwner({ id: 7, name: 'A', surname: 'B', email: 'a@b.co', phoneNumber: '+27825550147' })).toMatchObject({ id: '7', phone: '82 555 0147', primary: false });
     expect(toDocument({ id: 1, documentType: 'HALAL_CERTIFICATE', originalFilename: 'h.pdf', url: 'u' })).toMatchObject({ zone: 'halal', name: 'h.pdf' });
-    expect(toDocument({ id: 2, documentType: 'TAX_CERTIFICATE' })).toBeNull();
+    expect(toDocument({ id: 2, documentType: 'TAX_CERTIFICATE' })).toMatchObject({ zone: 'tax' });
+    expect(toDocument({ id: 3, documentType: 'ID_DOCUMENT' })).toMatchObject({ zone: 'id' });
+    expect(toDocument({ id: 4, documentType: 'SOMETHING_ELSE' })).toBeNull();
   });
 });
 
@@ -123,7 +125,7 @@ describe('membership', () => {
     const r = toRegistration({
       restaurantName: 'Pizza Palace Soweto', foodType: 'Fast Food', address: '1 Vilakazi St, Soweto', companyName: 'PP', companyAddress: '2 Main', regNo: '2020/1', taxNo: '9', bankId: 'ABSA', accountNo: '1', accountType: 'Business Savings',
       alcohol: false, halal: true, licenceNo: '', certifier: 'SANHA', halalExpiry: '2027-01-01', keepOwnerIds: [], newOwners: [{ name: 'A', surname: 'B', email: 'a@b.co', phone: '082 555 0147' }],
-      documents: { food: [], licence: [], halal: [] }, acceptance: { accurate: true, terms: true, termsVersion: 'x' }, idempotencyKey: 'k',
+      documents: { food: [], licence: [], halal: [], tax: [], cipc: [], banking: [] }, acceptance: { accurate: true, terms: true, termsVersion: 'x' }, idempotencyKey: 'k',
     } as unknown as ApplicationInput, '632005');
     expect(r).toMatchObject({ name: 'Pizza Palace Soweto', email: 'a@b.co', phone_number: '+27825550147', food_compliance: 'Halal', alcohol_service: 'Non-alcohol', street: '1 Vilakazi St, Soweto' });
     expect(r.owners).toHaveLength(1);
@@ -138,5 +140,19 @@ describe('menu import', () => {
     expect(toImportResult('menu', { itemsCreated: 4 })).toEqual({ kind: 'menu', added: 4, updated: 0, errors: [] });
     expect(toImportResult('groups', { report: [{ row: 3, message: 'Price missing' }, { error: 'Bad row' }] }, true)).toEqual({ kind: 'groups', added: 0, updated: 0, errors: [{ row: 3, message: 'Price missing' }, { row: 2, message: 'Bad row' }] });
     expect(toImportResult('menu', { message: 'Nope' }, true).errors).toEqual([{ row: 1, message: 'Nope' }]);
+  });
+});
+
+import { linkProblem, toActivation } from './auth';
+describe('activation', () => {
+  it('reads who an invite is for', () => {
+    expect(toActivation({ name: 'Naledi', surname: 'K', email: 'n@x.co', phoneNumber: '', role: 'STOREMANAGER', franchiseName: 'Midrand' })).toEqual({ name: 'Naledi', surname: 'K', email: 'n@x.co', phone: undefined, role: 'Store manager', store: 'Midrand' });
+  });
+  it('says why a link failed', () => {
+    const e = (reason?: string) => ({ response: { data: { reason } } });
+    expect(linkProblem(e('EXPIRED'))).toBe('expired');
+    expect(linkProblem(e('USED'))).toBe('used');
+    expect(linkProblem(e('INVALIDATED'))).toBe('invalidated');
+    expect(linkProblem(e())).toBe('not_found');
   });
 });

@@ -1,4 +1,4 @@
-import type { RecoveryStart, Session, SignInInput } from './types';
+import type { ActivationDetails, ActivationFlow, RecoveryChallenge, RecoveryStart, Session, SignInInput } from './types';
 
 /**
  * Contract between the UI and the backend for sign-in and recovery.
@@ -22,5 +22,20 @@ export interface AuthApi {
   startPhoneRecovery(phone: string, identifier?: string): Promise<RecoveryStart>;
   resendRecoveryCode(): Promise<NonNullable<Extract<RecoveryStart, { status: 'sent' }>['challenge']>>;
   verifyRecoveryCode(code: string): Promise<void>;
-  completeRecovery(input: { newEmail?: string; newPassword: string }): Promise<void>;
+  /**
+   * Sets the new password. A new email is only requested here: it changes once the token sent to the new address is
+   * confirmed with `confirmRecoveryEmail`. `emailToConfirm` is that address, or null when none was asked for.
+   */
+  completeRecovery(input: { newEmail?: string; newPassword: string }): Promise<{ emailToConfirm: string | null }>;
+  /** The token that was sent to the new address (rejects code_invalid, code_expired). Works without a session. */
+  confirmRecoveryEmail(token: string): Promise<void>;
+
+  /** Checks an invite link and says who it is for. Rejects with token_invalid, and meta.reason says why. */
+  validateActivation(token: string, flow: ActivationFlow): Promise<ActivationDetails>;
+  /** 'code' links only: sends the 6-digit code by email or SMS. */
+  sendActivationCode(token: string, channel: 'email' | 'sms'): Promise<RecoveryChallenge>;
+  /** Sets the password and switches the account on. 'code' links need the code too (rejects code_invalid, code_expired, weak_password). */
+  activate(input: { token: string; flow: ActivationFlow; password: string; code?: string }): Promise<void>;
+  /** The first sign-in of a new account has to replace the temporary password. Needs the signed-in session. */
+  changeFirstPassword(newPassword: string): Promise<void>;
 }

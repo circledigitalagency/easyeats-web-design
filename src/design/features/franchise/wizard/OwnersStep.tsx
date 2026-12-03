@@ -1,8 +1,9 @@
 import Notice from '../../../components/ui/Notice';
 import TextField from '../../../components/ui/TextField';
+import { UploadZone } from '../fields';
 import { formatPhone } from '../format';
 import type { NewOwner } from '../types';
-import { blankOwner, MAX_OWNERS, newOwnerErrorKey, type Draft } from './draft';
+import { blankOwner, isPublic, MAX_OWNERS, newOwnerErrorKey, ownerIdKey, type Draft } from './draft';
 import type { Errors } from '../validate';
 
 interface Props {
@@ -104,6 +105,9 @@ export default function OwnersStep({ d, set, errors, tried }: Props) {
                     return <TextField key={f} label={label} value={o.data[f]} onChange={(v) => edit(i, { [f]: v })} placeholder={ph} prefix={prefix} error={tried ? err : undefined} valid={tried && !err && !!o.data[f].trim()} type={f === 'email' ? 'email' : f === 'phone' ? 'tel' : 'text'} />;
                   })}
                 </div>
+              )}
+              {o.kind === 'new' && isPublic(d) && (
+                <UploadZone label="ID document" required files={d.ownerIds[o.key] ?? []} onChange={(files) => set({ ownerIds: { ...d.ownerIds, [o.key]: files } })} error={tried ? errors[ownerIdKey(o.key)] : undefined} />
               )}
             </li>
           );

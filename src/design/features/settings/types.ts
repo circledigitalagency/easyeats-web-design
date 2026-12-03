@@ -18,8 +18,8 @@ export interface DeviceSession {
   current: boolean;
 }
 
-/** Which record a verified phone number will be written to. */
-export type PhoneTarget = { kind: 'profile' } | { kind: 'store'; storeId: string };
+/** Which record a verified phone number will be written to. Only the signed-in person's own number: a store's number is changed by support. */
+export type PhoneTarget = { kind: 'profile' };
 
 export interface CodeChallenge {
   /** Epoch ms. */

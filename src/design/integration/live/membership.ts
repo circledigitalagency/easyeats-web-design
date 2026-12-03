@@ -1,10 +1,12 @@
 import api from '../../../lib/api';
-import { FranchiseError, type ApplicationInput, type DocZone } from '../../features/franchise/types';
+import { uploadDocuments } from './uploads';
+import { FranchiseError, type ApplicationInput, type ApplicationZone } from '../../features/franchise/types';
 import type { MembershipApi } from '../../features/membership/membershipApi';
+import { ContactVerificationError } from '../../features/membership/types';
 import { BANK_RULES, HALAL_DOCUMENT_TYPE } from '../../../components/franchise/redesign/franchiseData';
 
-/** Their document types for the three kinds of proof the public form asks for. */
-const DOC_TYPE: Record<DocZone, string> = { food: 'FOOD_COMPLIANCE', licence: 'ALCOHOL_LICENSE', halal: HALAL_DOCUMENT_TYPE };
+/** Their document types on the public form. The tax and company documents are named differently from the signed-in form. */
+const DOC_TYPE: Record<ApplicationZone, string> = { food: 'FOOD_COMPLIANCE', licence: 'ALCOHOL_LICENSE', halal: HALAL_DOCUMENT_TYPE, tax: 'TAX', cipc: 'CIPC', banking: 'PROOF_OF_BANKING' };
 
 const e164 = (national: string) => `+27${national.replace(/\D/g, '').replace(/^0/, '')}`;
 
@@ -55,19 +57,51 @@ export const live: Partial<MembershipApi> = {
       throw new FranchiseError('failed', r?.data?.message);
     }
     if (!franchiseId) throw new FranchiseError('failed', 'Registered, but no franchise id came back.');
-    // The application is saved at this point. Like their form, a failed upload does not undo it.
-    for (const zone of Object.keys(DOC_TYPE) as DocZone[]) {
-      for (const file of input.documents[zone]) {
-        const body = new FormData();
-        body.append('file', file);
-        body.append('documentType', DOC_TYPE[zone]);
-        try {
-          await api.post(`/api/franchises/${franchiseId}/documents`, body, { headers: { 'Content-Type': 'multipart/form-data' } });
-        } catch {
-          /* documents can be added again later */
-        }
-      }
-    }
+    await uploadDocuments(franchiseId, input, DOC_TYPE);
     return { franchiseId, reference };
   },
+
+  // The three calls below are theirs: the same ones their registration form uses before it lets the owner carry on.
+  async emailAvailable(email) {
+    try {
+      return (await api.post('/api/otp/check-email', { email })).data?.available !== false;
+    } catch {
+      // Like their form: if the check fails, do not block. The backend catches a clash on submit.
+      return true;
+    }
+  },
+  async sendEmailCode(email) {
+    try {
+      await api.post('/api/otp/send-email', { email });
+    } catch (e) {
+      throw new ContactVerificationError('email', messageOf(e, 'We could not send the email code. Please try again.'));
+    }
+  },
+  async sendPhoneCode(phone, channel) {
+    try {
+      await api.post('/api/otp/send-phone', { phoneNumber: phone, method: channel });
+    } catch (e) {
+      throw new ContactVerificationError('phone', messageOf(e, 'We could not send the phone code. Please try again.'));
+    }
+  },
+  async verifyContact({ email, emailCode, phone, phoneCode }) {
+    const body: Record<string, string> = {};
+    if (email && emailCode) Object.assign(body, { email, emailCode });
+    if (phone && phoneCode) Object.assign(body, { phoneNumber: phone, phoneCode });
+    try {
+      const res = await api.post('/api/otp/verify', body);
+      if (!res.data?.verified) throw new ContactVerificationError('general', 'Verification failed. Check your codes and try again.');
+    } catch (e) {
+      if (e instanceof ContactVerificationError) throw e;
+      throw fieldError(messageOf(e, 'Verification failed'));
+    }
+  },
 };
+
+const messageOf = (e: unknown, fallback: string) => (e as { response?: { data?: { message?: string } } }).response?.data?.message ?? fallback;
+
+/** Their messages say which code was wrong, in words. */
+export function fieldError(message: string): ContactVerificationError {
+  const m = message.toLowerCase();
+  return new ContactVerificationError(m.includes('email') ? 'email' : m.includes('phone') ? 'phone' : 'general', message);
+}

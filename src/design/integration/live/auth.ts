@@ -1,5 +1,5 @@
 import api from '../../../lib/api';
-import { AuthError, type RecoveryChallenge } from '../../features/auth/types';
+import { AuthError, type ActivationDetails, type LinkProblem, type RecoveryChallenge } from '../../features/auth/types';
 import type { AuthApi } from '../../features/auth/authApi';
 import { normaliseZaPhone } from '../../lib/phone';
 
@@ -31,6 +31,27 @@ export function challengeOf(expiresInSeconds: unknown, resendsLeft: number, now 
 }
 
 const sendCode = (r: NonNullable<typeof recovery>) => api.post('/api/otp/recovery/send-phone', { identifier: r.identifier, phoneNumber: r.phoneNumber });
+
+interface ApiActivation {
+  name?: string;
+  surname?: string;
+  email?: string;
+  phoneNumber?: string;
+  role?: string;
+  franchiseName?: string;
+}
+
+const ROLE_WORDS: Record<string, string> = { STOREOWNER: 'Franchise owner', STOREMANAGER: 'Store manager', STORESALES: 'Sales', ADMINISTRATOR: 'Administrator' };
+
+export function toActivation(d: ApiActivation): ActivationDetails {
+  return { name: d.name ?? '', surname: d.surname ?? '', email: d.email ?? '', phone: d.phoneNumber || undefined, role: d.role ? (ROLE_WORDS[d.role.toUpperCase()] ?? d.role) : undefined, store: d.franchiseName || undefined };
+}
+
+/** Their invite check says why a link failed in `reason`. */
+export function linkProblem(e: unknown): LinkProblem {
+  const r = String((e as { response?: { data?: { reason?: string } } }).response?.data?.reason ?? '').toUpperCase();
+  return r === 'EXPIRED' ? 'expired' : r === 'USED' ? 'used' : r === 'INVALIDATED' ? 'invalidated' : 'not_found';
+}
 
 export const live: Partial<AuthApi> = {
   signIn: handledByPortal,
@@ -110,5 +131,59 @@ export const live: Partial<AuthApi> = {
       throw e;
     }
     recovery = null;
+    return { emailToConfirm: newEmail ? newEmail.trim().toLowerCase() : null };
+  },
+
+  // The confirm call is public. The token is the proof.
+  async confirmRecoveryEmail(token) {
+    try {
+      await api.post(`/api/auth/confirm-email-change?token=${encodeURIComponent(token.trim())}`);
+    } catch (e) {
+      throw new AuthError(/expired/.test(failure(e).msg) ? 'code_expired' : 'code_invalid');
+    }
+  },
+
+  async validateActivation(token, flow) {
+    try {
+      const path = flow === 'link' ? '/api/auth/validate-activation' : '/api/auth/activate/validate';
+      return toActivation(((await api.get(path, { params: { token } })).data ?? {}) as ApiActivation);
+    } catch (e) {
+      throw new AuthError('token_invalid', { reason: linkProblem(e) });
+    }
+  },
+
+  async sendActivationCode(token, channel) {
+    try {
+      await api.post('/api/auth/activate/send-otp', { token, method: channel });
+    } catch (e) {
+      throw new AuthError(failure(e).status === 429 ? 'resend_limit' : 'sms_unavailable');
+    }
+    return challengeOf(undefined, MAX_RESENDS);
+  },
+
+  async activate({ token, flow, password, code }) {
+    try {
+      if (flow === 'link') await api.post('/api/auth/complete-activation', { token, password, confirmPassword: password });
+      else {
+        const res = await api.post('/api/auth/activate', { token, otpCode: code, password });
+        if (res.data?.success === false) throw new AuthError('code_invalid');
+      }
+    } catch (e) {
+      if (e instanceof AuthError) throw e;
+      const { status, msg } = failure(e);
+      if (status === 429 || /locked|too many/.test(msg)) throw new AuthError('code_locked');
+      if (/expired/.test(msg) && /otp|code/.test(msg)) throw new AuthError('code_expired');
+      if (/otp|code/.test(msg)) throw new AuthError('code_invalid');
+      if (/weak|strength|complexity|at least|requirements/.test(msg)) throw new AuthError('weak_password');
+      throw new AuthError('token_invalid', { reason: 'expired' });
+    }
+  },
+
+  async changeFirstPassword(newPassword) {
+    try {
+      await api.post('/api/auth/change-password-first-login', { newPassword });
+    } catch (e) {
+      throw new AuthError(/weak|strength|complexity|at least|requirements/.test(failure(e).msg) ? 'weak_password' : 'token_invalid');
+    }
   },
 };
