@@ -18,10 +18,9 @@ describe('permissions', () => {
     expect(can('manager', 'users.manage')).toBe(false);
     expect(ROUTE_PERMISSION['/users']).toBe('users.invite');
   });
-  it('sales can open Transactions, Support and Settings, and cannot act on orders', () => {
-    expect(PERMISSIONS.filter((p) => can('sales', p))).toEqual(['orders.view', 'support.view', 'settings.view']);
-    expect(can('sales', 'orders.view')).toBe(true);
-    expect(can('sales', 'orders.act')).toBe(false);
+  it('sales works Transactions, plus Support and Settings, and nothing else', () => {
+    expect(PERMISSIONS.filter((p) => can('sales', p))).toEqual(['orders.view', 'orders.act', 'support.view', 'settings.view']);
+    expect(can('sales', 'orders.act')).toBe(true);
     expect(can('sales', 'dashboard.view')).toBe(false);
     const labels = visibleGroups((p) => can('sales', p)).flatMap((g) => g.items.map((i) => i.label));
     expect(labels).toEqual(['Transactions', 'Support', 'Settings']);
