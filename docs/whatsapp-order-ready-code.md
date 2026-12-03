@@ -27,7 +27,9 @@ Head over when you're ready, they're waiting for you. 🧡
 - Button: Quick reply or URL, "Get help" (unchanged)
 - Sample values: `47hd84jd`, `Pizza Perfect`, `3817`
 
-## Template 2: Order ready, delivery handover
+## Template 2: Order ready, delivery handover (later)
+
+Not needed yet. Only collection works today, so submit Template 1 alone. The portal already handles delivery orders (it asks for the driver's code), so nothing changes there when delivery goes live.
 
 Open question: who receives the code for delivery. The restaurant hands the food to a driver, so the driver is the person who presents it. If drivers get messages on WhatsApp, use the template below. If they use a driver app, the same code goes through that instead and this template is not needed. The customer's "on its way" message stays as it is.
 

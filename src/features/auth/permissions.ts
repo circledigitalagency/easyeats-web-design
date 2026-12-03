@@ -44,8 +44,8 @@ const MANAGER: Permission[] = [
   'settings.view',
 ];
 
-/** Sales sees one store's Transactions and nothing else. No orders.act, so it is view only. */
-const SALES: Permission[] = ['orders.view'];
+/** Sales sees one store's Transactions, plus Support and their own Settings. No orders.act, so it is view only. */
+const SALES: Permission[] = ['orders.view', 'support.view', 'settings.view'];
 
 export const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
   owner: new Set(PERMISSIONS),
