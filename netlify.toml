@@ -1,0 +1,10 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# Preview without a backend: sample data and a signed-in demo user.
+# Switch role with ?demo=owner | manager | sales | admin
+[context.branch-deploy.environment]
+  VITE_DEMO = "true"
+[context.deploy-preview.environment]
+  VITE_DEMO = "true"
