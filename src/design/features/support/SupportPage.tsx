@@ -109,7 +109,7 @@ export default function SupportPage() {
             <Uncertain input={snapshot.current} idemKey={key.current} onResolved={(r) => { setReceipt(r); setPhase('done'); }} onResend={() => void send(snapshot.current!)} />
           ) : (
             <form onSubmit={submit} noValidate className="flex flex-col gap-6">
-              <h2 className="m-0 font-heading text-[26px] font-bold tracking-tight">Send a support request</h2>
+              <h2 className="m-0 font-heading text-[26px] font-normal tracking-tight">Send a support request</h2>
               {banner && <Notice tone={banner.tone}>{banner.text}</Notice>}
 
               {errList.length > 0 && (
@@ -231,7 +231,7 @@ function Receipt({ receipt, onFollowUp, onAnother }: { receipt: SupportReceipt; 
         <Icon name="check" size={26} strokeWidth={2.4} />
       </span>
       <div className="flex flex-col gap-2">
-        <h2 ref={head} tabIndex={-1} className="m-0 font-heading text-[32px] font-bold tracking-tight outline-hidden">
+        <h2 ref={head} tabIndex={-1} className="m-0 font-heading text-[32px] font-normal tracking-tight outline-hidden">
           Request received
         </h2>
         <p className="m-0 text-base leading-relaxed text-ink-soft">Keep your tracking ID. You will need it if you follow up.</p>
@@ -281,7 +281,7 @@ function Uncertain({ input, idemKey, onResolved, onResend }: { input: SupportReq
   };
   return (
     <div className="flex flex-col gap-5">
-      <h2 className="m-0 font-heading text-[26px] font-bold tracking-tight">We are not sure it went through</h2>
+      <h2 className="m-0 font-heading text-[26px] font-normal tracking-tight">We are not sure it went through</h2>
       <Notice tone="warn">We did not get an answer in time. Your request may or may not have reached us. Check before sending again, so we do not end up with two.</Notice>
       <div className="rounded-xl border border-line bg-white p-4 text-sm leading-relaxed">
         <div className="font-bold">{input.subject}</div>

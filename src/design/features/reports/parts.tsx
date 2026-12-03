@@ -26,7 +26,7 @@ export function Section({
 				>
 					{title && (
 						<div className="flex min-w-0 flex-col gap-0.5">
-							<h2 className="m-0 flex items-center gap-2.5 font-heading text-[18px] font-extrabold leading-tight tracking-tight">
+							<h2 className="m-0 flex items-center gap-2.5 font-heading text-[18px] font-normal leading-tight tracking-tight">
 								<span
 									aria-hidden="true"
 									className="h-3 w-3 flex-none rounded-full bg-brand"

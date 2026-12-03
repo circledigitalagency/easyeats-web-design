@@ -57,7 +57,7 @@ const num = (s: string) => (s.trim() === '' ? NaN : Number(s));
 const toInput = (d: Draft): PromotionInput => ({ ...d, name: d.name.trim(), pct: num(d.pct), minSpend: num(d.minSpend), buyX: num(d.buyX), getY: num(d.getY), limit: num(d.limit) });
 
 const BTN = 'inline-flex min-h-[44px] items-center justify-center rounded-xl px-5 text-sm font-bold disabled:cursor-not-allowed';
-const H2 = 'm-0 font-heading text-lg font-bold tracking-tight';
+const H2 = 'm-0 font-heading text-lg font-normal tracking-tight';
 
 export default function PromotionFormPage() {
   const { id } = useParams();

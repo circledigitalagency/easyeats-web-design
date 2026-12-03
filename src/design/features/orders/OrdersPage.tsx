@@ -193,7 +193,7 @@ export default function OrdersPage() {
 					<p className="text-sm text-ink-muted">Loading orders…</p>
 				) : visible.length === 0 ? (
 					<div className="flex flex-col items-center gap-2 rounded-[20px] border border-dashed border-[#D9D1C5] bg-white px-6 py-[72px] text-center">
-						<span className="font-heading text-xl font-bold">
+						<span className="font-heading text-xl font-normal">
 							No orders here yet
 						</span>
 						<span className="text-sm text-ink-muted">

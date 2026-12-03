@@ -62,7 +62,7 @@ export function SidePanel({ title, onClose, children, footer }: Props) {
     <div className="fixed inset-0 z-70 flex justify-end bg-brand-ink/45" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={ref} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} className="flex h-full w-full max-w-[520px] flex-col bg-white shadow-pop outline-hidden">
         <div className="flex items-center gap-3 border-b border-line px-6 py-4">
-          <h2 className="m-0 flex-1 font-heading text-[22px] font-bold tracking-tight">{title}</h2>
+          <h2 className="m-0 flex-1 font-heading text-[22px] font-normal tracking-tight">{title}</h2>
           <button type="button" aria-label="Close" onClick={onClose} className="h-11 w-11 rounded-xl text-2xl leading-none text-ink-soft hover:bg-page">
             ×
           </button>
@@ -81,7 +81,7 @@ export function Modal({ title, onClose, children, footer, alert }: Props) {
     <div className="fixed inset-0 z-75 flex items-center justify-center bg-brand-ink/45 p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={ref} role={alert ? 'alertdialog' : 'dialog'} aria-modal="true" aria-label={title} tabIndex={-1} className="flex max-h-[90vh] w-full max-w-[480px] flex-col rounded-2xl bg-white shadow-pop outline-hidden">
         <div className="flex items-center gap-3 px-6 pb-2 pt-5">
-          <h2 className="m-0 flex-1 font-heading text-xl font-bold tracking-tight">{title}</h2>
+          <h2 className="m-0 flex-1 font-heading text-xl font-normal tracking-tight">{title}</h2>
           {!alert && (
             <button type="button" aria-label="Close" onClick={onClose} className="h-11 w-11 rounded-xl text-2xl leading-none text-ink-soft hover:bg-page">
               ×
@@ -107,7 +107,7 @@ export function Sheet({ title, onClose, children, footer, header }: SheetProps) 
     <div className="fixed inset-0 z-70 flex items-stretch justify-center bg-brand-ink/45 md:items-center md:p-6" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={ref} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} className="flex h-full w-full flex-col bg-white shadow-pop outline-hidden md:h-auto md:max-h-[92vh] md:max-w-[780px] md:rounded-2xl">
         <div className="flex items-center gap-3 px-6 pb-2 pt-5">
-          <h2 className="m-0 flex-1 font-heading text-[22px] font-bold tracking-tight">{title}</h2>
+          <h2 className="m-0 flex-1 font-heading text-[22px] font-normal tracking-tight">{title}</h2>
           <button type="button" aria-label="Close" onClick={onClose} className="h-11 w-11 rounded-xl text-2xl leading-none text-ink-soft hover:bg-page">
             ×
           </button>

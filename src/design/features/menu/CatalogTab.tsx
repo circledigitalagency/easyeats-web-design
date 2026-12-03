@@ -35,7 +35,7 @@ export default function CatalogTab({ catalogs, canManage, onUpload, onDelete }: 
   return (
     <section aria-label="Menu catalog" className="flex max-w-[760px] flex-col gap-5">
       <div className="flex flex-col gap-1">
-        <h2 className="m-0 font-heading text-[22px] font-bold tracking-tight">Menu catalog</h2>
+        <h2 className="m-0 font-heading text-[22px] font-normal tracking-tight">Menu catalog</h2>
         <p className="m-0 text-sm text-ink-soft">Upload your menu as a file customers can view. The latest upload becomes the active catalog.</p>
       </div>
 

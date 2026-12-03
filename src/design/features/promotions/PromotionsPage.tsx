@@ -189,7 +189,7 @@ export default function PromotionsPage() {
           <p className="py-16 text-center text-sm text-ink-muted">{error ? '' : 'Loading promotions…'}</p>
         ) : list.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-[#D9D1C5] bg-white px-6 py-14 text-center">
-            <h2 className="m-0 font-heading text-xl font-bold">{all.length === 0 ? 'No promotions yet' : 'No promotions match'}</h2>
+            <h2 className="m-0 font-heading text-xl font-normal">{all.length === 0 ? 'No promotions yet' : 'No promotions match'}</h2>
             <p className="mb-0 mt-1 text-sm text-ink-muted">{all.length === 0 ? 'Create one and it goes live at the start date you set.' : 'Try a different status or clear the filters.'}</p>
           </div>
         ) : (

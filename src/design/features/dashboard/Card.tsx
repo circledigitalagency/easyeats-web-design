@@ -7,7 +7,7 @@ export function Card({ children, className = '' }: { children: ReactNode; classN
 export function CardTitle({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <h2 className="m-0 font-heading text-lg font-bold tracking-tight">{title}</h2>
+      <h2 className="m-0 font-heading text-lg font-normal tracking-tight">{title}</h2>
       {subtitle && <span className="text-[13px] text-ink-muted">{subtitle}</span>}
     </div>
   );

@@ -43,7 +43,7 @@ export function Can({ permission, children, fallback = null }: { permission: Per
 export function NoAccess() {
   return (
     <div className="mx-auto flex max-w-lg flex-col items-start gap-3 px-8 py-20">
-      <h1 className="font-heading text-3xl font-bold tracking-tight">You don't have access to this page</h1>
+      <h1 className="font-heading text-3xl font-normal tracking-tight">You don't have access to this page</h1>
       <p className="text-ink-soft">Your role doesn't include it. If you think that's wrong, ask the franchise owner or contact support.</p>
     </div>
   );

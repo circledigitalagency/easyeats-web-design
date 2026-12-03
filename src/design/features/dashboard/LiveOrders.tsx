@@ -8,7 +8,7 @@ export default function LiveOrders() {
   return (
     <section className="min-w-0 overflow-hidden rounded-[20px] border border-line bg-white shadow-card">
       <div className="flex items-baseline justify-between gap-3 px-6 pb-3.5 pt-5">
-        <h2 className="m-0 font-heading text-lg font-bold tracking-tight">
+        <h2 className="m-0 font-heading text-lg font-normal tracking-tight">
           Live orders <span className="font-sans text-sm font-medium text-ink-muted">(7 active)</span>
         </h2>
         <Link to={dash("/orders")} className="text-sm font-semibold text-brand-deep hover:underline">

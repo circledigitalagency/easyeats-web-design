@@ -5,7 +5,7 @@ export default function TopItems() {
   const max = Math.max(...TOP_ITEMS.map((i) => i.units));
   return (
     <Card className="min-w-0">
-      <h2 className="m-0 mb-4 font-heading text-lg font-bold tracking-tight">Top items this week</h2>
+      <h2 className="m-0 mb-4 font-heading text-lg font-normal tracking-tight">Top items this week</h2>
       <ol className="m-0 flex list-none flex-col gap-4 p-0">
         {TOP_ITEMS.map((it, i) => (
           <li key={it.name} className="flex flex-col gap-1.5">

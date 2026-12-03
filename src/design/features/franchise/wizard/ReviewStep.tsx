@@ -58,7 +58,7 @@ export default function ReviewStep({ d, set, banks, goTo, duplicate }: Props) {
       {groups.map((g) => (
         <section key={g.title} aria-label={g.title} className="flex flex-col">
           <div className="flex items-center border-b border-line pb-1">
-            <h3 className="m-0 flex-1 font-heading text-base font-bold tracking-tight">{g.title}</h3>
+            <h3 className="m-0 flex-1 font-heading text-base font-normal tracking-tight">{g.title}</h3>
             <button type="button" onClick={() => goTo(g.step)} aria-label={`Edit ${g.title.toLowerCase()}`} className="min-h-[44px] px-2 text-sm font-bold text-brand-deep hover:underline">
               Edit
             </button>

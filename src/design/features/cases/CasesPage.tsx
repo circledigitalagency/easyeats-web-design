@@ -81,7 +81,7 @@ export default function CasesPage() {
           <p className="py-16 text-center text-sm text-ink-muted">{error ? '' : 'Loading your cases…'}</p>
         ) : data.length === 0 ? (
           <div className="flex flex-col items-center gap-3.5 rounded-2xl border border-dashed border-[#D9D1C5] bg-white px-6 py-16 text-center">
-            <h2 className="m-0 font-heading text-[22px] font-bold">No cases yet</h2>
+            <h2 className="m-0 font-heading text-[22px] font-normal">No cases yet</h2>
             <p className="m-0 max-w-[380px] text-sm text-ink-muted">Something not working, or a question about your account? Start a case and the team will get back to you.</p>
             <button type="button" onClick={() => setCreating(true)} className="inline-flex min-h-[48px] items-center rounded-xl bg-brand px-6 text-[15px] font-bold text-brand-ink hover:bg-[#D9731A]">
               Start your first case

@@ -165,7 +165,7 @@ export default function FranchiseWizard({ rejected, onClose, onSubmitted, contex
           <span className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-st-accepted-bg text-st-accepted-fg">
             <Icon name="check" size={30} strokeWidth={2.6} />
           </span>
-          <h3 className="m-0 font-heading text-2xl font-bold tracking-tight">{done?.heading ?? 'Your franchise has been submitted for review'}</h3>
+          <h3 className="m-0 font-heading text-2xl font-normal tracking-tight">{done?.heading ?? 'Your franchise has been submitted for review'}</h3>
           <p className="m-0 text-[15px] text-ink-soft">
             Reference: <strong className="tabular-nums text-ink">{reference}</strong>
           </p>

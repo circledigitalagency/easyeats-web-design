@@ -18,7 +18,7 @@ export default function Heatmap({ grid, subtitle }: { grid?: number[][]; subtitl
     <Card>
       <div className="flex flex-wrap justify-between gap-2">
         <div className="flex flex-col gap-0.5">
-          <h2 className="m-0 font-heading text-lg font-bold tracking-tight">Order density</h2>
+          <h2 className="m-0 font-heading text-lg font-normal tracking-tight">Order density</h2>
           <span className="text-[13px] text-ink-muted">Darker = more orders · Peak hours highlighted</span>
         </div>
         <span className="text-[13px] text-ink-muted">Orders by hour · {subtitle}</span>

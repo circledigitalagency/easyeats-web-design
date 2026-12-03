@@ -4,7 +4,7 @@ import { documentProblem, fileSize } from './validate';
 const BORDER = (error?: string, valid?: boolean) => (error ? 'border-st-declined-accent' : valid ? 'border-good-bright' : 'border-line-strong');
 
 export function Heading({ children }: { children: ReactNode }) {
-  return <h3 className="m-0 mt-2 border-b border-line-soft pb-2 font-heading text-base font-bold tracking-tight">{children}</h3>;
+  return <h3 className="m-0 mt-2 border-b border-line-soft pb-2 font-heading text-base font-normal tracking-tight">{children}</h3>;
 }
 
 function Err({ id, children }: { id: string; children?: string }) {

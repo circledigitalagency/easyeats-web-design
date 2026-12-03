@@ -32,7 +32,7 @@ export default function DeclineModal({ orderId, onCancel, onConfirm }: Props) {
         className="relative flex w-[440px] max-w-full flex-col gap-[18px] rounded-3xl bg-white p-7 shadow-pop"
       >
         <div className="flex flex-col gap-1">
-          <h2 className="m-0 font-heading text-[22px] font-bold tracking-tight">Decline order #{orderId}?</h2>
+          <h2 className="m-0 font-heading text-[22px] font-normal tracking-tight">Decline order #{orderId}?</h2>
           <span className="text-sm text-ink-muted">Choose a reason. We send it to the customer on WhatsApp.</span>
         </div>
 

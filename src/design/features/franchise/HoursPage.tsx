@@ -201,7 +201,7 @@ function Specials({ specials, onChange }: { specials: SpecialDay[]; onChange: (s
   return (
     <section aria-label="Special hours" className="flex flex-col gap-3">
       <div>
-        <h3 className="m-0 font-heading text-lg font-bold tracking-tight">Special hours</h3>
+        <h3 className="m-0 font-heading text-lg font-normal tracking-tight">Special hours</h3>
         <p className="m-0 text-sm text-ink-muted">Public holidays or events when your times differ from the week above.</p>
       </div>
       {sorted.length > 0 && (

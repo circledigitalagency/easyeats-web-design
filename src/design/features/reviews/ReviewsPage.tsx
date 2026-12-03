@@ -204,7 +204,7 @@ export default function ReviewsPage() {
 					</p>
 				) : list.length === 0 ? (
 					<div className="rounded-2xl border border-dashed border-[#D9D1C5] bg-white px-6 py-14 text-center">
-						<h2 className="m-0 font-heading text-xl font-bold">
+						<h2 className="m-0 font-heading text-xl font-normal">
 							{all.length === 0 ? "No reviews yet" : "No reviews match"}
 						</h2>
 						<p className="mb-0 mt-1 text-sm text-ink-muted">

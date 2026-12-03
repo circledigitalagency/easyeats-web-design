@@ -105,12 +105,12 @@ function Form({ f }: { f: Franchise }) {
       {failed && <Notice>{FAILED}</Notice>}
 
       <section aria-label="Owners" className="flex flex-col gap-2">
-        <h3 className="m-0 font-heading text-lg font-bold tracking-tight">Owners</h3>
+        <h3 className="m-0 font-heading text-lg font-normal tracking-tight">Owners</h3>
         <Notice tone="info">Owners can't be changed here. Each owner updates their own details from their EasyEats account.</Notice>
       </section>
 
       <section aria-label="Picture" className="flex flex-col gap-2">
-        <h3 className="m-0 font-heading text-lg font-bold tracking-tight">Picture</h3>
+        <h3 className="m-0 font-heading text-lg font-normal tracking-tight">Picture</h3>
         <div className="flex items-center gap-4">
           <FranchisePicture src={shownPicture} name={v.restaurantName} className="h-24 w-24" />
           <div className="flex flex-col items-start gap-1">
@@ -143,12 +143,12 @@ function Form({ f }: { f: Franchise }) {
         </div>
       </section>
 
-      <h3 className="m-0 mt-2 font-heading text-lg font-bold tracking-tight">Franchise</h3>
+      <h3 className="m-0 mt-2 font-heading text-lg font-normal tracking-tight">Franchise</h3>
       {text('restaurantName', 'Restaurant name')}
       <SelectField label="Type of food" value={v.foodType} onChange={(x) => set({ foodType: x })} options={FOOD_TYPES.map((t) => ({ value: t, label: t }))} error={e('foodType')} />
       {text('address', 'Street address')}
 
-      <h3 className="m-0 mt-2 font-heading text-lg font-bold tracking-tight">Business</h3>
+      <h3 className="m-0 mt-2 font-heading text-lg font-normal tracking-tight">Business</h3>
       <div className="grid gap-3 sm:grid-cols-2">
         {text('companyName', 'Company name')}
         {text('companyAddress', 'Company address')}
