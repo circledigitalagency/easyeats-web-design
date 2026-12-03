@@ -1,4 +1,5 @@
 import Icon from '../../components/Icon';
+import { useAuth } from '../auth/AuthContext';
 import { money, mmss } from '../../lib/format';
 import OrderActions, { type OrderHandlers } from './OrderActions';
 import { STATUS } from './status';
@@ -12,6 +13,7 @@ interface Props extends OrderHandlers {
 
 export default function OrderCard({ order, storeName, onOpen, ...handlers }: Props) {
   const s = STATUS[order.status];
+  const { can } = useAuth();
   const timer = getTimer(order);
   const summary = order.items.map((i) => `${i.qty}× ${i.name}`).join(', ');
 
@@ -76,7 +78,7 @@ export default function OrderCard({ order, storeName, onOpen, ...handlers }: Pro
         </span>
       </div>
 
-      {(order.status === 'incoming' || order.status === 'accepted' || order.status === 'ready') && (
+      {can('orders.act') && (order.status === 'incoming' || order.status === 'accepted' || order.status === 'ready') && (
         <div className="flex gap-2.5 px-5 pb-5">
           <OrderActions order={order} variant="card" {...handlers} />
         </div>

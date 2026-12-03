@@ -3,12 +3,14 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import AppShell from './components/AppShell';
 import ComingSoon from './components/ComingSoon';
 import { StoreProvider } from './components/StoreContext';
+import { useAuth } from './features/auth/AuthContext';
 import { PublicOnly, RequireAuth, RequirePermission } from './features/auth/guards';
 import ForgotPasswordPage from './features/auth/pages/ForgotPasswordPage';
 import LoginPage from './features/auth/pages/LoginPage';
 import RecoverAccountPage from './features/auth/pages/RecoverAccountPage';
 import ResetPasswordPage from './features/auth/pages/ResetPasswordPage';
 import type { Permission } from './features/auth/permissions';
+import { homePath } from './features/navigation/navConfig';
 import CasePage from './features/cases/CasePage';
 import CasesPage from './features/cases/CasesPage';
 import PaymentsPage from './features/payments/PaymentsPage';
@@ -31,6 +33,12 @@ import MarketingLayout from './features/website/MarketingLayout';
 import PrivacyPage from './features/website/PrivacyPage';
 
 const guard = (permission: Permission, page: ReactNode) => <RequirePermission permission={permission}>{page}</RequirePermission>;
+
+/** The dashboard for roles that have one. Sales has none, so it goes straight to Transactions. */
+function Landing() {
+  const { can } = useAuth();
+  return can('dashboard.view') ? <DashboardPage /> : <Navigate to={homePath(can)} replace />;
+}
 
 export default function App() {
   return (
@@ -58,7 +66,7 @@ export default function App() {
             </StoreProvider>
           }
         >
-          <Route index element={guard('dashboard.view', <DashboardPage />)} />
+          <Route index element={<Landing />} />
           <Route path="orders" element={guard('orders.view', <OrdersPage />)} />
           <Route path="menu" element={guard('menu.view', <MenuPage />)} />
           <Route path="promotions" element={guard('promotions.view', <PromotionsPage />)} />
@@ -74,7 +82,7 @@ export default function App() {
           <Route path="payments" element={guard('payments.view', <PaymentsPage />)} />
           <Route path="cases" element={guard('support.view', <CasesPage />)} />
           <Route path="cases/:id" element={guard('support.view', <CasePage />)} />
-          <Route path="users" element={guard('users.manage', <UsersPage />)} />
+          <Route path="users" element={guard('users.invite', <UsersPage />)} />
           <Route path="settings" element={guard('settings.view', <SettingsPage />)} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>

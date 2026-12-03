@@ -22,6 +22,7 @@ export const PERMISSIONS = [
   'franchise.view',
   'franchise.manage',
   'users.manage',
+  'users.invite',
   'support.view',
   'settings.view',
 ] as const;
@@ -38,18 +39,24 @@ const MANAGER: Permission[] = [
   'promotions.manage', // BR-P-051 and BR-P-065: managers create and manage promotions for their own store
   'reviews.view',
   'reviews.reply',
+  'users.invite', // sales users only, for their own store. Enforced again on the server
   'support.view', // every signed-in person may ask for help
   'settings.view',
 ];
 
+/** Sales sees one store's Transactions and nothing else. No orders.act, so it is view only. */
+const SALES: Permission[] = ['orders.view'];
+
 export const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
   owner: new Set(PERMISSIONS),
   manager: new Set(MANAGER),
+  sales: new Set(SALES),
 };
 
 export const ROLE_LABEL: Record<Role, string> = {
   owner: 'Franchise Owner',
   manager: 'Store Manager',
+  sales: 'Sales',
 };
 
 export function can(role: Role | undefined, permission: Permission): boolean {
@@ -66,7 +73,7 @@ export const ROUTE_PERMISSION: Record<string, Permission> = {
   '/reports': 'reports.view',
   '/payments': 'payments.view',
   '/franchise': 'franchise.view',
-  '/users': 'users.manage',
+  '/users': 'users.invite',
   '/cases': 'support.view',
   '/settings': 'settings.view',
 };

@@ -34,6 +34,7 @@ interface Account extends User {
 const accounts: Account[] = [
   { id: 'u1', firstName: 'Kagiso', surname: 'Mokoena', email: 'kagiso@pizzapalace.co.za', phone: '+27825550147', role: 'owner', status: 'active', stores: [STORES.midrand, STORES.sandton, STORES.rosebank], password: 'Password123!', failedLogins: 0 },
   { id: 'u2', firstName: 'Thabo', surname: 'Nkosi', email: 'thabo@pizzapalace.co.za', phone: '+27715550192', role: 'manager', status: 'active', stores: [STORES.midrand], password: 'Password123!', failedLogins: 0 },
+  { id: 'u7', firstName: 'Lerato', surname: 'Sales', email: 'lerato@pizzapalace.co.za', phone: '+27815550177', role: 'sales', status: 'active', stores: [STORES.midrand], password: 'Password123!', failedLogins: 0 },
   { id: 'u3', firstName: 'Locked', surname: 'Owner', email: 'locked@example.com', phone: '+27821110002', role: 'owner', status: 'locked', stores: [STORES.midrand], password: 'Password123!', failedLogins: 5 },
   { id: 'u4', firstName: 'Suspended', surname: 'Owner', email: 'suspended@example.com', phone: '+27821110003', role: 'owner', status: 'suspended', stores: [STORES.midrand], password: 'Password123!', failedLogins: 0 },
   { id: 'u5', firstName: 'Expired', surname: 'Password', email: 'expired@example.com', phone: '+27821110004', role: 'owner', status: 'active', stores: [STORES.midrand], password: 'Password123!', failedLogins: 0, passwordExpired: true },

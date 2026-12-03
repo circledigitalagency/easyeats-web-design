@@ -64,7 +64,7 @@ export interface PromotionInput {
 export interface Actor {
   id: string;
   name: string;
-  role: 'owner' | 'manager';
+  role: 'owner' | 'manager' | 'sales';
 }
 
 export interface Promotion extends PromotionInput {
