@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useReducer, useState } from 'react';
+import { isLive } from '../../integration/featureApi';
 import { ordersApi } from './api';
 import { AUTO_REJECT_SECS, OrdersError, type DeclineReason, type Order } from './types';
 
@@ -46,6 +47,15 @@ export function useOrders(storeId: string) {
     return () => {
       active = false;
     };
+  }, [storeId]);
+
+  // Their live socket (STOMP) is not wired in yet. Against the real backend the list is fetched again every 15 seconds instead.
+  useEffect(() => {
+    if (!isLive('orders', 'list')) return;
+    const t = window.setInterval(() => {
+      ordersApi.list(storeId).then((list) => dispatch({ type: 'loaded', orders: list }), () => undefined);
+    }, 15_000);
+    return () => window.clearInterval(t);
   }, [storeId]);
 
   useEffect(() => {

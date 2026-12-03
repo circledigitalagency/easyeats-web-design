@@ -56,3 +56,6 @@ export function heatLevel(day: number, hour: number): number {
 
 export const HEAT_COLORS = ['#F1EEE9', '#FCE8CC', '#F9D49F', '#F5B866', '#F28C28', '#C9702A'];
 export const HEAT_NAMES = ['None', 'Quiet', 'Low', 'Moderate', 'Busy', 'Peak'];
+
+/** Their API has no target yet. Used for the gauge. */
+export const TICKET_TARGET = 150;

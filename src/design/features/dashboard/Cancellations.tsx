@@ -1,14 +1,18 @@
 import { Cell, Line, LineChart, Pie, PieChart, ResponsiveContainer } from 'recharts';
 import { Card, CardTitle } from './Card';
-import { CANCELLATIONS, CANCELLATION_RATE_TREND } from './data';
+import type { Cancellations as CancellationData } from './types';
 
-const parts = [
-  { name: 'Customer', value: CANCELLATIONS.customer, color: '#C9852B' },
-  { name: 'Restaurant', value: CANCELLATIONS.restaurant, color: '#D0342C' },
-];
-const total = CANCELLATIONS.customer + CANCELLATIONS.restaurant;
-
-export default function Cancellations() {
+export default function Cancellations({ data }: { data: CancellationData }) {
+  const by = data.byParty ?? {};
+  const CANCELLATIONS = { customer: Number(by.customer ?? 0), restaurant: Number(by.restaurant ?? 0) };
+  const unknown = Number(by.unknown ?? 0);
+  const parts = [
+    { name: 'Customer', value: CANCELLATIONS.customer, color: '#C9852B' },
+    { name: 'Restaurant', value: CANCELLATIONS.restaurant, color: '#D0342C' },
+    ...(unknown ? [{ name: 'Unknown', value: unknown, color: '#A39A8E' }] : []),
+  ];
+  const total = CANCELLATIONS.customer + CANCELLATIONS.restaurant + unknown;
+  const CANCELLATION_RATE_TREND = (data.rateTrend ?? []).map((r) => ({ v: Number(r.rate) }));
   return (
     <Card className="flex min-w-0 flex-col">
       <CardTitle title="Cancellations" subtitle={`By party · ${total} total`} />
@@ -43,7 +47,7 @@ export default function Cancellations() {
       </div>
       <div className="mt-auto border-t border-line-soft pt-3">
         <span className="text-[13px] text-ink-muted">Cancellation rate trend</span>
-        <div className="mt-1.5 h-[60px]" role="img" aria-label="Sparkline of the cancellation rate over the last 7 days, trending slightly up">
+        <div className="mt-1.5 h-[60px]" role="img" aria-label="Sparkline of the cancellation rate over the period">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={CANCELLATION_RATE_TREND}>
               <Line type="monotone" dataKey="v" stroke="#C9852B" strokeWidth={2.5} dot={false} isAnimationActive={false} />

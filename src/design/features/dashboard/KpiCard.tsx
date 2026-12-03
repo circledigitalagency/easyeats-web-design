@@ -10,7 +10,12 @@ interface Props {
   footer: ReactNode;
 }
 
-export function Trend({ text }: { text: string }) {
+/** Change against the previous period. Down is drawn as a warning, never as good news. */
+export function Trend({ change }: { change?: number }) {
+  if (change === undefined || change === null || Number.isNaN(Number(change))) return null;
+  const n = Number(change);
+  const text = `${Math.abs(n).toFixed(1).replace(/\.0$/, '')}% vs prev. period`;
+  if (n < 0) return <WarnChip text={`Down ${text}`} />;
   return (
     <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-good">
       <Icon name="arrowUp" size={14} strokeWidth={2.6} />

@@ -1,3 +1,4 @@
+import type { DashboardApi } from '../features/dashboard/types';
 import type { AuthApi } from '../features/auth/authApi';
 import type { CasesApi } from '../features/cases/casesApi';
 import type { FranchiseApi } from '../features/franchise/franchiseApi';
@@ -50,7 +51,7 @@ export const promotionsNeeds: Needs<PromotionsApi> = {
   update: { method: 'PUT', path: '/api/promotions/{id}', purpose: 'Edit a promotion. Send the version and answer 409 if it changed.', existing: 'PUT /api/promotions/{id}' },
   deactivate: { method: 'DELETE', path: '/api/promotions/{id}', purpose: 'Deactivate a promotion.', existing: 'DELETE /api/promotions/{id}' },
   uploadImage: { method: 'POST', path: '/api/promotions/images', purpose: 'Upload a promotion image and return its URL.' },
-  analytics: { method: 'GET', path: '/api/promotions/analytics/overview', purpose: 'Redemptions and revenue for one promotion.', existing: 'GET /api/promotions/analytics/*' },
+  analytics: { method: 'GET', path: '/api/promotions/{id}/analytics', purpose: 'Redemptions, revenue and ROI for one promotion. Their /api/promotions/analytics/* calls cover the whole account, not one promotion.' },
   downloadCodes: { method: 'GET', path: '/api/promotions/{id}/codes', purpose: 'The promo codes for one promotion.' },
 };
 
@@ -65,7 +66,7 @@ export const menuNeeds: Needs<MenuApi> = {
   deleteItem: { method: 'DELETE', path: '/api/franchises/menus/{itemId}', purpose: 'Delete a menu item.', existing: 'DELETE /api/franchises/menus/{itemId}' },
   uploadItemImage: { method: 'POST', path: '/api/franchises/{id}/menus/images', purpose: 'Upload an item image and return its URL.' },
   setAvailable: { method: 'PATCH', path: '/api/franchises/menus/{itemId}/available', purpose: 'Sold-out switch.' },
-  saveGroup: { method: 'POST', path: '/api/franchises/{id}/option-groups', purpose: 'Create or update an option group.', existing: 'POST /api/franchises/{id}/option-groups' },
+  saveGroup: { method: 'PUT', path: '/api/franchises/{id}/option-groups/{groupId}', purpose: 'Create or edit an option group with its options in one call. Their backend can create a group, add options one at a time and delete a group, but not edit one.' },
   addCategory: { method: 'POST', path: '/api/franchises/{id}/categories', purpose: 'Add a menu category.' },
   uploadCatalog: { method: 'POST', path: '/api/franchises/{id}/catalogs', purpose: 'Upload a menu catalog file.' },
   deleteCatalog: { method: 'DELETE', path: '/api/franchises/{id}/catalogs/{catalogId}', purpose: 'Delete a catalog file.' },
@@ -73,8 +74,8 @@ export const menuNeeds: Needs<MenuApi> = {
 };
 
 export const reportsNeeds: Needs<ReportsApi> = {
-  retention: { method: 'GET', path: '/api/analytics/summary', purpose: 'Repeat-customer rate and trend for the chosen stores and range.', existing: 'GET /api/analytics/summary' },
-  cohorts: { method: 'GET', path: '/api/analytics/cohort', purpose: 'Customer cohorts by acquisition source.', existing: 'GET /api/analytics/cohort' },
+  retention: { method: 'GET', path: '/api/analytics/summary', purpose: 'Repeat-customer figures per store and per week for the chosen stores and range. Their /api/analytics/summary gives one total, not per store or week.' },
+  cohorts: { method: 'GET', path: '/api/analytics/cohort', purpose: 'Cohorts with their size and the number who ordered again, by acquisition source. Their /api/analytics/cohort gives percentages only, with no cohort size or source.' },
   revenue: { method: 'GET', path: '/api/reports/revenue?month=', purpose: 'Revenue for a month, by store.' },
   fulfilment: { method: 'GET', path: '/api/reports/fulfilment', purpose: 'Order outcomes and times for the chosen stores and range.' },
 };
@@ -147,13 +148,6 @@ export const authNeeds: Needs<AuthApi> = {
   completeRecovery: { method: 'POST', path: '/api/otp/recovery/reset-password-email', purpose: 'Finish recovery with a new email or password.', existing: 'POST /api/otp/recovery/reset-password-email' },
 };
 
-export type DashboardApi = {
-  summary: () => Promise<unknown>;
-  sales: () => Promise<unknown>;
-  orders: () => Promise<unknown>;
-  ticketSize: () => Promise<unknown>;
-  cancellations: () => Promise<unknown>;
-};
 export const dashboardNeeds: Needs<DashboardApi> = {
   summary: { method: 'GET', path: '/api/dashboard/summary', purpose: 'Headline numbers for the range and stores.', existing: 'GET /api/dashboard/summary' },
   sales: { method: 'GET', path: '/api/dashboard/sales', purpose: 'Sales trend against the prior period.', existing: 'GET /api/dashboard/sales' },

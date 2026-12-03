@@ -1,10 +1,19 @@
 import { pad2 } from '../../lib/format';
 import { Card } from './Card';
-import { DAYS, HEAT_COLORS, HEAT_NAMES, heatLevel } from './data';
+import { DAYS, HEAT_COLORS, HEAT_NAMES } from './data';
 
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
 
-export default function Heatmap() {
+/** 0 = none ... 5 = peak, scaled to the busiest hour in the data. */
+function level(v: number, max: number): number {
+  if (!v || v <= 0 || max <= 0) return 0;
+  return Math.max(1, Math.min(5, Math.ceil((v / max) * 5)));
+}
+
+export default function Heatmap({ grid, subtitle }: { grid?: number[][]; subtitle: string }) {
+  // Their grid starts on Sunday. Ours starts on Monday.
+  const cell = (d: number, h: number) => Number(grid?.[(d + 1) % 7]?.[h] ?? 0);
+  const max = Math.max(0, ...DAYS.flatMap((_, d) => HOURS.map((h) => cell(d, h))));
   return (
     <Card>
       <div className="flex flex-wrap justify-between gap-2">
@@ -12,7 +21,7 @@ export default function Heatmap() {
           <h2 className="m-0 font-heading text-lg font-bold tracking-tight">Order density</h2>
           <span className="text-[13px] text-ink-muted">Darker = more orders · Peak hours highlighted</span>
         </div>
-        <span className="text-[13px] text-ink-muted">Orders by hour · Last 7 days</span>
+        <span className="text-[13px] text-ink-muted">Orders by hour · {subtitle}</span>
       </div>
 
       <div className="mt-4 overflow-x-auto">
@@ -22,7 +31,7 @@ export default function Heatmap() {
               <span className="w-9 flex-none text-xs text-ink-muted">{day}</span>
               <div className="grid flex-1 grid-cols-24 gap-1">
                 {HOURS.map((h) => {
-                  const lv = heatLevel(d, h);
+                  const lv = level(cell(d, h), max);
                   return (
                     <span
                       key={h}

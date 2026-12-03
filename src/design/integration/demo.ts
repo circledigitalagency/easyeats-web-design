@@ -10,11 +10,13 @@ import { authStorage } from '../../lib/authStorage';
 
 const ROLES: Record<string, string> = { owner: 'STOREOWNER', manager: 'STOREMANAGER', sales: 'STORESALES', admin: 'ADMINISTRATOR' };
 
-const stores = [
-  { id: 1, name: 'Braamfontein', status: 'ACTIVE' },
-  { id: 2, name: 'Rosebank', status: 'ACTIVE' },
-  { id: 3, name: 'Sandton City', status: 'ACTIVE' },
+// The ids match the sample data behind each screen. An owner sees all three stores, everyone else only the first.
+const allStores = [
+  { id: 'midrand', name: 'Midrand', status: 'ACTIVE' },
+  { id: 'sandton', name: 'Sandton Central', status: 'ACTIVE' },
+  { id: 'rosebank', name: 'Rosebank Mall', status: 'ACTIVE' },
 ];
+const storesFor = () => (['owner', 'admin'].includes(sessionStorage.getItem('demo_role') ?? 'owner') ? allStores : allStores.slice(0, 1));
 
 const minsAgo = (m: number) => new Date(Date.now() - m * 60_000).toISOString();
 const orders = [
@@ -37,7 +39,7 @@ function answer(url: string, body?: unknown): unknown {
     sessionStorage.setItem('demo_role', who);
     return { token: 'demo-token', role: ROLES[who], userId: 1, name: 'Thandi Mokoena', email: id || 'demo@easyeats.example', username: id, firstLogin: false };
   }
-  if (path === '/api/franchises') return stores;
+  if (path === '/api/franchises') return storesFor();
   if (path === '/api/users/me') return { firstName: 'Thandi', surname: 'Mokoena', email: 'demo@easyeats.example', companyName: 'EasyEats Demo' };
   if (/\/api\/transactions\/store\/[^/]+\/orders$/.test(path)) return orders;
   return {};

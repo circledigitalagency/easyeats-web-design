@@ -39,7 +39,8 @@ export function defineFeatureApi<T extends object>(feature: string, label: strin
   for (const key of Object.keys(mock)) {
     const impl = (live as Record<string, unknown>)[key];
     if (typeof impl === 'function') {
-      out[key] = impl;
+      // The demo build has no backend to call, so it keeps the sample data. The overlay still tells the truth about what is connected.
+      if (import.meta.env.VITE_DEMO !== 'true') out[key] = impl;
       liveKeys.add(key);
     }
   }

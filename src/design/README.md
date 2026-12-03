@@ -8,8 +8,14 @@ Everything for the new design lives in this folder. The rest of `src/` is the ex
 - `integration/live/<feature>.ts` — real API calls for each feature. Empty stubs are ready to fill in.
 - `integration/needs.ts` — every endpoint the design needs, with what the backend already has.
 
+## What is connected to their backend
+Dashboard (5 calls), Transactions, Users, Reviews, Support cases, nav counts, Promotions (list, create, edit, deactivate, menu categories),
+Franchise (list, save hours), Menu (load, save/delete item, availability, add category, delete catalog), Settings (check password),
+Sign-in, forgot/reset password, support form, terms version. Each lives in `integration/live/<feature>.ts`.
+Needs checking against the real backend: the sales role name (`STORESALES`), and the field names in `live/*.ts` were taken from their pages, not from live responses.
+
 ## The "API needed" overlay
-Screens still on sample data get a dashed amber outline and an "API needed · N" tag. Click it to see `METHOD path — purpose`.
+Screens that still have calls the backend does not have get a dashed amber outline and an "API needed · N" tag. Click it to see `METHOD path — purpose`. Calls their backend already has but the code does not call yet are not counted there: they sit in a folded note, and a screen with only those shows a grey "Sample data" tag.
 To connect a feature: export the method from `integration/live/<feature>.ts` (`export const live: Partial<XApi> = { list, ... }`).
 The method stops being mocked and leaves the overlay list. When all methods of a feature are live, the overlay disappears by itself.
 `VITE_HIDE_API_NEEDED=true` hides every overlay (demos). `orders` list/accept/decline/ready/complete are already live.
