@@ -206,7 +206,7 @@ export default function OrdersPage() {
 						</span>
 					</div>
 				) : view === "cards" ? (
-					<div className="grid grid-cols-[repeat(auto-fill,minmax(340px,1fr))] gap-4">
+					<div className="grid items-start grid-cols-[repeat(auto-fill,minmax(340px,1fr))] gap-4">
 						{visible.map((o) => (
 							<OrderCard
 								key={o.id}
