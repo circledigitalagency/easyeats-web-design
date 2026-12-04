@@ -47,7 +47,7 @@ const MANAGER: Permission[] = [
 ];
 
 /** Sales works one store's Transactions (accept, decline, ready, complete), plus Support and their own Settings. Nothing else, and no exports. */
-const SALES: Permission[] = ['orders.view', 'orders.act', 'support.view', 'settings.view'];
+const SALES: Permission[] = ['orders.view', 'orders.act'];
 
 export const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
   owner: new Set(PERMISSIONS.filter((p) => p !== 'admin.tools')),

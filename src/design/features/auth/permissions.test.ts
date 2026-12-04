@@ -24,12 +24,14 @@ describe('permissions', () => {
     expect(can('manager', 'users.manage')).toBe(false);
     expect(ROUTE_PERMISSION['/users']).toBe('users.invite');
   });
-  it('sales works Transactions, plus Support and Settings, and nothing else', () => {
-    expect(PERMISSIONS.filter((p) => can('sales', p))).toEqual(['orders.view', 'orders.act', 'support.view', 'settings.view']);
+  it('sales sees Transactions only', () => {
+    expect(PERMISSIONS.filter((p) => can('sales', p))).toEqual(['orders.view', 'orders.act']);
     expect(can('sales', 'orders.act')).toBe(true);
     expect(can('sales', 'dashboard.view')).toBe(false);
     const labels = visibleGroups((p) => can('sales', p)).flatMap((g) => g.items.map((i) => i.label));
-    expect(labels).toEqual(['Transactions', 'Support', 'Settings']);
+    expect(labels).toEqual(['Transactions']);
+    expect(can('sales', 'support.view')).toBe(false);
+    expect(can('sales', 'settings.view')).toBe(false);
   });
   it('sales lands on Transactions, others on the dashboard', () => {
     expect(homePath((p) => can('sales', p))).toBe('/orders');
