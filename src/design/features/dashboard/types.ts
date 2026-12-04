@@ -41,8 +41,6 @@ export interface DashboardApi {
   orders(p: DashboardParams): Promise<OrdersStats>;
   ticketSize(p: DashboardParams): Promise<TicketSize>;
   cancellations(p: DashboardParams): Promise<Cancellations>;
-  /** The dashboard for the range and stores as a CSV file. Their backend has no export. */
-  exportReport(p: DashboardParams): Promise<Blob>;
 }
 
 export interface DashboardData {

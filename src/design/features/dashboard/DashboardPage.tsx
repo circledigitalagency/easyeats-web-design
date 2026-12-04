@@ -14,7 +14,8 @@ import { rand } from "./format";
 import type { DashboardParams } from "./types";
 import { useDashboard } from "./useDashboard";
 import { dash } from '../../integration/routes';
-import { dashboardApi } from "../../integration/dashboardApi";
+import { useAuth } from "../auth/AuthContext";
+import { exportAnalyticsCSV, exportAnalyticsPDF } from "../../../lib/exportAnalytics";
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 const daysAgo = (n: number) => {
@@ -53,18 +54,32 @@ export default function DashboardPage() {
 		};
 	}, [store?.id]);
 
-	async function exportReport() {
-		try {
-			const blob = await dashboardApi.exportReport(params);
-			const url = URL.createObjectURL(blob);
-			const a = document.createElement("a");
-			a.href = url;
-			a.download = `dashboard-${iso(new Date())}.csv`;
-			a.click();
-			URL.revokeObjectURL(url);
-		} catch {
-			/* Nothing to download until the backend has the export. */
-		}
+	const { user } = useAuth();
+	const { stores } = useStore();
+	const [menu, setMenu] = useState(false);
+
+	/** Their export code (src/lib/exportAnalytics.js) builds the CSV and the PDF, so the files match the ones their dashboard makes. */
+	function exportFile(kind: "csv" | "pdf") {
+		setMenu(false);
+		const days = params.startDate && params.endDate ? Math.max(1, Math.round((+new Date(params.endDate) - +new Date(params.startDate)) / 86_400_000) + 1) : params.days;
+		const input = {
+			summary: data.summary,
+			salesData: data.sales,
+			ordersData: data.orders,
+			ticketData: data.ticket,
+			cancelData: data.cancellations,
+			promoData: { promotions: [] },
+			franchises: stores.map((x) => ({ id: x.id, name: x.name, brandName: x.name })),
+			selectedStores: store ? [store.id] : [],
+			selectedDays: days,
+			customRange: params.startDate && params.endDate ? { start: params.startDate, end: params.endDate } : null,
+			ticketTarget: TICKET_TARGET,
+			selectedPromotion: null,
+			user: { name: user ? `${user.firstName} ${user.surname}`.trim() : undefined, email: user?.email, franchiseName: store?.name, storeName: store?.name },
+			effectiveRole: ({ owner: "STOREOWNER", manager: "STOREMANAGER", admin: "ADMINISTRATOR", sales: "STORESALES" } as Record<string, string>)[user?.role ?? ""] ?? "STOREOWNER",
+		};
+		if (kind === "csv") exportAnalyticsCSV(input);
+		else exportAnalyticsPDF(input);
 	}
 
 	const s = data.summary;
@@ -109,14 +124,28 @@ export default function DashboardPage() {
 						<input aria-label="To" type="date" value={custom.end} min={custom.start} max={iso(new Date())} onChange={(e) => setCustom((c) => ({ ...c, end: e.target.value }))} className="min-h-[44px] rounded-xl border border-line-strong bg-white px-3" />
 					</span>
 				)}
+				<div className="relative">
 					<button
 						type="button"
-						onClick={() => void exportReport()}
+						aria-haspopup="menu"
+						aria-expanded={menu}
+						onClick={() => setMenu((v) => !v)}
 						className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-line-strong bg-white px-4 text-sm font-semibold"
 					>
 						<Icon name="download" size={16} strokeWidth={2} />
 						Export
 					</button>
+					{menu && (
+						<div role="menu" className="absolute right-0 top-full z-20 mt-1 w-44 overflow-hidden rounded-xl border border-line bg-white py-1 shadow-card">
+							{(["csv", "pdf"] as const).map((k) => (
+								<button key={k} type="button" role="menuitem" onClick={() => exportFile(k)} className="flex min-h-[44px] w-full items-center gap-2 bg-transparent px-4 text-left text-sm font-semibold hover:bg-page">
+									<Icon name="download" size={14} strokeWidth={2} />
+									Export {k.toUpperCase()}
+								</button>
+							))}
+						</div>
+					)}
+				</div>
 			</PageHeader>
 
 			<div className="flex flex-col gap-6 px-8 pb-12 pt-7">
