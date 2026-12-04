@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { featureLabel, missingApis, overlaysHidden } from './featureApi';
+import { backendChanges, featureLabel, missingApis, overlaysHidden } from './featureApi';
 
 interface Props {
   feature: string;
@@ -20,8 +20,9 @@ export default function ApiNeeded({ feature, only, children }: Props) {
   const all = missingApis(feature, only);
   const missing = all.filter((m) => !m.need.existing); // the backend has to build these
   const toConnect = all.filter((m) => m.need.existing); // the backend has these, the code does not call them yet
-  if (all.length === 0 || overlaysHidden()) return <>{children}</>;
-  const needsBackend = missing.length > 0;
+  const changes = backendChanges(feature, only); // connected, but the backend has to change
+  if ((all.length === 0 && changes.length === 0) || overlaysHidden()) return <>{children}</>;
+  const needsBackend = missing.length + changes.length > 0;
 
   return (
     <div className="relative min-h-full" data-api-needed={feature}>
@@ -34,13 +35,13 @@ export default function ApiNeeded({ feature, only, children }: Props) {
           className={`inline-flex min-h-[32px] items-center gap-2 rounded-full px-3 text-[13px] font-bold shadow-card ${needsBackend ? 'bg-[#FEF0D3] text-[#7A3E06] hover:bg-[#FCE3B4]' : 'bg-page text-ink-soft hover:bg-line-soft'}`}
         >
           <span aria-hidden="true" className={`h-2 w-2 rounded-full ${needsBackend ? 'bg-[#E0A24A]' : 'bg-ink-muted'}`} />
-          {needsBackend ? `API needed · ${missing.length}` : 'Sample data'}
+          {needsBackend ? `API needed · ${missing.length + changes.length}` : 'Sample data'}
         </button>
         {open && (
           <div role="dialog" aria-label={`APIs needed for ${featureLabel(feature)}`} className="w-[min(420px,calc(100vw-2rem))] rounded-2xl border border-[#E0A24A] bg-white p-4 shadow-pop">
             <p className="m-0 text-[15px] font-bold text-ink">{featureLabel(feature)}</p>
             <p className="m-0 mt-1 text-[13px] text-ink-soft">
-              {needsBackend ? 'Part of this screen is showing sample data. The backend does not have these calls yet.' : 'Part of this screen is showing sample data. Their backend has the calls, they are not connected in code yet.'}
+              {needsBackend ? (missing.length > 0 ? 'Part of this screen is showing sample data. The backend does not have these calls yet.' : 'This screen is connected, but the backend has to change before all of it works.') : 'Part of this screen is showing sample data. Their backend has the calls, they are not connected in code yet.'}
             </p>
             <ul className="m-0 mt-3 flex max-h-[50vh] list-none flex-col gap-3 overflow-y-auto p-0">
               {missing.map(({ key, need }) => (
@@ -52,6 +53,19 @@ export default function ApiNeeded({ feature, only, children }: Props) {
                 </li>
               ))}
             </ul>
+            {changes.length > 0 && (
+              <ul className="m-0 mt-3 flex list-none flex-col gap-3 border-t border-line-soft p-0 pt-3">
+                {changes.map(({ key, need }) => (
+                  <li key={key} className="flex flex-col gap-0.5">
+                    <span className="text-[11px] font-bold uppercase tracking-wide text-[#7A3E06]">Backend change needed</span>
+                    <code className="break-all text-[13px] font-bold text-ink">
+                      {need.method} {need.path}
+                    </code>
+                    <span className="text-[13px] text-ink-soft">{need.change}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
             {toConnect.length > 0 && (
               <details className="mt-3 text-[12px] text-ink-muted">
                 <summary className="cursor-pointer font-semibold">Already in their backend, not connected yet ({toConnect.length})</summary>

@@ -18,6 +18,8 @@ export interface ApiNeed {
   purpose: string;
   /** Their backend already has something close to this. The live method only has to call it and map the result. */
   existing?: string;
+  /** The method is connected, but their backend has to change before it fully works (a new field, a longer value, a new status code). Listed in the overlay until the change is made and this line is removed. */
+  change?: string;
 }
 
 export type Needs<T> = { [K in keyof T]: ApiNeed };
@@ -59,6 +61,15 @@ export function missingApis(feature: string, only?: readonly string[]): MissingA
   if (!entry) return [];
   return Object.entries(entry.needs)
     .filter(([key]) => !entry.live.has(key) && (!only || only.includes(key)))
+    .map(([key, need]) => ({ key, need }));
+}
+
+/** Connected methods that still need a change on their backend. */
+export function backendChanges(feature: string, only?: readonly string[]): MissingApi[] {
+  const entry = registry.get(feature);
+  if (!entry) return [];
+  return Object.entries(entry.needs)
+    .filter(([key, need]) => entry.live.has(key) && !!need.change && (!only || only.includes(key)))
     .map(([key, need]) => ({ key, need }));
 }
 
