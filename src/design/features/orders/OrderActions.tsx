@@ -20,7 +20,7 @@ export default function OrderActions({ order, variant, onAccept, onDecline, onRe
   const { can } = useAuth();
   if (!can('orders.act')) return null; // sales is view only
   const base = 'inline-flex min-h-[48px] items-center justify-center gap-2 font-bold';
-  const size = variant === 'card' ? `${base} flex-1 rounded-[14px] text-[15px]` : `${base} min-h-[44px] rounded-xl px-4 text-sm`;
+  const size = variant === 'card' ? `${base} flex-1 rounded-[14px] text-[15px] uppercase tracking-wide` : `${base} min-h-[44px] rounded-xl px-4 text-sm`;
 
   if (order.status === 'incoming') {
     return (
@@ -31,7 +31,7 @@ export default function OrderActions({ order, variant, onAccept, onDecline, onRe
         <button
           type="button"
           onClick={() => onDecline(order.id)}
-          className={`${size} border border-[#D9D1C5] bg-white text-ink hover:bg-page`}
+          className={`${size} ${variant === 'card' ? 'border-2 border-bad text-bad' : 'border border-[#D9D1C5] text-ink'} bg-white hover:bg-page`}
         >
           Decline
         </button>
