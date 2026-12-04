@@ -25,18 +25,38 @@ export interface Order {
   notes: string;
   items: OrderItem[];
   declineReason?: string;
+  /** This order was placed again after a decline for an item being out of stock. */
+  reorderOf?: { id: string; reason: string; item?: string };
+  /** The declined order was placed again as this one. */
+  reorderedAs?: string;
 }
 
-export type OrdersErrorCode = 'code_wrong';
+/** 'taken': someone else already accepted or declined it. 'failed': the call did not go through, so trying again is fine. */
+export type OrdersErrorCode = 'code_wrong' | 'taken' | 'failed';
 export class OrdersError extends Error {
   constructor(public code: OrdersErrorCode) {
     super(code);
   }
 }
 
-/** Exactly two predefined reasons (FR-111). */
-export const DECLINE_REASONS = ['Item out of stock', "Currently can't take orders"] as const;
-export type DeclineReason = (typeof DECLINE_REASONS)[number];
+/** What staff pick when they decline. The customer sees the text on WhatsApp. */
+export type DeclineInput = { kind: 'item'; item: string } | { kind: 'busy' } | { kind: 'other'; text: string };
+export const OTHER_MAX = 100;
+
+/** The reason as one line, for the customer message, the card and the decline call. */
+export function declineSummary(d: DeclineInput): string {
+  if (d.kind === 'item') return `Item out of stock: ${d.item}`;
+  if (d.kind === 'busy') return "Currently can't take orders";
+  return `Other: ${d.text.trim()}`;
+}
+
+/** Can the Decline button be pressed. */
+export function isDeclineReady(d: DeclineInput | null): d is DeclineInput {
+  if (!d) return false;
+  if (d.kind === 'item') return d.item.length > 0;
+  if (d.kind === 'other') return d.text.trim().length > 0;
+  return true;
+}
 
 /** Business rules from the Transactions requirements. */
 export const ACCEPT_WINDOW_SECS = 120; // BRULE-T-002

@@ -3,6 +3,7 @@ import Icon from '../../components/Icon';
 import { useAuth } from '../auth/AuthContext';
 import { money } from '../../lib/format';
 import OrderActions, { type OrderHandlers } from './OrderActions';
+import ReorderNote, { ReorderChip } from './ReorderNote';
 import { STATUS } from './status';
 import { dueToYou, PLATFORM_FEE, type Order } from './types';
 
@@ -10,10 +11,12 @@ interface Props extends OrderHandlers {
   order: Order;
   storeName: string;
   onClose: () => void;
+  /** Opens another order's ticket, for the reorder links. */
+  onOpen?: (id: string) => void;
 }
 
 /** Slide-in order ticket (FR-120): items, quantities, modifiers, notes, totals. */
-export default function TicketPanel({ order, storeName, onClose, ...handlers }: Props) {
+export default function TicketPanel({ order, storeName, onClose, onOpen, ...handlers }: Props) {
   const s = STATUS[order.status];
   const { can } = useAuth();
 
@@ -70,6 +73,17 @@ export default function TicketPanel({ order, storeName, onClose, ...handlers }: 
               </div>
             ))}
           </dl>
+
+          {onOpen && (order.reorderOf || order.reorderedAs) && (
+            <div className="flex flex-col gap-2 rounded-2xl border border-line px-4 py-3">
+              {order.reorderOf && (
+                <span className="self-start">
+                  <ReorderChip />
+                </span>
+              )}
+              <ReorderNote order={order} onOpen={onOpen} />
+            </div>
+          )}
 
           <section>
             <h2 className="m-0 mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">Items</h2>

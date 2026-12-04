@@ -1,6 +1,6 @@
 import api from '../../../lib/api';
 import type { OrdersApi } from '../../features/orders/ordersApi';
-import type { Order, OrderStatus } from '../../features/orders/types';
+import { declineSummary, OrdersError, type Order, type OrderStatus } from '../../features/orders/types';
 
 /**
  * Orders against their backend (the same calls their Transactions page makes).
@@ -52,7 +52,11 @@ const act = (id: string, action: string, body: object = {}) => api.post(`/api/tr
 export const live: Partial<OrdersApi> = {
   list: (storeId) => api.get(`/api/transactions/store/${storeId}/orders`).then((r) => (Array.isArray(r.data) ? (r.data as ApiOrder[]).map((o) => toOrder(o)) : [])),
   accept: (id) => act(id, 'accept'),
-  decline: (id, reason) => act(id, 'decline', { reason }),
+  // The reason is now one line of free text ("Item out of stock: Chicken Burger", "Other: ..."), not one of two fixed values.
+  decline: (id, reason) =>
+    act(id, 'decline', { reason: declineSummary(reason) }).catch((e: { response?: { status?: number } }) => {
+      throw new OrdersError(e.response?.status === 409 ? 'taken' : 'failed');
+    }),
   ready: (id) => act(id, 'ready'),
   complete: (id) => act(id, 'complete'),
 };

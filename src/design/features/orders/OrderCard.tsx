@@ -2,6 +2,7 @@ import Icon from '../../components/Icon';
 import { useAuth } from '../auth/AuthContext';
 import { money, mmss } from '../../lib/format';
 import OrderActions, { type OrderHandlers } from './OrderActions';
+import ReorderNote, { ReorderChip } from './ReorderNote';
 import { STATUS } from './status';
 import { dueToYou, getTimer, type Order } from './types';
 
@@ -30,13 +31,18 @@ export default function OrderCard({ order, storeName, onOpen, ...handlers }: Pro
       >
         <span className="flex items-center justify-between gap-3">
           <span className="font-sans text-[22px] font-bold tracking-tight">#{order.id}</span>
-          <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${s.chip}`}>{s.label}</span>
+          <span className="flex items-center gap-1.5">
+            {order.reorderOf && <ReorderChip />}
+            <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${s.chip}`}>{s.label}</span>
+          </span>
         </span>
         <span className="mt-0.5 block text-[13px] text-ink-muted">
           Placed {order.placedAt} · {storeName}
         </span>
         <span className="mt-3 block text-sm leading-normal">{summary}</span>
       </button>
+
+      <ReorderNote order={order} onOpen={onOpen} className="mx-5 mb-3.5" />
 
       {timer && (
         <div className="mx-5 mb-3.5 flex flex-col gap-2 rounded-2xl bg-[#FFF6E3] px-3.5 py-3">

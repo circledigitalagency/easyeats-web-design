@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { dash } from "../../integration/routes";
 import Icon from "../../components/Icon";
 import PageHeader from "../../components/PageHeader";
 import Toast, { useToast } from "../../components/Toast";
@@ -19,6 +21,7 @@ const VIEWS = ["cards", "table"] as const;
 
 export default function OrdersPage() {
 	const { store } = useStore();
+	const navigate = useNavigate();
 	const { orders, loading, accept, decline, markReady, complete } = useOrders(
 		store.id,
 	);
@@ -96,6 +99,7 @@ export default function OrdersPage() {
 		onComplete: (id: string) => setCodeId(id),
 	};
 
+	const declineOrder = declineId ? orders.find((o) => o.id === declineId) : undefined;
 	const codeOrder = codeId ? orders.find((o) => o.id === codeId) : undefined;
 	const finish = () => {
 		setCodeId(null);
@@ -230,18 +234,20 @@ export default function OrdersPage() {
 					order={ticketOrder}
 					storeName={store.name}
 					onClose={() => setTicketId(null)}
+					onOpen={setTicketId}
 					{...handlers}
 				/>
 			)}
-			{declineId && (
+			{declineOrder && (
 				<DeclineModal
-					orderId={declineId}
-					onCancel={() => setDeclineId(null)}
-					onConfirm={(reason) => {
-						decline(declineId, reason);
+					order={declineOrder}
+					storeName={store.name}
+					onClose={() => {
 						setDeclineId(null);
 						setTicketId(null);
 					}}
+					onDecline={(reason) => decline(declineOrder.id, reason)}
+					onOpenMenu={() => navigate(dash("/menu"))}
 				/>
 			)}
 			{codeOrder && (

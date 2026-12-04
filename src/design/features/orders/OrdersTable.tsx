@@ -69,6 +69,7 @@ export default function OrdersTable({ orders, sortKey, sortDir, onSort, onOpen, 
                 className="min-h-[44px] bg-transparent p-0 text-left font-sans text-base font-bold underline decoration-[#D9D1C5] underline-offset-4"
               >
                 #{o.id}
+                {o.reorderOf && <span className="ml-2 align-middle text-xs font-bold text-ink-muted no-underline">REORDER</span>}
               </button>
               <span role="cell" className="text-ink-muted">
                 {o.placedAt}

@@ -15,6 +15,7 @@ import type { OrdersApi } from './ordersApi';
  * New orders should arrive over a WebSocket (FR-100); on reconnect refetch the list (FR-127).
  */
 const SEED: Order[] = [
+  { id: '4822', placedAt: '09:30', customerPhone: '+27 *** *** 3350', status: 'incoming', handoff: 'collection', elapsedSecs: 8, total: 139, reorderOf: { id: '4807', reason: 'Item out of stock: Calzone', item: 'Calzone' }, notes: 'No notes from the customer.', items: [{ qty: 1, name: 'Calzone', mods: 'Large' }] },
   { id: '4821', placedAt: '09:28', customerPhone: '+27 *** *** 3104', status: 'incoming', handoff: 'collection', elapsedSecs: 20, total: 132, notes: 'Please cut the pizzas into 8 slices.', items: [{ qty: 2, name: 'Margherita', mods: 'Large · Extra cheese' }, { qty: 1, name: 'Garlic bread', mods: 'Regular' }] },
   { id: '4820', placedAt: '09:27', customerPhone: '+27 *** *** 8872', status: 'incoming', handoff: 'collection', elapsedSecs: 75, total: 118, notes: 'No notes from the customer.', items: [{ qty: 1, name: 'Pepperoni', mods: 'Medium · No olives' }, { qty: 2, name: 'Cola 440 ml', mods: 'Cold' }] },
   { id: '4819', placedAt: '09:24', customerPhone: '+27 *** *** 5521', status: 'incoming', handoff: 'delivery', elapsedSecs: 190, total: 210, notes: 'Ring the bell at gate B.', items: [{ qty: 4, name: 'Chicken wings', mods: 'Hot sauce · Side of ranch' }] },
@@ -24,7 +25,9 @@ const SEED: Order[] = [
   { id: '4812', placedAt: '08:51', customerPhone: '+27 *** *** 9018', status: 'ready', handoff: 'collection', elapsedSecs: 0, total: 168, notes: 'No notes from the customer.', items: [{ qty: 2, name: 'Hawaiian', mods: 'Medium' }] },
   { id: '4810', placedAt: '08:40', customerPhone: '+27 *** *** 1175', status: 'completed', handoff: 'collection', elapsedSecs: 0, total: 189, notes: 'No notes from the customer.', items: [{ qty: 1, name: 'Pepperoni', mods: 'Large' }, { qty: 1, name: 'Wedges', mods: 'Peri-peri' }] },
   { id: '4809', placedAt: '08:33', customerPhone: '+27 *** *** 6620', status: 'completed', handoff: 'delivery', elapsedSecs: 0, total: 74, notes: 'No notes from the customer.', items: [{ qty: 1, name: 'Margherita', mods: 'Small' }] },
-  { id: '4807', placedAt: '08:21', customerPhone: '+27 *** *** 3350', status: 'declined', handoff: 'collection', elapsedSecs: 0, total: 139, declineReason: 'Declined: Item out of stock', notes: 'No notes from the customer.', items: [{ qty: 1, name: 'Calzone', mods: 'Large' }] },
+  { id: '4807', placedAt: '08:21', customerPhone: '+27 *** *** 3350', status: 'declined', handoff: 'collection', elapsedSecs: 0, total: 139, declineReason: 'Declined: Item out of stock: Calzone', reorderedAs: '4822', notes: 'No notes from the customer.', items: [{ qty: 1, name: 'Calzone', mods: 'Large' }] },
+  { id: '4806', placedAt: '08:17', customerPhone: '+27 *** *** 6102', status: 'declined', handoff: 'collection', elapsedSecs: 0, total: 128, declineReason: 'Declined: Item out of stock: Hawaiian', reorderedAs: '4818', notes: 'No notes from the customer.', items: [{ qty: 1, name: 'Hawaiian', mods: 'Medium' }, { qty: 1, name: 'Cola 440 ml' }] },
+  { id: '4818', placedAt: '08:24', customerPhone: '+27 *** *** 6102', status: 'accepted', handoff: 'collection', elapsedSecs: 0, total: 128, reorderOf: { id: '4806', reason: 'Item out of stock: Hawaiian', item: 'Hawaiian' }, notes: 'No notes from the customer.', items: [{ qty: 1, name: 'Pepperoni', mods: 'Medium' }, { qty: 1, name: 'Cola 440 ml' }] },
   { id: '4803', placedAt: '08:02', customerPhone: '+27 *** *** 7781', status: 'declined', handoff: 'collection', elapsedSecs: 0, total: 112, declineReason: 'Auto-rejected: no response within 5 minutes', notes: 'No notes from the customer.', items: [{ qty: 2, name: 'Pepperoni', mods: 'Small' }] },
 ];
 
@@ -39,7 +42,7 @@ const wait = <T,>(value: T, ms = 120) => new Promise<T>((resolve) => setTimeout(
 export const mockOrdersApi: OrdersApi = {
   list: (_storeId) => wait(SEED.map((o) => ({ ...o, items: o.items.map((i) => ({ ...i })) }))),
   accept: (id) => wait({ id }),
-  decline: (id, _reason) => wait({ id }),
+  decline: (id, _reason) => wait({ id }, 500),
   ready: (id) => {
     const code = generateReadyCode(new Set(codes.values()));
     codes.set(id, code);

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useReducer, useState } from 'react';
 import { isLive } from '../../integration/featureApi';
 import { ordersApi } from './api';
-import { AUTO_REJECT_SECS, OrdersError, type DeclineReason, type Order } from './types';
+import { AUTO_REJECT_SECS, declineSummary, OrdersError, type DeclineInput, type Order } from './types';
 
 type Action =
   | { type: 'loaded'; orders: Order[] }
@@ -69,10 +69,16 @@ export function useOrders(storeId: string) {
     void ordersApi.accept(id);
   }, []);
 
-  const decline = useCallback((id: string, reason: DeclineReason) => {
-    dispatch({ type: 'patch', id, patch: { status: 'declined', declineReason: `Declined: ${reason}` } });
-    void ordersApi.decline(id, reason);
-  }, []);
+  /** Waits for the server before the order moves to Declined, so a lost connection or an order someone else took is reported, not hidden. */
+  const decline = useCallback(async (id: string, reason: DeclineInput) => {
+    try {
+      await ordersApi.decline(id, reason);
+    } catch (e) {
+      if (e instanceof OrdersError && e.code === 'taken') ordersApi.list(storeId).then((list) => dispatch({ type: 'loaded', orders: list }), () => undefined);
+      throw e;
+    }
+    dispatch({ type: 'patch', id, patch: { status: 'declined', declineReason: `Declined: ${declineSummary(reason)}` } });
+  }, [storeId]);
 
   const markReady = useCallback((id: string) => {
     dispatch({ type: 'patch', id, patch: { status: 'ready' } });
