@@ -9,6 +9,10 @@ const day = (i: number) => {
 
 /** Sample numbers in the shape their endpoints return. */
 export const mockDashboardApi: DashboardApi = {
+  async exportReport() {
+    // No file until their backend has the export, so a download can never carry made-up numbers.
+    throw new Error('Export is not connected yet.');
+  },
   async summary() {
     return {
       sales: { value: 12480, change: 14.2 },

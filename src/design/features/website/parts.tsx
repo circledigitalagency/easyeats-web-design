@@ -50,10 +50,10 @@ export function ButtonLink({ to, href, onClick, variant = 'dark', children, clas
   );
 }
 
-/** Sets the tab title and the search description for a page. */
-export function usePageMeta(title: string, description: string) {
+/** Sets the search description for a page. The tab title on the website is always just EasyEats. */
+export function usePageMeta(_title: string, description: string) {
   useEffect(() => {
-    document.title = title;
+    document.title = 'EasyEats';
     let tag = document.querySelector<HTMLMetaElement>('meta[name="description"]');
     if (!tag) {
       tag = document.createElement('meta');
@@ -61,7 +61,7 @@ export function usePageMeta(title: string, description: string) {
       document.head.appendChild(tag);
     }
     tag.content = description;
-  }, [title, description]);
+  }, [description]);
 }
 
 export const PAGE_X = 'mx-auto w-full max-w-[1600px] px-5 sm:px-10 lg:px-16';

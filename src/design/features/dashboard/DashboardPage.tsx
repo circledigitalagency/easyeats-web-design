@@ -14,6 +14,7 @@ import { rand } from "./format";
 import type { DashboardParams } from "./types";
 import { useDashboard } from "./useDashboard";
 import { dash } from '../../integration/routes';
+import { dashboardApi } from "../../integration/dashboardApi";
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 const daysAgo = (n: number) => {
@@ -51,6 +52,20 @@ export default function DashboardPage() {
 			alive = false;
 		};
 	}, [store?.id]);
+
+	async function exportReport() {
+		try {
+			const blob = await dashboardApi.exportReport(params);
+			const url = URL.createObjectURL(blob);
+			const a = document.createElement("a");
+			a.href = url;
+			a.download = `dashboard-${iso(new Date())}.csv`;
+			a.click();
+			URL.revokeObjectURL(url);
+		} catch {
+			/* Nothing to download until the backend has the export. */
+		}
+	}
 
 	const s = data.summary;
 	const avg = Number(s.ticketSize?.value ?? data.ticket.avgTicketSize ?? 0);
@@ -94,13 +109,14 @@ export default function DashboardPage() {
 						<input aria-label="To" type="date" value={custom.end} min={custom.start} max={iso(new Date())} onChange={(e) => setCustom((c) => ({ ...c, end: e.target.value }))} className="min-h-[44px] rounded-xl border border-line-strong bg-white px-3" />
 					</span>
 				)}
-				<button
-					type="button"
-					className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-line-strong bg-white px-4 text-sm font-semibold"
-				>
-					<Icon name="download" size={16} strokeWidth={2} />
-					Export
-				</button>
+					<button
+						type="button"
+						onClick={() => void exportReport()}
+						className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-line-strong bg-white px-4 text-sm font-semibold"
+					>
+						<Icon name="download" size={16} strokeWidth={2} />
+						Export
+					</button>
 			</PageHeader>
 
 			<div className="flex flex-col gap-6 px-8 pb-12 pt-7">

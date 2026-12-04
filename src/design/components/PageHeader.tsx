@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useDocumentTitle } from '../lib/useDocumentTitle';
 
 interface Props {
   title: string;
@@ -11,6 +12,7 @@ interface Props {
 }
 
 export default function PageHeader({ title, children, description, footer }: Props) {
+  useDocumentTitle(title);
   return (
     <header className="flex flex-col gap-2.5 border-b border-line bg-white px-8 pt-5">
       <nav aria-label="Breadcrumb" className="text-[13px] text-ink-muted">

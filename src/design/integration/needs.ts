@@ -166,6 +166,7 @@ export const dashboardNeeds: Needs<DashboardApi> = {
   orders: { method: 'GET', path: '/api/dashboard/orders', purpose: 'Live orders, top items and busy hours.', existing: 'GET /api/dashboard/orders' },
   ticketSize: { method: 'GET', path: '/api/dashboard/ticket-size', purpose: 'Average ticket against target.', existing: 'GET /api/dashboard/ticket-size' },
   cancellations: { method: 'GET', path: '/api/dashboard/cancellations', purpose: 'Cancellations by customer and restaurant, with the rate trend.', existing: 'GET /api/dashboard/cancellations' },
+  exportReport: { method: 'GET', path: '/api/dashboard/export', purpose: 'The dashboard for the chosen range and stores as a CSV file. Their Download Report button has no action behind it either.' },
 };
 
 export const enquiriesNeeds: Needs<EnquiriesApi> = {
