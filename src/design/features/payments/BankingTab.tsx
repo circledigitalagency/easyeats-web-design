@@ -20,7 +20,7 @@ export default function BankingTab() {
 		`banking-${storeId}`,
 	);
 	const [b, setB] = useState<Banking | null>(null);
-	const [pick, setPick] = useState<PayoutCycle>("weekly");
+	const [pick, setPick] = useState<PayoutCycle | null>("weekly");
 	const [busy, setBusy] = useState(false);
 	const [fail, setFail] = useState(false);
 	const toast = useToast();
@@ -32,19 +32,24 @@ export default function BankingTab() {
 
 	const a = b.account;
 	const baseline = b.pending?.cycle ?? b.cycle;
-	const dirty = pick !== baseline;
-	const info = CYCLES[pick];
+	const dirty = pick !== null && pick !== baseline;
+	const info = pick ? CYCLES[pick] : null;
 
 	async function save() {
 		if (!b) return;
 		setBusy(true);
 		setFail(false);
 		try {
-			if (pick === b.cycle) {
+			if (pick === null) return;
+			if (b.cycle === null) {
+				const next = await paymentsApi.scheduleCycle(storeId, pick);
+				setB(next);
+				toast.show(`Your payouts are set to ${CYCLES[pick].label.toLowerCase()}.`);
+			} else if (pick === b.cycle) {
 				const next = await paymentsApi.cancelCycleChange(storeId);
 				setB(next);
 				toast.show(
-					`The change is cancelled. You stay on ${CYCLES[next.cycle].label.toLowerCase()} payouts.`,
+					`The change is cancelled. You stay on ${CYCLES[b.cycle].label.toLowerCase()} payouts.`,
 				);
 			} else {
 				const next = await paymentsApi.scheduleCycle(storeId, pick);
@@ -65,9 +70,7 @@ export default function BankingTab() {
 			const next = await paymentsApi.cancelCycleChange(storeId);
 			setB(next);
 			setPick(next.cycle);
-			toast.show(
-				`The change is cancelled. You stay on ${CYCLES[next.cycle].label.toLowerCase()} payouts.`,
-			);
+			if (next.cycle) toast.show(`The change is cancelled. You stay on ${CYCLES[next.cycle].label.toLowerCase()} payouts.`);
 		} catch {
 			setFail(true);
 		} finally {
@@ -195,7 +198,7 @@ export default function BankingTab() {
 								scheduled.
 							</b>{" "}
 							It starts on {dayLabel(b.pending.effective)}. Until then you stay
-							on {CYCLES[b.cycle].label.toLowerCase()}.
+							on {b.cycle ? CYCLES[b.cycle].label.toLowerCase() : 'your current schedule'}.
 						</span>
 						<button
 							type="button"
@@ -206,6 +209,9 @@ export default function BankingTab() {
 							Cancel the change
 						</button>
 					</div>
+				)}
+				{b.cycle === null && (
+					<Notice tone="info">You have not chosen a payout schedule yet. Pick how often you want to be paid and save it.</Notice>
 				)}
 				<div className="grid gap-x-10 gap-y-6 md:grid-cols-2">
 					<div>
@@ -267,9 +273,11 @@ export default function BankingTab() {
 								>
 									{busy
 										? "Saving…"
-										: pick === b.cycle
-											? `Keep ${CYCLES[b.cycle].label.toLowerCase()} payouts`
-											: "Schedule change"}
+										: b.cycle === null
+											? "Save payout schedule"
+											: pick === b.cycle
+												? `Keep ${CYCLES[b.cycle].label.toLowerCase()} payouts`
+												: "Schedule change"}
 								</Button>
 								<Button
 									variant="secondary"
@@ -280,7 +288,7 @@ export default function BankingTab() {
 								</Button>
 							</div>
 						)}
-						{dirty && pick !== b.cycle && (
+						{dirty && b.cycle !== null && pick !== b.cycle && (
 							<p className="m-0 mt-2 text-[13px] text-ink-muted">
 								A change starts when the current period ends, so no payout is
 								missed or paid twice.
@@ -289,6 +297,8 @@ export default function BankingTab() {
 					</div>
 
 					<div aria-live="polite">
+						{info ? (
+						<>
 						<h3 className="m-0 mb-3 font-display text-lg font-normal tracking-tight">
 							What {info.label.toLowerCase()} means
 						</h3>
@@ -298,6 +308,10 @@ export default function BankingTab() {
 							<Fact label="Paid">{info.frequency}</Fact>
 							<Fact label="Minimum payout">{info.minimum}</Fact>
 						</dl>
+						</>
+						) : (
+							<p className="m-0 text-sm text-ink-muted">Choose a schedule to see what it means.</p>
+						)}
 						<p className="m-0 mt-4 text-[13px] text-ink-muted">
 							We email you when your payout cycle changes and whenever a payout
 							is processed.

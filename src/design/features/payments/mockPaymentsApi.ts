@@ -16,9 +16,11 @@ function rng(seed: string) {
   return () => ((h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0) / 4294967296);
 }
 
-const cycleState = { cycle: 'weekly' as PayoutCycle, pending: null as Banking['pending'] };
+/** `cycle` is undefined until someone picks one, so a new account starts with none chosen and everyone else starts on weekly. */
+const cycleState = { cycle: undefined as PayoutCycle | undefined, pending: null as Banking['pending'] };
+const activeCycle = (): PayoutCycle | null => cycleState.cycle ?? (newAccountDemo() ? null : 'weekly');
 export const resetMockPayments = () => {
-  cycleState.cycle = 'weekly';
+  cycleState.cycle = undefined;
   cycleState.pending = null;
 };
 
@@ -26,7 +28,7 @@ function ordersFor(period: Period, storeId: string, today: string): PayoutOrder[
   if (newAccountDemo()) return [];
   const r = rng(`${period.id}|${storeId}`);
   const count = 14 + Math.floor(r() * 9);
-  const rate = CYCLES[cycleState.cycle].ratePct / 100;
+  const rate = CYCLES[activeCycle() ?? 'weekly'].ratePct / 100;
   const startMs = new Date(`${period.from}T00:00:00Z`).getTime();
   const out: PayoutOrder[] = [];
   for (let i = 0; i < count; i++) {
@@ -85,8 +87,11 @@ export const mockPaymentsApi: PaymentsApi = {
 
   async scheduleCycle(_storeId, cycle) {
     await delay(500);
-    if (cycle === cycleState.cycle) throw new PaymentsError('same_cycle');
-    cycleState.pending = { cycle, effective: nextPeriodStart(todayISO()) };
+    const now = activeCycle();
+    if (cycle === now) throw new PaymentsError('same_cycle');
+    // The first choice takes effect straight away: there is nothing to wait for.
+    if (now === null) cycleState.cycle = cycle;
+    else cycleState.pending = { cycle, effective: nextPeriodStart(todayISO()) };
     return banking();
   },
 
@@ -105,9 +110,9 @@ function banking(): Banking {
   const total = (p: Period) => payoutSummary(all.flatMap((s) => ordersFor(p, s, today))).netCents;
   return {
     account: { bankName: 'First National Bank', country: 'South Africa', accountLast4: '5678', branchCode: '250655', accountType: 'Cheque', verifiedOn: '2026-01-15' },
-    lastPayout: { date: payDate(previous), cents: all.flatMap((s) => ordersFor(previous, s, today)).filter((o) => o.status === 'paid').reduce((a, o) => a + netCents(o), 0) },
+    lastPayout: newAccountDemo() ? null : { date: payDate(previous), cents: all.flatMap((s) => ordersFor(previous, s, today)).filter((o) => o.status === 'paid').reduce((a, o) => a + netCents(o), 0) },
     nextPayout: { date: payDate(current), cents: total(current) },
-    cycle: cycleState.cycle,
+    cycle: activeCycle(),
     pending: cycleState.pending ? { ...cycleState.pending } : null,
   };
 }

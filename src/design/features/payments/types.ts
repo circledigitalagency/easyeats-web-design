@@ -87,7 +87,8 @@ export interface Banking {
   account: BankAccount;
   lastPayout: { date: string; cents: number } | null;
   nextPayout: { date: string; cents: number };
-  cycle: PayoutCycle;
+  /** Null until the owner has chosen one (a brand-new account). */
+  cycle: PayoutCycle | null;
   /** A change waiting for the current period to end. */
   pending: { cycle: PayoutCycle; effective: string } | null;
 }
