@@ -88,7 +88,7 @@ export const POLICIES: Policy[] = [
       },
       {
         "t": "p",
-        "text": "These Terms govern your use of EasyEats any they should be read together with :"
+        "text": "These Terms govern your use of EasyEats any they should be read together with:"
       },
       {
         "t": "ul",
@@ -102,11 +102,7 @@ export const POLICIES: Policy[] = [
       },
       {
         "t": "p",
-        "text": "Nothing contained in these Terms is intended to exclude, restrict or waive any right that a consumer has under applicable South African law, including the Consumer Protection Act 68 of 2008 (“CPA”) or the Electronic"
-      },
-      {
-        "t": "p",
-        "text": "Communications and Transactions Act 25 of 2002 (“ECTA”). Because EasyEats operates through WhatsApp, use of the Service is also subject to applicable WhatsApp Business and Meta platform terms, policies and technical requirements. EasyFind will operate EasyEats in accordance with those platform requirements to the extent applicable to the Service. Where changes to WhatsApp or Meta policies affect the availability or operation of a feature, EasyFind may modify or discontinue that feature where reasonably necessary to remain compliant with applicable platform requirements. If there is any conflict between these Terms and a right granted to a consumer by applicable South African law that cannot lawfully be excluded or restricted, the applicable law will prevail."
+        "text": "Nothing contained in these Terms is intended to exclude, restrict or waive any right that a consumer has under applicable South African law, including the Consumer Protection Act 68 of 2008 (“CPA”) or the Electronic Communications and Transactions Act 25 of 2002 (“ECTA”). Because EasyEats operates through WhatsApp, use of the Service is also subject to applicable WhatsApp Business and Meta platform terms, policies and technical requirements. EasyFind will operate EasyEats in accordance with those platform requirements to the extent applicable to the Service. Where changes to WhatsApp or Meta policies affect the availability or operation of a feature, EasyFind may modify or discontinue that feature where reasonably necessary to remain compliant with applicable platform requirements. If there is any conflict between these Terms and a right granted to a consumer by applicable South African law that cannot lawfully be excluded or restricted, the applicable law will prevail."
       },
       {
         "t": "h3",
