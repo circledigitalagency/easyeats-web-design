@@ -55,6 +55,7 @@ export function toPromotion(p: ApiPromotion, storeId: string, by?: Actor): Promo
     version: p.version ?? 1,
     type,
     name: p.title ?? '',
+    description: p.description ?? '',
     pct: Number(p.discountValue ?? 0),
     minSpend: Number(p.minSpend ?? 0),
     buyX: Number(p.buyQuantity ?? 0),
@@ -81,7 +82,7 @@ const payload = (storeId: string, i: PromotionInput, status = 'ACTIVE') => {
   const whole = i.items.includes(WHOLE_MENU) || i.items.length === 0;
   return {
     title: i.name,
-    description: '',
+    description: i.description?.trim() ?? '',
     franchiseId: Number(storeId),
     type: TYPE_TO(i.type),
     discountValue: i.type === 'Buy X Get Y' ? 0 : i.pct,

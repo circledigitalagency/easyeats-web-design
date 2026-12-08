@@ -10,7 +10,6 @@ export interface MenuApi {
   saveItem(storeId: string, item: ItemInput): Promise<void>;
   deleteItem(storeId: string, itemId: string): Promise<void>;
   /** Returns the URL of the stored picture. A real backend should clear uploads no item ends up using. */
-  uploadItemImage(storeId: string, file: File): Promise<string>;
   setAvailable(storeId: string, itemId: string, available: boolean): Promise<void>;
   saveGroup(storeId: string, group: GroupInput): Promise<void>;
   addCategory(storeId: string, name: string): Promise<void>;

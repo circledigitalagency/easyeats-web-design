@@ -15,7 +15,9 @@ const base: PromotionInput = { type: 'Percentage', name: '', pct: 10, minSpend: 
 type Row = Promotion & { deactivated?: boolean; codes?: string[] };
 
 /** Seeds are relative to today so every status is always on show. */
+import { newAccountDemo } from '../../lib/newAccount';
 function seed(): Record<string, Row[]> {
+  if (newAccountDemo()) return {};
   const t = todayISO();
   const p = (id: string, storeId: string, createdBy: Actor, status: 'live' | 'off', o: Partial<PromotionInput> & Pick<PromotionInput, 'name' | 'start' | 'end'>): Row => {
     const input = { ...base, ...o };
@@ -132,10 +134,6 @@ export const mockPromotionsApi: PromotionsApi = {
     return out(r);
   },
 
-  async uploadImage(_storeId, file) {
-    await delay(500);
-    return URL.createObjectURL(file); // lasts for this browser session only
-  },
 
   async downloadCodes(storeId, id) {
     await delay(300);

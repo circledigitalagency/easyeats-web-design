@@ -1,3 +1,4 @@
+import { newAccountDemo } from '../../lib/newAccount';
 import { delay } from '../../lib/delay';
 import { blankHours, cloneHours } from './format';
 import type { FranchiseApi } from './franchiseApi';
@@ -131,7 +132,8 @@ function checkBank(bankId: string) {
 export const mockFranchiseApi: FranchiseApi = {
   async list() {
     await delay();
-    return db.map(copy);
+    // A newly approved owner has the one franchise they applied for.
+    return (newAccountDemo() ? db.filter((f) => f.status === 'active').slice(0, 1) : db).map(copy);
   },
 
   async listBanks() {

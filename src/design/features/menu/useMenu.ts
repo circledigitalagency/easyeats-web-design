@@ -53,14 +53,6 @@ export function useMenu(storeId: string) {
     addCategory: (name: string) => act(() => menuApi.addCategory(storeId, name), 'We could not add the category.'),
     uploadCatalog: (f: File) => act(() => menuApi.uploadCatalog(storeId, f), 'We could not upload the catalog.'),
     deleteCatalog: (id: string) => act(() => menuApi.deleteCatalog(storeId, id), 'We could not delete the catalog.'),
-    async uploadItemImage(f: File): Promise<string | undefined> {
-      try {
-        return await menuApi.uploadItemImage(storeId, f);
-      } catch {
-        setError('We could not upload the picture.');
-        return undefined;
-      }
-    },
     /** Flips straight away so the switch feels instant, and puts it back if the server says no. */
     async setAvailable(id: string, available: boolean) {
       setData((d) => d && { ...d, items: d.items.map((i) => (i.id === id ? { ...i, available } : i)) });

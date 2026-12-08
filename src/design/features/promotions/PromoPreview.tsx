@@ -20,6 +20,7 @@ export default function PromoPreview({ p, storeName }: { p: PromotionInput; stor
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="truncate text-sm font-bold">{p.name || 'Untitled promotion'}</span>
               <span className="text-[13px] leading-snug text-ink-soft">{previewBody(p)}</span>
+              {p.description?.trim() && <span className="text-[13px] leading-snug text-ink-muted">{p.description.trim()}</span>}
               <span className="text-xs text-ink-muted">{previewUntil(p)}</span>
             </span>
             <span aria-hidden="true" className="flex h-5 w-5 flex-none items-center justify-center rounded-full border-2 border-[#075E54]">

@@ -6,6 +6,7 @@ import PageHeader from "../../components/PageHeader";
 import { ordersApi } from "../orders/api";
 import Cancellations from "./Cancellations";
 import Heatmap from "./Heatmap";
+import Leaderboard from "./Leaderboard";
 import KpiCard, { Trend, WarnChip } from "./KpiCard";
 import SalesTrend from "./SalesTrend";
 import TicketGauge from "./TicketGauge";
@@ -220,6 +221,8 @@ export default function DashboardPage() {
 					<TicketGauge average={avg} />
 					<Cancellations data={data.cancellations} />
 				</section>
+
+				{stores.length > 1 && <Leaderboard stores={stores} params={{ ...params, franchiseId: undefined }} subtitle={subtitle} />}
 
 				<Heatmap grid={data.orders.heatmap} subtitle={subtitle} />
 			</div>

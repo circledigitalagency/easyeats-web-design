@@ -14,6 +14,7 @@ import type { OrdersApi } from './ordersApi';
  * The code is never returned to the portal. Rate limit wrong attempts per order on the server.
  * New orders should arrive over a WebSocket (FR-100); on reconnect refetch the list (FR-127).
  */
+import { newAccountDemo } from '../../lib/newAccount';
 const SEED: Order[] = [
   { id: '4822', placedAt: '09:30', customerPhone: '+27 *** *** 3350', status: 'incoming', handoff: 'collection', elapsedSecs: 8, total: 139, reorderOf: { id: '4807', reason: 'Item out of stock: Calzone', item: 'Calzone' }, notes: 'No notes from the customer.', items: [{ qty: 1, name: 'Calzone', mods: 'Large' }] },
   { id: '4821', placedAt: '09:28', customerPhone: '+27 *** *** 3104', status: 'incoming', handoff: 'collection', elapsedSecs: 20, total: 132, notes: 'Please cut the pizzas into 8 slices.', items: [{ qty: 2, name: 'Margherita', mods: 'Large · Extra cheese' }, { qty: 1, name: 'Garlic bread', mods: 'Regular' }] },
@@ -40,7 +41,7 @@ const codes = new Map<string, string>([
 const wait = <T,>(value: T, ms = 120) => new Promise<T>((resolve) => setTimeout(() => resolve(value), ms));
 
 export const mockOrdersApi: OrdersApi = {
-  list: (_storeId) => wait(SEED.map((o) => ({ ...o, items: o.items.map((i) => ({ ...i })) }))),
+  list: (_storeId) => wait((newAccountDemo() ? [] : SEED).map((o) => ({ ...o, items: o.items.map((i) => ({ ...i })) }))),
   accept: (id) => wait({ id }),
   decline: (id, _reason) => wait({ id }, 500),
   ready: (id) => {

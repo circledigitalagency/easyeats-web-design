@@ -3,10 +3,12 @@
  * Build with VITE_DEMO=true. API calls are answered with sample data and any sign-in works.
  * Sign in with an email containing sales, manager or admin to pick that role (anything else is the owner),
  * or open a link with ?demo=owner | manager | sales | admin to start already signed in.
+ * ?demo=new signs in as an owner whose restaurant has just been approved and has nothing set up yet (see lib/newAccount.ts).
  * Off by default: without VITE_DEMO nothing here runs.
  */
 import api from '../../lib/api';
 import { authStorage } from '../../lib/authStorage';
+import { newAccountDemo } from '../lib/newAccount';
 
 const ROLES: Record<string, string> = { owner: 'STOREOWNER', manager: 'STOREMANAGER', sales: 'STORESALES', admin: 'ADMINISTRATOR' };
 
@@ -46,8 +48,10 @@ function answer(url: string, body?: unknown): unknown {
 }
 
 export function startDemo(): void {
+  newAccountDemo(); // reads ?demo=new before anything else asks
   const q = new URLSearchParams(window.location.search).get('demo');
-  if (q && ROLES[q]) sessionStorage.setItem('demo_role', q);
+  if (q === 'new') sessionStorage.setItem('demo_role', 'owner');
+  else if (q && ROLES[q]) sessionStorage.setItem('demo_role', q);
   const who = sessionStorage.getItem('demo_role') ?? 'owner';
   // Public pages stay public. A session is only pre-filled when the link asks for one (?demo=...) or points into the portal.
   if (q || window.location.pathname.startsWith('/dashboard')) {

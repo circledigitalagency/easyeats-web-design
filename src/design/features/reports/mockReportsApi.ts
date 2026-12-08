@@ -1,3 +1,4 @@
+import { newAccountDemo } from '../../lib/newAccount';
 import { delay } from '../../lib/delay';
 import { todayISO } from '../promotions/dates';
 import type { ReportsApi } from './reportsApi';
@@ -37,7 +38,8 @@ const BASE: Record<string, Base> = {
 
 const WEEK_SHAPE = [-5.3, -4.0, -4.7, -2.9, -1.6, -2.3, -0.8, 0];
 const SCALE: Record<Range, number> = { today: 0.04, '7d': 0.25, '30d': 1, month: 0.8 };
-const base = (id: string) => BASE[id] ?? BASE.midrand;
+const NONE = (b: Base): Base => ({ ...b, customers: 0, returning: 0, withPromo: 0, withoutPromo: 0, trendPts: 0, grossCents: 0, orders: 0, prep: 0, handoff: 0, yesterday: 0, yPrep: 0, yHandoff: 0, hourly: b.hourly.map(() => null) });
+const base = (id: string) => (newAccountDemo() ? NONE(BASE[id] ?? BASE.midrand) : (BASE[id] ?? BASE.midrand));
 const monthKey = (iso: string) => iso.slice(0, 7);
 const lastDay = (ym: string) => {
   const [y, m] = ym.split('-').map(Number);
@@ -62,11 +64,11 @@ export const mockReportsApi: ReportsApi = {
     return {
       rows: storeIds.map((id) => {
         const b = base(id);
-        const rate = b.returning / b.customers;
-        const customers = Math.max(10, Math.round(b.customers * k));
+        const rate = b.customers ? b.returning / b.customers : 0;
+        const customers = b.customers ? Math.max(10, Math.round(b.customers * k)) : 0;
         const returning = Math.round(customers * rate);
-        const promoShare = b.withPromo / b.returning;
-        const fullShare = b.withoutPromo / b.returning;
+        const promoShare = b.returning ? b.withPromo / b.returning : 0;
+        const fullShare = b.returning ? b.withoutPromo / b.returning : 0;
         const withPromo = Math.round(returning * promoShare);
         const withoutPromo = Math.round(returning * fullShare);
         const prevCustomers = Math.round(customers * 0.96);
@@ -138,7 +140,7 @@ export const mockReportsApi: ReportsApi = {
     return {
       rows: storeIds.map((id) => {
         const b = base(id);
-        return { storeId: id, name: b.name, total: b.prep + b.handoff, prep: b.prep, handoff: b.handoff, orders: Math.max(5, Math.round(b.orders * k)), hourly: b.hourly.slice(), yesterdayTotal: b.yesterday, yesterdayPrep: b.yPrep, yesterdayHandoff: b.yHandoff };
+        return { storeId: id, name: b.name, total: b.prep + b.handoff, prep: b.prep, handoff: b.handoff, orders: b.orders ? Math.max(5, Math.round(b.orders * k)) : 0, hourly: b.hourly.slice(), yesterdayTotal: b.yesterday, yesterdayPrep: b.yPrep, yesterdayHandoff: b.yHandoff };
       }),
     };
   },

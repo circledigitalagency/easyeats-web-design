@@ -25,6 +25,7 @@ export const WHOLE_MENU = 'Whole menu';
 export const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
 
 export const NAME_MAX = 40;
+export const DESCRIPTION_MAX = 120;
 
 /** A ready-made picture by id, or one the owner uploaded. */
 export type PromoImage = { kind: 'preset'; id: string } | { kind: 'upload'; url: string };
@@ -33,6 +34,8 @@ export type PromoImage = { kind: 'preset'; id: string } | { kind: 'upload'; url:
 export interface PromotionInput {
   type: PromoType;
   name: string;
+  /** A line of detail shown under the name. Optional. */
+  description?: string;
   /** Percentage, Happy Hour and Coupon. */
   pct: number;
   /** Percentage and Coupon. 0 means no minimum (FR-226). */

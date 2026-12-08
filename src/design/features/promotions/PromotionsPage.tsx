@@ -7,7 +7,8 @@ import { Modal } from '../../components/ui/Dialog';
 import Notice from '../../components/ui/Notice';
 import { useAuth } from '../auth/AuthContext';
 import { promotionsApi } from './api';
-import { formatDay } from './dates';
+import { csv, downloadText } from '../reports/calc';
+import { formatDay, statusFor } from './dates';
 import AnalyticsModal from './AnalyticsModal';
 import PromoPicture from './presets';
 import { itemsText, STATUS_STYLE, tags, TypeIcon } from './summary';
@@ -45,6 +46,7 @@ export default function PromotionsPage() {
   const [to, setTo] = useState('');
   const [confirm, setConfirm] = useState<Promotion | null>(null);
   const [analyticsFor, setAnalyticsFor] = useState<Promotion | null>(null);
+  const [exporting, setExporting] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -72,6 +74,22 @@ export default function PromotionsPage() {
     });
   }, [all, tab, type, segment, q, from, to]);
   const count = (s: Tab) => all.filter((p) => s === 'all' || p.status === s).length;
+  /** One row per promotion in the list you are looking at, with its results. */
+  async function exportReport() {
+    setExporting(true);
+    try {
+      const rows = await Promise.all(
+        list.map(async (p) => {
+          const a = await promotionsApi.analytics(store!.id, p.id).catch(() => null);
+          return [p.name, p.type, statusFor(p), p.start, p.end, a?.redemptions ?? '', a ? a.redemptionRatePct.toFixed(1) : '', a ? (a.revenueCents / 100).toFixed(2) : '', a ? (a.discountCents / 100).toFixed(2) : '', a ? a.roiPct.toFixed(1) : ''];
+        }),
+      );
+      downloadText(`promotions-report-${store!.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.csv`, csv([['Promotion', 'Type', 'Status', 'Starts', 'Ends', 'Redemptions', 'Redemption rate (%)', 'Revenue (R)', 'Discount given (R)', 'ROI (%)'], ...rows]));
+    } finally {
+      setExporting(false);
+    }
+  }
+
   const filtered = tab !== 'all' || type !== 'all' || segment !== 'all' || q || from || to;
   const clear = () => (setTab('all'), setType('all'), setSegment('all'), setQ(''), setFrom(''), setTo(''));
 
@@ -124,6 +142,9 @@ export default function PromotionsPage() {
           <span className="text-sm font-semibold text-ink-soft">Pizza Palace {store.name}</span>
         )}
         <span className="flex-1" />
+        <button type="button" onClick={() => void exportReport()} disabled={exporting || list.length === 0} className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#D9D1C5] bg-white px-4 text-sm font-bold hover:bg-page disabled:cursor-not-allowed disabled:opacity-50">
+          {exporting ? 'Preparing…' : 'Export report'}
+        </button>
         {canManage && (
           <Link to={dash("/promotions/new")} className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-brand px-5 text-sm font-bold text-brand-ink hover:bg-[#D9731A]">
             Create promotion

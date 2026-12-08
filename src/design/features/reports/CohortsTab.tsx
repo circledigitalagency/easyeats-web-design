@@ -20,6 +20,12 @@ export default function CohortsTab({ ids }: { ids: string[] }) {
   const { data, failed, retry } = useReport(() => reportsApi.cohorts(ids, acq), `${ids.join()}|${acq}`);
   const s = useMemo(() => (data ? cohortSummary(data.cohorts) : null), [data]);
   if (!data || !s) return <Loading failed={failed} retry={retry} />;
+  if (data.cohorts.every((c) => !c.size))
+    return (
+      <Section>
+        <p className="m-0 py-10 text-center text-sm text-ink-muted">No first-time customers yet. Cohorts appear here once customers start ordering.</p>
+      </Section>
+    );
 
   const insight = s.best && s.worst && s.best.month !== s.worst.month
     ? `${monthLabel(s.best.month)} customers came back the most (${(s.rate(s.best, 0) as number).toFixed(1)}% ordered again the next month). ${monthLabel(s.worst.month)} came back the least (${(s.rate(s.worst, 0) as number).toFixed(1)}%).`

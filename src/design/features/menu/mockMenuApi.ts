@@ -5,11 +5,13 @@ import type { CatalogFile, MenuData, MenuItem, OptionGroup } from './types';
 
 let n = 0;
 const uid = (p: string) => `${p}${Date.now().toString(36)}${(n++).toString(36)}`;
+import { newAccountDemo } from '../../lib/newAccount';
 const c = (x: string) => Math.round(parseFloat(x) * 100);
 
 const SEED_IMAGE: Record<string, string> = { Pizzas: 'pizza', Burgers: 'burgers', Chicken: 'chicken' };
 
 function seed(): MenuData {
+  if (newAccountDemo()) return { categories: [], groups: [], items: [], catalogs: [] };
   const g = (id: string, name: string, required: boolean, multiple: boolean, min: number, max: number, options: [string, string][]): OptionGroup => ({
     id, name, required, multiple, min, max, options: options.map(([name, p]) => ({ name, extraCents: c(p) })),
   });
@@ -63,10 +65,6 @@ export const mockMenuApi: MenuApi = {
     await delay();
     const d = of(storeId);
     d.items = d.items.filter((x) => x.id !== id);
-  },
-  async uploadItemImage(_storeId, file) {
-    await delay(500);
-    return URL.createObjectURL(file); // lasts for this browser session only
   },
   async setAvailable(storeId, id, available) {
     await delay(150);

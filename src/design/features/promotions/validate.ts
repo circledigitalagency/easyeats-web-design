@@ -1,5 +1,5 @@
 import { addDays, todayISO } from './dates';
-import { NAME_MAX, type PromotionInput } from './types';
+import { DESCRIPTION_MAX, NAME_MAX, type PromotionInput } from './types';
 
 export type Errors = Record<string, string>;
 
@@ -18,6 +18,7 @@ export function validatePromotion(p: PromotionInput, ctx: Ctx = {}): Errors {
   const e: Errors = {};
   const today = ctx.today ?? todayISO();
 
+  if ((p.description ?? '').trim().length > DESCRIPTION_MAX) e.description = `Keep the description to ${DESCRIPTION_MAX} characters`;
   if (!p.name.trim()) e.name = 'Give the promotion a name';
   else if (p.name.trim().length > NAME_MAX) e.name = `Keep the name to ${NAME_MAX} characters`;
 

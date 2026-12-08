@@ -1,18 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import PageHeader from '../../components/PageHeader';
 import { useStore } from '../../components/StoreContext';
 import Notice from '../../components/ui/Notice';
 import TextField from '../../components/ui/TextField';
-import { imageProblem } from '../menu/validate';
 import { promotionsApi } from './api';
 import { addDays, statusFor, todayISO } from './dates';
 import PromoPreview from './PromoPreview';
-import PromoPicture, { TYPE_PRESET } from './presets';
+import PromoPicture, { PRESETS, TYPE_PRESET } from './presets';
 import { canChange, useActor } from './PromotionsPage';
 import { TypeIcon } from './summary';
 import Switch from '../../components/ui/Switch';
-import { AUDIENCE_LABEL, AUDIENCES, REPEATS, type Repeat, DAY_LABELS, NAME_MAX, PROMO_TYPES, PromotionError, WHOLE_MENU, type Audience, type CouponMode, type PromoImage, type PromoType, type Promotion, type PromotionInput } from './types';
+import { AUDIENCE_LABEL, AUDIENCES, REPEATS, type Repeat, DAY_LABELS, DESCRIPTION_MAX, NAME_MAX, PROMO_TYPES, PromotionError, WHOLE_MENU, type Audience, type CouponMode, type PromoImage, type PromoType, type Promotion, type PromotionInput } from './types';
 import { useMenuTargets, usePromotions } from './usePromotions';
 import { validatePromotion, type Errors } from './validate';
 import { dash } from '../../integration/routes';
@@ -28,6 +27,7 @@ const TYPE_HINT: Record<PromoType, [string, string]> = {
 interface Draft {
   type: PromoType;
   name: string;
+  description: string;
   pct: string;
   minSpend: string;
   buyX: string;
@@ -50,11 +50,11 @@ interface Draft {
 
 const blank = (): Draft => {
   const t = todayISO();
-  return { type: 'Percentage', name: '', pct: '10', minSpend: '0', buyX: '2', getY: '1', couponMode: 'shareable', code: '', limit: '200', days: [true, true, true, true, true, false, false], from: '12:00', until: '14:00', items: [], start: t, end: addDays(t, 30), audience: 'All customers', recurring: false, repeat: 'weekly', showOnWhatsApp: true, image: TYPE_PRESET.Percentage };
+  return { type: 'Percentage', name: '', description: '', pct: '10', minSpend: '0', buyX: '2', getY: '1', couponMode: 'shareable', code: '', limit: '200', days: [true, true, true, true, true, false, false], from: '12:00', until: '14:00', items: [], start: t, end: addDays(t, 30), audience: 'All customers', recurring: false, repeat: 'weekly', showOnWhatsApp: true, image: TYPE_PRESET.Percentage };
 };
-const fromPromo = (p: Promotion): Draft => ({ ...p, pct: String(p.pct), minSpend: String(p.minSpend), buyX: String(p.buyX), getY: String(p.getY), limit: String(p.limit), days: [...p.days], items: [...p.items] });
+const fromPromo = (p: Promotion): Draft => ({ ...p, description: p.description ?? '', pct: String(p.pct), minSpend: String(p.minSpend), buyX: String(p.buyX), getY: String(p.getY), limit: String(p.limit), days: [...p.days], items: [...p.items] });
 const num = (s: string) => (s.trim() === '' ? NaN : Number(s));
-const toInput = (d: Draft): PromotionInput => ({ ...d, name: d.name.trim(), pct: num(d.pct), minSpend: num(d.minSpend), buyX: num(d.buyX), getY: num(d.getY), limit: num(d.limit) });
+const toInput = (d: Draft): PromotionInput => ({ ...d, name: d.name.trim(), description: d.description.trim(), pct: num(d.pct), minSpend: num(d.minSpend), buyX: num(d.buyX), getY: num(d.getY), limit: num(d.limit) });
 
 const BTN = 'inline-flex min-h-[44px] items-center justify-center rounded-xl px-5 text-sm font-bold disabled:cursor-not-allowed';
 const H2 = 'm-0 font-heading text-lg font-normal tracking-tight';
@@ -110,9 +110,7 @@ function Form({ original, targets, storeId, storeName, onDone, onCancel }: FormP
   const [problem, setProblem] = useState<string | null>(null);
   const [conflict, setConflict] = useState(false);
   const [serverErrors, setServerErrors] = useState<Errors>({});
-  const [pictureError, setPictureError] = useState('');
   const [dirty, setDirty] = useState(false);
-  const file = useRef<HTMLInputElement>(null);
 
   const startLocked = !!original && statusFor(original) === 'Active';
   const input = toInput(d);
@@ -136,17 +134,6 @@ function Form({ original, targets, storeId, storeName, onDone, onCancel }: FormP
   const toggleItem = (item: string) =>
     set({ items: item === WHOLE_MENU ? (d.items.includes(WHOLE_MENU) ? [] : [WHOLE_MENU]) : d.items.includes(item) ? d.items.filter((i) => i !== item) : [...d.items.filter((i) => i !== WHOLE_MENU), item] });
 
-  async function pick(f: File | undefined) {
-    if (!f) return;
-    const p = imageProblem(f);
-    setPictureError(p ?? '');
-    if (p) return;
-    try {
-      set({ image: { kind: 'upload', url: await promotionsApi.uploadImage(storeId, f) } });
-    } catch {
-      setPictureError('We could not upload that picture. Please try again.');
-    }
-  }
 
   async function save() {
     setTried(true);
@@ -194,7 +181,7 @@ function Form({ original, targets, storeId, storeName, onDone, onCancel }: FormP
             {PROMO_TYPES.map((t) => {
               const on = d.type === t;
               return (
-                <button key={t} type="button" role="radio" aria-checked={on} disabled={!!original && !on} onClick={() => set({ type: t, ...(d.image?.kind === 'upload' ? {} : { image: TYPE_PRESET[t] }) })} className={`flex min-h-[64px] items-start gap-3 rounded-xl border p-3 text-left disabled:cursor-not-allowed disabled:opacity-50 ${on ? 'border-brand bg-brand-tint' : 'border-line bg-white hover:bg-page'}`}>
+                <button key={t} type="button" role="radio" aria-checked={on} disabled={!!original && !on} onClick={() => set({ type: t, image: TYPE_PRESET[t] })} className={`flex min-h-[64px] items-start gap-3 rounded-xl border p-3 text-left disabled:cursor-not-allowed disabled:opacity-50 ${on ? 'border-brand bg-brand-tint' : 'border-line bg-white hover:bg-page'}`}>
                   <span className="mt-0.5 text-brand-deep">
                     <TypeIcon type={t} />
                   </span>
@@ -216,6 +203,10 @@ function Form({ original, targets, storeId, storeName, onDone, onCancel }: FormP
           <TextField label="Promotion name" value={d.name} onChange={(v) => set({ name: v })} error={e('name')} placeholder="e.g. Lunch Special 15% off" maxLength={NAME_MAX} />
           <span className="-mt-2 text-[13px] text-ink-muted">
             Shown to customers in WhatsApp. Maximum {NAME_MAX} characters ({d.name.length}/{NAME_MAX}).
+          </span>
+          <TextField label="Description (optional)" value={d.description} onChange={(v) => set({ description: v })} error={e('description')} placeholder="e.g. Valid on all large pizzas" maxLength={DESCRIPTION_MAX} />
+          <span className="-mt-2 text-[13px] text-ink-muted">
+            A line of detail under the name ({d.description.length}/{DESCRIPTION_MAX}).
           </span>
 
           {d.type !== 'Buy X Get Y' && (
@@ -284,23 +275,18 @@ function Form({ original, targets, storeId, storeName, onDone, onCancel }: FormP
             <h2 id="s3" className={H2}>
               3. Picture
             </h2>
-            <span className="text-[13px] text-ink-muted">Shown above your promotion in WhatsApp. We start with a picture that matches the type. Upload your own to replace it.</span>
+            <span className="text-[13px] text-ink-muted">Shown above your promotion in WhatsApp. We start with the one that matches the type. Pick another if you like.</span>
           </div>
-          <div className="flex flex-wrap items-start gap-4">
-            <div className="flex aspect-square w-40 items-center justify-center rounded-xl border border-dashed border-[#D9D1C5] bg-page text-sm text-ink-muted">{d.image ? <PromoPicture image={d.image} className="h-full w-full" /> : 'No picture yet'}</div>
-            <div className="flex flex-col items-start gap-1">
-              <input ref={file} type="file" accept="image/jpeg,image/png,image/webp" aria-label="Upload your own picture" className="sr-only" onChange={(ev) => (void pick(ev.target.files?.[0]), (ev.target.value = ''))} />
-              <button type="button" onClick={() => file.current?.click()} className={`${BTN} border border-[#D9D1C5] bg-white hover:bg-page`}>
-                Upload your own picture
-              </button>
-              {d.image?.kind === 'upload' && (
-                <button type="button" onClick={() => set({ image: TYPE_PRESET[d.type] })} className="min-h-[44px] px-1 text-sm font-bold text-bad hover:underline">
-                  Use the default picture
+          <div role="radiogroup" aria-label="Promotion picture" className="grid grid-cols-3 gap-3 sm:grid-cols-5">
+            {PRESETS.map((p) => {
+              const on = d.image?.kind === 'preset' && d.image.id === p.id;
+              return (
+                <button key={p.id} type="button" role="radio" aria-checked={on} aria-label={p.label} onClick={() => set({ image: { kind: 'preset', id: p.id } })} className={`flex flex-col items-center gap-1.5 rounded-xl border p-2 text-xs font-semibold ${on ? 'border-brand bg-brand-tint' : 'border-line bg-white hover:bg-page'}`}>
+                  <PromoPicture image={{ kind: 'preset', id: p.id }} className="aspect-square w-full" />
+                  {p.label}
                 </button>
-              )}
-              <span className="max-w-[260px] text-[13px] text-ink-muted">JPG, PNG or WebP, up to 5 MB. Square, 1080 × 1080 px works best. A non-square picture is cropped to the centre.</span>
-              {pictureError && <span role="alert" className="text-[13px] font-medium text-bad">{pictureError}</span>}
-            </div>
+              );
+            })}
           </div>
         </section>
 

@@ -1,3 +1,4 @@
+import { newAccountDemo } from '../../lib/newAccount';
 import { delay } from '../../lib/delay';
 import { todayISO } from '../promotions/dates';
 import type { PaymentsApi } from './paymentsApi';
@@ -22,6 +23,7 @@ export const resetMockPayments = () => {
 };
 
 function ordersFor(period: Period, storeId: string, today: string): PayoutOrder[] {
+  if (newAccountDemo()) return [];
   const r = rng(`${period.id}|${storeId}`);
   const count = 14 + Math.floor(r() * 9);
   const rate = CYCLES[cycleState.cycle].ratePct / 100;

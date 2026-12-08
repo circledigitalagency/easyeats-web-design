@@ -92,7 +92,13 @@ export default function ItemsTab({ items, groups, categories, canManage, onEdit,
             );
           })}
 
-          {shown.length === 0 && <div className="px-3 py-12 text-center text-sm text-ink-muted">No items match. Try another category or search.</div>}
+          {shown.length === 0 && items.length === 0 && (
+            <div className="flex flex-col items-center gap-2 px-3 py-14 text-center">
+              <p className="m-0 font-heading text-xl font-normal">Your menu is empty</p>
+              <p className="m-0 max-w-[420px] text-sm text-ink-muted">Add your first item, or import your whole menu from a CSV file. Customers cannot order until there is something to order.</p>
+            </div>
+          )}
+          {shown.length === 0 && items.length > 0 && <div className="px-3 py-12 text-center text-sm text-ink-muted">No items match. Try another category or search.</div>}
         </div>
       </div>
       <div className="text-[13px] text-ink-muted">

@@ -5,7 +5,7 @@ import Switch from '../../components/ui/Switch';
 import ItemPicture from './ItemPicture';
 import { findPlaceholder, PLACEHOLDERS } from './placeholders';
 import type { ItemInput, MenuItem, OptionGroup } from './types';
-import { blankItem, draftToItem, imageProblem, itemToDraft, validateItem, type ItemDraft } from './validate';
+import { blankItem, draftToItem, itemToDraft, validateItem, type ItemDraft } from './validate';
 
 interface Props {
   /** Absent means "Add item". */
@@ -17,20 +17,17 @@ interface Props {
   onDelete: (id: string) => Promise<boolean>;
   onAddCategory: (name: string) => Promise<boolean>;
   /** Stores the file and returns its URL, or undefined if it failed. */
-  onUploadImage: (file: File) => Promise<string | undefined>;
 }
 
 const FIELD = 'min-h-[48px] w-full rounded-xl border bg-white px-3.5 text-[15px] outline-hidden focus:border-brand';
 const err = 'text-[13px] font-medium text-bad';
 
-export default function ItemPanel({ item, groups, categories, onClose, onSave, onDelete, onAddCategory, onUploadImage }: Props) {
+export default function ItemPanel({ item, groups, categories, onClose, onSave, onDelete, onAddCategory }: Props) {
   const [d, setD] = useState<ItemDraft>(() => (item ? itemToDraft(item) : blankItem()));
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [askDelete, setAskDelete] = useState(false);
   const [newCat, setNewCat] = useState<string | null>(null); // null = closed
-  const [uploading, setUploading] = useState(false);
-  const [imgProblem, setImgProblem] = useState<string | null>(null);
   const patch = (p: Partial<ItemDraft>) => setD((x) => ({ ...x, ...p }));
   const e = tried ? validateItem(d) : {};
 
@@ -48,17 +45,6 @@ export default function ItemPanel({ item, groups, categories, onClose, onSave, o
     const ok = await onSave(draftToItem(d));
     setBusy(false);
     if (ok) onClose();
-  }
-
-  async function pickFile(f: File | undefined) {
-    if (!f) return;
-    const p = imageProblem(f);
-    setImgProblem(p);
-    if (p) return;
-    setUploading(true);
-    const url = await onUploadImage(f);
-    setUploading(false);
-    if (url) patch({ image: { kind: 'upload', url } });
   }
 
   async function addCategory() {
@@ -110,30 +96,20 @@ export default function ItemPanel({ item, groups, categories, onClose, onSave, o
             <div className="flex items-center gap-4">
               <ItemPicture image={d.image} name={d.name || 'Item'} className="h-16 w-16 text-2xl" />
               <div className="flex flex-col items-start gap-1.5">
-                <span className="text-sm text-ink-soft">
-                  {uploading ? 'Uploading…' : imageLabel}
-                </span>
-                <div className="flex flex-wrap items-center gap-2">
-                  <label className="inline-flex min-h-[44px] cursor-pointer items-center rounded-xl border border-[#D9D1C5] bg-white px-4 text-sm font-bold focus-within:border-brand hover:bg-page">
-                    Upload your own
-                    <input type="file" accept=".jpg,.jpeg,.png,.webp" disabled={uploading} onChange={(x) => (void pickFile(x.target.files?.[0]), (x.target.value = ''))} className="sr-only" />
-                  </label>
-                  {d.image && (
-                    <button type="button" onClick={() => patch({ image: undefined })} className="min-h-[44px] px-2 text-sm font-bold text-bad hover:underline">
-                      Remove
-                    </button>
-                  )}
-                </div>
-                <span className="text-[13px] text-ink-muted">JPG, PNG or WebP, up to 5 MB</span>
+                <span className="text-sm text-ink-soft">{imageLabel}</span>
+                {d.image && (
+                  <button type="button" onClick={() => patch({ image: undefined })} className="min-h-[44px] px-0 text-sm font-bold text-bad hover:underline">
+                    Remove
+                  </button>
+                )}
               </div>
             </div>
-            {imgProblem && <span className={err}>{imgProblem}</span>}
-            <span className="text-[13px] font-semibold text-ink-soft">Or pick a placeholder</span>
+            <span className="text-[13px] font-semibold text-ink-soft">Pick a picture</span>
             <div role="radiogroup" aria-label="Placeholder pictures" className="grid grid-cols-5 gap-1.5 sm:grid-cols-6">
               {PLACEHOLDERS.map((p) => {
                 const on = d.image?.kind === 'placeholder' && findPlaceholder(d.image.id)?.id === p.id;
                 return (
-                  <button key={p.id} type="button" role="radio" aria-checked={on} aria-label={p.label} onClick={() => (setImgProblem(null), patch({ image: { kind: 'placeholder', id: p.id } }))} title={p.label} className={`flex items-center justify-center rounded-xl border-2 p-1 ${on ? 'border-brand bg-brand-tint' : 'border-transparent hover:bg-page'}`}>
+                  <button key={p.id} type="button" role="radio" aria-checked={on} aria-label={p.label} onClick={() => (patch({ image: { kind: 'placeholder', id: p.id } }))} title={p.label} className={`flex items-center justify-center rounded-xl border-2 p-1 ${on ? 'border-brand bg-brand-tint' : 'border-transparent hover:bg-page'}`}>
                     <ItemPicture image={{ kind: 'placeholder', id: p.id }} name={p.label} className="aspect-square w-full text-base" />
                   </button>
                 );

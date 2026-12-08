@@ -31,6 +31,12 @@ export default function RetentionTab({ ids, range, onCohorts }: { ids: string[];
     return [...data.rows].sort((a, b) => (val(a) < val(b) ? -1 : val(a) > val(b) ? 1 : 0) * (sort.dir === 'asc' ? 1 : -1));
   }, [data, sort, seg]);
   if (!data || !s) return <Loading failed={failed} retry={retry} />;
+  if (s.customers === 0)
+    return (
+      <Section>
+        <p className="m-0 py-10 text-center text-sm text-ink-muted">No customers yet. Retention appears here once customers have completed orders.</p>
+      </Section>
+    );
   const b = BADGE[s.badge];
   const click = (key: typeof sort.key) => setSort((p) => ({ key, dir: p.key === key && p.dir === 'asc' ? 'desc' : 'asc' }));
   const ranked = [...data.rows].sort((a, c) => rowRate(c, seg) - rowRate(a, seg));

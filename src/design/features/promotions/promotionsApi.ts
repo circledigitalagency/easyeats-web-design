@@ -14,7 +14,6 @@ export interface PromotionsApi {
   update(storeId: string, actor: Actor, id: string, version: number, input: PromotionInput): Promise<Promotion>;
   /** Immediate and permanent (FR-238). */
   deactivate(storeId: string, actor: Actor, id: string): Promise<Promotion>;
-  uploadImage(storeId: string, file: File): Promise<string>;
   analytics(storeId: string, id: string): Promise<PromotionAnalytics>;
   /** The generated list for a unique-code coupon. */
   downloadCodes(storeId: string, id: string): Promise<string[]>;

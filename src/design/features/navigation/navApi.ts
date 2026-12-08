@@ -1,3 +1,4 @@
+import { newAccountDemo } from '../../lib/newAccount';
 import { defineFeatureApi } from '../../integration/featureApi';
 import { live } from '../../integration/live/nav';
 import { navNeeds } from '../../integration/needs';
@@ -13,6 +14,7 @@ export interface NavApi {
 const mockNavApi: NavApi = {
   async badges(storeId) {
     await delay(150);
+    if (newAccountDemo()) return {};
     return storeId === 'midrand' ? { orders: 3, promotions: 2, reviews: 4 } : { orders: 1, reviews: 2 };
   },
 };

@@ -186,7 +186,6 @@ export default function MenuPage() {
 						return ok;
 					}}
 					onAddCategory={menu.addCategory}
-					onUploadImage={menu.uploadItemImage}
 				/>
 			)}
 			{panel?.kind === "group" && (

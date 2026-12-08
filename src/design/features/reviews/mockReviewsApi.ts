@@ -30,7 +30,9 @@ const SEEDS: Seed[] = [
   ['r10', 5, '8461', 'Super friendly. They even added extra sauce without me asking.', 'e1n5c2oy', 15600, 8],
 ];
 
+import { newAccountDemo } from '../../lib/newAccount';
 function seed(): Record<string, Review[]> {
+  if (newAccountDemo()) return {};
   const now = Date.now();
   const make = (storeId: string, [id, stars, contactLast4, comment, orderRef, totalCents, minsAgo, reply]: Seed): Review => {
     const created = now - minsAgo * 60_000;

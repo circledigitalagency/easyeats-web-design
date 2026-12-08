@@ -7,6 +7,7 @@ import { ROLE_LABEL } from '../features/auth/permissions';
 import { visibleGroups } from '../features/navigation/navConfig';
 import { useNavBadges } from '../features/navigation/useNavBadges';
 import { dash } from '../integration/routes';
+import { TOUR_EVENT } from './WelcomeTour';
 
 export default function Sidebar() {
   const { stores, store, setStoreId, canSwitch } = useStore();
@@ -114,6 +115,13 @@ export default function Sidebar() {
         ))}
       </nav>
 
+      <button
+        type="button"
+        onClick={() => window.dispatchEvent(new Event(TOUR_EVENT))}
+        className="mx-5 mb-2 min-h-[44px] rounded-xl px-3 text-left text-sm font-semibold text-side-text hover:bg-side-hover"
+      >
+        Take a tour
+      </button>
       <div className="flex items-center gap-3 border-t border-side-border px-5 py-4">
         <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-side-border text-[13px] font-semibold text-side-text">
           {initials}
