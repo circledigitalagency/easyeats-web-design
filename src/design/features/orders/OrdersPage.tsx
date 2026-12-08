@@ -11,9 +11,11 @@ import CodeModal from "./CodeModal";
 import DeclineModal from "./DeclineModal";
 import OrderCard from "./OrderCard";
 import OrdersTable, { type SortDir, type SortKey } from "./OrdersTable";
+import Switch from "../../components/ui/Switch";
 import { TABS } from "./status";
 import TicketPanel from "./TicketPanel";
 import type { OrderStatus } from "./types";
+import { usePushAlerts } from "./usePushAlerts";
 import { useOrders } from "./useOrders";
 
 type View = "cards" | "table";
@@ -34,7 +36,8 @@ export default function OrdersPage() {
 		return () => window.clearInterval(t);
 	}, [keepAlive]);
 
-	const [tab, setTab] = useState<OrderStatus>("incoming");
+	const push = usePushAlerts(orders, loading);
+	const [tab, setTab] = useState<OrderStatus | "all">("incoming");
 	const [view, setViewState] = useState<View>(() =>
 		readPref("orders.view", VIEWS, "cards"),
 	);
@@ -50,7 +53,8 @@ export default function OrdersPage() {
 	};
 
 	const counts = useMemo(() => {
-		const c: Record<OrderStatus, number> = {
+		const c: Record<OrderStatus | "all", number> = {
+			all: orders.length,
 			incoming: 0,
 			accepted: 0,
 			ready: 0,
@@ -62,7 +66,7 @@ export default function OrdersPage() {
 	}, [orders]);
 
 	const visible = useMemo(() => {
-		const list = orders.filter((o) => o.status === tab);
+		const list = orders.filter((o) => tab === "all" || o.status === tab);
 		const dir = sortDir === "asc" ? 1 : -1;
 		return list.sort((a, b) =>
 			sortKey === "total"
@@ -122,7 +126,7 @@ export default function OrdersPage() {
 						aria-label="Order status"
 						className="mt-1.5 flex flex-wrap gap-x-7 gap-y-1"
 					>
-						{TABS.map((t) => {
+						{[{ key: "all" as const, label: "All" }, ...TABS].map((t) => {
 							const on = tab === t.key;
 							const hot = t.key === "incoming" && counts.incoming > 0;
 							return (
@@ -166,6 +170,31 @@ export default function OrdersPage() {
 					<span className="text-sm font-semibold text-ink-muted">
 						{visible.length} {visible.length === 1 ? "order" : "orders"}
 					</span>
+					<div className="flex flex-wrap items-center gap-4">
+						<label className="inline-flex items-center gap-2 text-[13px] font-semibold text-ink-soft">
+							Sort
+							<select
+								value={`${sortKey}:${sortDir}`}
+								onChange={(e) => {
+									const [k, d] = e.target.value.split(":");
+									setSortKey(k as SortKey);
+									setSortDir(d as SortDir);
+								}}
+								className="min-h-[44px] rounded-xl border border-line-strong bg-white px-3 text-sm font-semibold text-ink"
+							>
+								<option value="id:desc">Newest first</option>
+								<option value="id:asc">Oldest first</option>
+								<option value="total:desc">Highest total</option>
+								<option value="total:asc">Lowest total</option>
+							</select>
+						</label>
+						{push.supported && (
+							<label className="inline-flex items-center gap-2 text-[13px] font-semibold text-ink-soft" title={push.blocked ? "Notifications are blocked for this site in your browser settings." : undefined}>
+								Push alerts
+								<Switch checked={push.on} onChange={push.set} label="Push alerts for new orders" disabled={push.blocked} />
+							</label>
+						)}
+					</div>
 					<div
 						role="group"
 						aria-label="Layout"

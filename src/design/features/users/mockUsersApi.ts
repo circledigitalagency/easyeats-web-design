@@ -79,6 +79,13 @@ export const mockUsersApi: UsersApi = {
     return clone(m);
   },
 
+  async remove(id) {
+    await delay();
+    const m = find(id);
+    if (m.status !== 'inactive') throw new UsersError('not_inactive');
+    members = members.filter((x) => x.id !== id);
+  },
+
   async resendActivation(ids) {
     await delay();
     const sent = ids.map(find).filter((m) => m.status === 'pending' || m.status === 'expired');

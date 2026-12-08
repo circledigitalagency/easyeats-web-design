@@ -26,7 +26,7 @@ import type { Needs } from './featureApi';
  */
 
 export const ordersNeeds: Needs<OrdersApi> = {
-  list: { method: 'GET', path: '/api/transactions/store/{franchiseId}/orders', purpose: "The store's orders, grouped by status in the portal. New and changed orders also arrive live on /topic/franchise/{id}/orders.", existing: 'GET /api/transactions/store/{franchiseId}/orders plus their STOMP socket', change: "Add reorder links so the REORDER chip, \"Replaces #…\" and \"Reordered as #…\" can show: reorderOf { id, reason, item } on an order that replaces a declined one, and reorderedAs (the new order's id) on the declined one. The backend has to link the two orders when a customer reorders after a decline. The cards also use the masked customer phone and each item's quantity and options, so those must be on each order." },
+  list: { method: 'GET', path: '/api/transactions/store/{franchiseId}/orders', purpose: "The store's orders, grouped by status in the portal. New and changed orders also arrive live on /topic/franchise/{id}/orders.", existing: 'GET /api/transactions/store/{franchiseId}/orders plus their STOMP socket', change: "Add reorder links so the REORDER chip, \"Replaces #…\" and \"Reordered as #…\" can show: reorderOf { id, reason, item } on an order that replaces a declined one, and reorderedAs (the new order's id) on the declined one. The backend has to link the two orders when a customer reorders after a decline. The cards also use the masked customer phone and each item's quantity and options, so those must be on each order. Push alerts only work while the portal is open in a browser tab. To alert people when it is closed, the backend has to send web push (a subscription call plus a push on each new paid order)." },
   accept: { method: 'POST', path: '/api/transactions/orders/{id}/accept', purpose: 'Accept an incoming order.', existing: 'POST /api/transactions/orders/{id}/{action}' },
   decline: { method: 'POST', path: '/api/transactions/orders/{id}/decline', purpose: 'Decline the whole order. The reason is one line of text: "Item out of stock: <item>", "Currently can\'t take orders" or "Other: <text, up to 100 characters>".', existing: 'POST /api/transactions/orders/{id}/{action}', change: 'Accept the longer reason text (their page only sends two fixed values). Answer 409 when someone else already accepted or declined the order. Send the reason to the customer on WhatsApp and keep it, so the declined card still shows "Decline reason" after a refresh.' },
   ready: { method: 'POST', path: '/api/transactions/orders/{id}/ready', purpose: 'Mark an order Ready.', existing: 'POST /api/transactions/orders/{id}/{action}' },
@@ -35,7 +35,7 @@ export const ordersNeeds: Needs<OrdersApi> = {
 };
 
 export const navNeeds: Needs<NavApi> = {
-  badges: { method: 'GET', path: '/api/franchises/{id}/nav-badges', purpose: 'Counts beside Transactions, Promotions and Reviews in the side menu.' },
+  badges: { method: 'GET', path: '/api/franchises/{id}/nav-badges', purpose: 'Counts beside Transactions, Promotions, Reviews and Support in the side menu.' },
 };
 
 export const usersNeeds: Needs<UsersApi> = {
@@ -43,6 +43,7 @@ export const usersNeeds: Needs<UsersApi> = {
   create: { method: 'POST', path: '/api/users', purpose: 'Invite a person. Roles: manager, additional owner, and the new sales role. A manager may only invite sales, for their own store.', existing: 'POST /api/users. The sales role is new' },
   update: { method: 'PUT', path: '/api/users/{id}', purpose: 'Change name, phone, role or store.', existing: 'PUT /api/users/{id}' },
   setActive: { method: 'PUT', path: '/api/users/{id}/active', purpose: 'Switch a person off or on. Refuse with last_owner when it would leave no active owner.' },
+  remove: { method: 'DELETE', path: '/api/users/{id}', purpose: 'Delete an inactive person. Refuse unless they are inactive. Their past activity stays in the audit trail.' },
   resendActivation: { method: 'POST', path: '/api/users/{id}/resend-activation', purpose: 'Send a fresh activation link.', existing: 'POST /api/users/{id}/resend-activation' },
 };
 

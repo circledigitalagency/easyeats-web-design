@@ -75,7 +75,7 @@ export class CasesError extends Error {
 }
 
 export const STATUS: Record<CaseStatus, { label: string; bg: string; fg: string; icon: string }> = {
-  open: { label: 'Open', bg: '#E8EDF3', fg: '#33475B', icon: 'M12 8a4 4 0 100 8 4 4 0 000-8z' },
+  open: { label: 'Open', bg: '#EDE9FE', fg: '#5B21B6', icon: 'M12 8a4 4 0 100 8 4 4 0 000-8z' },
   in_progress: { label: 'In progress', bg: '#DBEAFE', fg: '#1E40AF', icon: 'M5 12h14M13 6l6 6-6 6' },
   waiting: { label: 'Waiting for you', bg: '#FEF0D3', fg: '#7A3E06', icon: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7.5V12l3 2' },
   resolved: { label: 'Resolved', bg: '#DCFCE7', fg: '#166534', icon: 'M5 12.5l4.5 4.5L19 7.5' },

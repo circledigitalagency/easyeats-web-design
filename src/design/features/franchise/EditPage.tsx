@@ -11,9 +11,19 @@ import { ACCOUNT_TYPES, FOOD_TYPES, type CoreFields, type Franchise } from './ty
 import { useBanks, useFranchises } from './useFranchises';
 import { pictureProblem, validateCore } from './validate';
 import { dash } from '../../integration/routes';
+import { useAuth } from '../auth/AuthContext';
+import { casesApi } from '../cases/api';
 
 const BTN = 'inline-flex min-h-[48px] items-center justify-center rounded-xl px-6 text-[15px] font-bold disabled:cursor-not-allowed';
 const FAILED = 'Something went wrong. Your information has been kept — please try again.';
+/** Changing these needs EasyEats to check it, so it goes to Support as a case instead of being applied. */
+const COMPANY: [keyof CoreFields, string][] = [
+  ['companyName', 'Company name'],
+  ['companyAddress', 'Company address'],
+  ['regNo', 'Company registration number'],
+  ['taxNo', 'Tax number'],
+];
+const ROLE_TITLE = { owner: 'Franchise Owner', manager: 'Store Manager', sales: 'Sales', admin: 'Administrator' } as const;
 const KEYS: (keyof CoreFields)[] = ['restaurantName', 'foodType', 'address', 'companyName', 'companyAddress', 'regNo', 'taxNo', 'bankId', 'accountNo', 'accountType'];
 
 export default function EditPage() {
@@ -62,6 +72,7 @@ function WithDetails({ f }: { f: Franchise }) {
 
 function Form({ f }: { f: Franchise }) {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { banks, failed: banksFailed, retry } = useBanks();
   const [v, setV] = useState<CoreFields>(() => Object.fromEntries(KEYS.map((k) => [k, f.details[k]])) as unknown as CoreFields);
   const [tried, setTried] = useState(false);
@@ -91,9 +102,27 @@ function Form({ f }: { f: Franchise }) {
     setSaving(true);
     setFailed(false);
     try {
-      await franchiseApi.updateDetails(f.id, { ...v, restaurantName: v.restaurantName.trim(), address: v.address.trim() });
+      // Company details are not changed here. They are sent to Support to check, and everything else saves now.
+      const changed = COMPANY.filter(([k]) => v[k].trim() !== f.details[k].trim());
+      const apply = { ...v, restaurantName: v.restaurantName.trim(), address: v.address.trim() };
+      for (const [k] of changed) apply[k] = f.details[k];
+      await franchiseApi.updateDetails(f.id, apply);
       if (picture !== undefined) await franchiseApi.setImage(f.id, picture);
-      navigate(dash('/franchise'), { state: { toast: 'Franchise details updated successfully.' } });
+      let ref = '';
+      if (changed.length && user) {
+        const c = await casesApi.create(
+          {
+            title: `Company details change: ${f.name}`,
+            category: 'Account & Users',
+            storeId: f.id,
+            description: `Please update the company details for ${f.name}:\n${changed.map(([k, label]) => `${label}: ${f.details[k] || '(empty)'} → ${v[k].trim() || '(empty)'}`).join('\n')}`,
+            files: [],
+          },
+          { name: `${user.firstName} ${user.surname}`, role: 'franchise', title: ROLE_TITLE[user.role] },
+        );
+        ref = c.ref;
+      }
+      navigate(dash('/franchise'), { state: { toast: ref ? `Details updated. Your company change is with Support as case ${ref}.` : 'Franchise details updated successfully.' } });
     } catch {
       setFailed(true);
       setSaving(false);
@@ -149,6 +178,7 @@ function Form({ f }: { f: Franchise }) {
       {text('address', 'Street address')}
 
       <h3 className="m-0 mt-2 font-heading text-lg font-normal tracking-tight">Business</h3>
+      <Notice tone="info">Changing the company name, address, registration number or tax number opens a support case so EasyEats can check it. The old details stay until Support has done it. Everything else here updates straight away.</Notice>
       <div className="grid gap-3 sm:grid-cols-2">
         {text('companyName', 'Company name')}
         {text('companyAddress', 'Company address')}

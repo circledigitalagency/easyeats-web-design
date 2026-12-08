@@ -183,7 +183,7 @@ function Intro() {
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-3">
-        <h1 className="m-0 font-display text-[44px] font-extrabold leading-[1.04] tracking-tight">
+        <h1 className="m-0 font-display text-[44px] font-normal leading-[1.04] tracking-tight">
           Get <span className="text-brand">support.</span>
         </h1>
         <p className="m-0 text-base leading-relaxed text-ink-soft">No account needed. Whether you are a restaurant, a franchise partner or just curious, send us a note and a person will pick it up.</p>

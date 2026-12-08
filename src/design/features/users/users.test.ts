@@ -21,6 +21,15 @@ describe('users', () => {
     expect(await api.list()).toHaveLength(11);
   });
 
+  it('deletes only people who are inactive', async () => {
+    const all = await api.list();
+    const off = all.find((m) => m.status === 'inactive')!;
+    const on = all.find((m) => m.status === 'active')!;
+    await expect(api.remove(on.id)).rejects.toMatchObject({ code: 'not_inactive' });
+    await api.remove(off.id);
+    expect((await api.list()).some((m) => m.id === off.id)).toBe(false);
+  });
+
   it('refuses a duplicate email, and a manager with no store', async () => {
     await expect(api.create({ ...manager, email: 'THABO@pizzapalace.co.za' })).rejects.toMatchObject({ code: 'email_taken' });
     await expect(api.create({ ...manager, storeId: null })).rejects.toMatchObject({ code: 'store_required' });

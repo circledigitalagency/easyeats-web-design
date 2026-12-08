@@ -57,7 +57,7 @@ export default function AuthLayout({
 					<LiveService />
 				</div>
 				<div className="relative hidden max-w-[440px] flex-col gap-3 lg:flex">
-					<h2 className="font-display text-[40px] font-bold leading-[1.04] tracking-tight">
+					<h2 className="font-display text-[40px] font-normal leading-[1.04] tracking-tight">
 						Orders in.
 						<br />
 						Menu sorted.
@@ -97,7 +97,7 @@ export default function AuthLayout({
 								<Icon name={badge.icon} size={26} strokeWidth={2.2} />
 							</span>
 						)}
-						<h1 className="font-display text-[32px] font-extrabold tracking-tight">
+						<h1 className="font-display text-[32px] font-normal tracking-tight">
 							{title}
 						</h1>
 						{subtitle && (

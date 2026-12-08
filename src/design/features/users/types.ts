@@ -33,7 +33,7 @@ export interface MemberInput {
   storeId: string | null;
 }
 
-export type UsersErrorCode = 'email_taken' | 'not_found' | 'last_owner' | 'store_required';
+export type UsersErrorCode = 'email_taken' | 'not_found' | 'last_owner' | 'store_required' | 'not_inactive';
 export class UsersError extends Error {
   constructor(public code: UsersErrorCode) {
     super(code);

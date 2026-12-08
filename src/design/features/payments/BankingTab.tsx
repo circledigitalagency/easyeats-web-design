@@ -289,7 +289,7 @@ export default function BankingTab() {
 					</div>
 
 					<div aria-live="polite">
-						<h3 className="m-0 mb-3 font-display text-lg font-extrabold tracking-tight">
+						<h3 className="m-0 mb-3 font-display text-lg font-normal tracking-tight">
 							What {info.label.toLowerCase()} means
 						</h3>
 						<dl className="m-0 grid grid-cols-2 gap-x-6 gap-y-4">

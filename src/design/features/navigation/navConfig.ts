@@ -7,7 +7,7 @@ export interface NavItem {
   icon: IconName;
   permission: Permission;
   /** Key into the badge counts, when the item shows one. */
-  badge?: { key: 'orders' | 'promotions' | 'reviews'; tone: 'brand' | 'good' };
+  badge?: { key: 'orders' | 'promotions' | 'reviews' | 'support'; tone: 'brand' | 'good' };
 }
 
 export interface NavGroup {
@@ -46,7 +46,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { to: '/franchise', label: 'Franchise', icon: 'franchise', permission: 'franchise.view' },
       { to: '/users', label: 'Users', icon: 'users', permission: 'users.invite' },
-      { to: '/cases', label: 'Support', icon: 'support', permission: 'support.view' },
+      { to: '/cases', label: 'Support', icon: 'support', permission: 'support.view', badge: { key: 'support', tone: 'brand' } },
       { to: '/settings', label: 'Settings', icon: 'settings', permission: 'settings.view' },
     ],
   },

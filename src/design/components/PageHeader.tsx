@@ -19,7 +19,7 @@ export default function PageHeader({ title, children, description, footer }: Pro
         Home <span aria-hidden="true">/</span> <span className="font-semibold text-ink">{title}</span>
       </nav>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-        <h1 className="m-0 font-display text-[30px] font-extrabold tracking-tight">{title}</h1>
+        <h1 className="m-0 font-display text-[30px] font-normal tracking-tight">{title}</h1>
         {children}
       </div>
       {description && <p className="m-0 text-sm text-ink-muted">{description}</p>}

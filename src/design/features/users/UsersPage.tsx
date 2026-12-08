@@ -26,10 +26,12 @@ const CHIP: Record<MemberStatus, { bg: string; fg: string; icon: string }> = {
   expired: { bg: '#FDECEA', fg: '#8F1F18', icon: 'M12 8v5M12 16.5v.01' },
   inactive: { bg: '#E7E2DA', fg: '#4B433A', icon: 'M6 12h12' },
 };
+const RANK: Record<TeamMember['status'], number> = { active: 0, pending: 1, expired: 2, inactive: 3 };
 const GLYPH = {
   edit: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
   mail: 'M3 6h18v12H3zM3 7l9 6 9-6',
   off: 'M9 11a4 4 0 100-8 4 4 0 000 8zM3 21v-1a6 6 0 0112 0v1M17 8l5 5M22 8l-5 5',
+  trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
   on: 'M9 11a4 4 0 100-8 4 4 0 000 8zM3 21v-1a6 6 0 0112 0v1M16 11l2 2 4-4',
 } as const;
 const ICON_BTN = 'inline-flex h-11 w-11 items-center justify-center rounded-[10px] border border-[#D9D1C5] bg-white text-ink-soft hover:bg-page hover:text-ink';
@@ -55,6 +57,8 @@ export default function UsersPage() {
   const [q, setQ] = useState('');
   const [form, setForm] = useState<{ member?: TeamMember } | null>(null);
   const [off, setOff] = useState<TeamMember | null>(null);
+  const [del, setDel] = useState<TeamMember | null>(null);
+  const [delError, setDelError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
   const storeIds = useMemo(() => stores.map((s) => s.id), [stores]);
@@ -76,7 +80,8 @@ export default function UsersPage() {
     const needle = q.trim().toLowerCase();
     return (data ?? [])
       .filter((m) => inTab(m, tab) && (!needle || `${m.firstName} ${m.surname} ${m.email}`.toLowerCase().includes(needle)))
-      .sort((a, b) => (isMe(a) ? -1 : isMe(b) ? 1 : b.addedAt.localeCompare(a.addedAt)));
+      // You first, then active people, then those still to activate, then inactive ones. Newest first within each.
+      .sort((a, b) => (isMe(a) ? -1 : isMe(b) ? 1 : RANK[a.status] - RANK[b.status] || b.addedAt.localeCompare(a.addedAt)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, tab, q]);
 
@@ -114,6 +119,22 @@ export default function UsersPage() {
       setOff(null);
     } catch (e) {
       setOffError(e instanceof UsersError && e.code === 'last_owner' ? 'There must always be at least one active owner.' : 'We could not do that. Please try again.');
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function remove() {
+    if (!del) return;
+    setBusy(del.id);
+    setDelError(null);
+    try {
+      await usersApi.remove(del.id);
+      setData((d) => d && d.filter((x) => x.id !== del.id));
+      toast.show(`${del.firstName} ${del.surname} was deleted`);
+      setDel(null);
+    } catch {
+      setDelError('We could not delete this person. Please try again.');
     } finally {
       setBusy(null);
     }
@@ -222,9 +243,14 @@ export default function UsersPage() {
                             </button>
                           )}
                           {m.status === 'inactive' && (
-                            <button type="button" disabled={!!busy} onClick={() => void reactivate(m)} className={ICON_BTN} aria-label={`Reactivate ${name}`} title="Reactivate">
-                              <Glyph name="on" />
-                            </button>
+                            <>
+                              <button type="button" disabled={!!busy} onClick={() => void reactivate(m)} className={ICON_BTN} aria-label={`Reactivate ${name}`} title="Reactivate">
+                                <Glyph name="on" />
+                              </button>
+                              <button type="button" onClick={() => (setDelError(null), setDel(m))} className={`${ICON_BTN} hover:text-bad`} aria-label={`Delete ${name}`} title="Delete">
+                                <Glyph name="trash" />
+                              </button>
+                            </>
                           )}
                         </>
                       )}
@@ -272,6 +298,30 @@ export default function UsersPage() {
               {off.firstName} {off.surname} will not be able to sign in. Their account and history are kept, and you can reactivate them at any time.
             </p>
             {offError && <Notice>{offError}</Notice>}
+          </div>
+        </Modal>
+      )}
+      {del && (
+        <Modal
+          title={`Delete ${del.firstName}?`}
+          alert
+          onClose={() => setDel(null)}
+          footer={
+            <>
+              <Button variant="secondary" className="w-auto!" onClick={() => setDel(null)}>
+                Keep
+              </Button>
+              <Button variant="danger" onClick={() => void remove()} disabled={busy === del.id}>
+                {busy === del.id ? 'Deleting…' : 'Delete'}
+              </Button>
+            </>
+          }
+        >
+          <div className="flex flex-col gap-3">
+            <p className="m-0 text-[15px] leading-relaxed">
+              {del.firstName} {del.surname} will be removed for good. Their past activity stays in your records. To let them back in later you would have to invite them again.
+            </p>
+            {delError && <Notice>{delError}</Notice>}
           </div>
         </Modal>
       )}
