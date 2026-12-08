@@ -7,7 +7,7 @@ import TextField from '../../components/ui/TextField';
 import { promotionsApi } from './api';
 import { addDays, statusFor, todayISO } from './dates';
 import PromoPreview from './PromoPreview';
-import PromoPicture, { PRESETS, TYPE_PRESET } from './presets';
+import PromoPicture, { TYPE_PRESET } from './presets';
 import { canChange, useActor } from './PromotionsPage';
 import Switch from '../../components/ui/Switch';
 import { AUDIENCE_LABEL, AUDIENCES, REPEATS, type Repeat, DAY_LABELS, DESCRIPTION_MAX, NAME_MAX, PROMO_TYPES, PromotionError, WHOLE_MENU, type Audience, type CouponMode, type PromoImage, type PromoType, type Promotion, type PromotionInput } from './types';
@@ -267,29 +267,9 @@ function Form({ original, targets, storeId, storeName, onDone, onCancel }: FormP
           )}
         </section>
 
-        <section aria-labelledby="s3" className="flex flex-col gap-3">
-          <div>
-            <h2 id="s3" className={H2}>
-              3. Picture
-            </h2>
-            <span className="text-[13px] text-ink-muted">Shown above your promotion in WhatsApp. We start with the one that matches the type. Pick another if you like.</span>
-          </div>
-          <div role="radiogroup" aria-label="Promotion picture" className="grid grid-cols-3 gap-3 sm:grid-cols-5">
-            {PRESETS.map((p) => {
-              const on = d.image?.kind === 'preset' && d.image.id === p.id;
-              return (
-                <button key={p.id} type="button" role="radio" aria-checked={on} aria-label={p.label} onClick={() => set({ image: { kind: 'preset', id: p.id } })} className={`flex flex-col items-center gap-1.5 rounded-xl border p-2 text-xs font-semibold ${on ? 'border-brand bg-brand-tint' : 'border-line bg-white hover:bg-page'}`}>
-                  <PromoPicture image={{ kind: 'preset', id: p.id }} className="aspect-square w-full" />
-                  {p.label}
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
-        <section aria-labelledby="s4" className="flex flex-col gap-4">
-          <h2 id="s4" className={H2}>
-            4. Where and when
+        <section aria-labelledby="s3" className="flex flex-col gap-4">
+          <h2 id="s3" className={H2}>
+            3. Where and when
           </h2>
           <fieldset className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0">
             <legend className="mb-1 p-0 text-sm font-semibold">Menu items it applies to</legend>
