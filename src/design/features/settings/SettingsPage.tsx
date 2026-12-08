@@ -14,7 +14,7 @@ export default function SettingsPage() {
 
   const sections: { id: Id; icon: SectionIcon; title: string; sub?: string; body: React.ReactNode }[] = [
     { id: 'profile', icon: 'profile', title: 'Profile information', sub: 'Your personal details and linked franchise.', body: <ProfileSection toast={t} /> },
-    { id: 'security', icon: 'security', title: 'Security information', sub: 'Last login, password change and where you are signed in.', body: <SecurityInfoSection toast={t} /> },
+    { id: 'security', icon: 'security', title: 'Security information', sub: 'Last login and last password change.', body: <SecurityInfoSection /> },
     { id: 'email', icon: 'email', title: 'Change email address', sub: 'Update the email address you use to log in.', body: <EmailSection toast={t} /> },
     { id: 'phone', icon: 'phone', title: 'Change cellphone number', sub: 'Changes require verification with a code sent to the new number.', body: <PhoneSection toast={t} /> },
     { id: 'password', icon: 'password', title: 'Change password', sub: "You'll need to confirm by email before the change takes effect.", body: <PasswordSection toast={t} /> },

@@ -1,5 +1,5 @@
 import type { User } from '../auth/types';
-import type { CodeChallenge, DeviceSession, Language, PhoneTarget, StoreSettings } from './types';
+import type { CodeChallenge, Language, PhoneTarget, StoreSettings } from './types';
 
 /**
  * Account and store settings. The server owns: email-change links, SMS codes, password hashing, session
@@ -36,6 +36,4 @@ export interface SettingsApi {
   requestPasswordChange(userId: string, current: string): Promise<CodeChallenge>;
   /** Step 2: the emailed token plus the new password (rejects code_invalid, code_expired, weak_password). Signs out every other device (FR-612). */
   changePassword(userId: string, token: string, next: string): Promise<void>;
-  listSessions(userId: string): Promise<DeviceSession[]>;
-  signOutOthers(userId: string): Promise<void>;
 }

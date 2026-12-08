@@ -33,11 +33,11 @@ const DOCS: [DocZone, string | null][] = [
 	["id", "One for each owner."],
 ];
 
-/** What joining involves. The registration itself opens as a modal from here and from every "List your restaurant" button. */
+/** What joining involves. The registration itself opens as a modal from here and from every "Become a member" button. */
 export default function BecomeMemberPage() {
 	usePageMeta(
 		"How to join EasyEats",
-		"What you need to list your restaurant on EasyEats, and how the registration works.",
+		"What you need to become an EasyEats member, and how the registration works.",
 	);
 	const register = useRegistration();
 

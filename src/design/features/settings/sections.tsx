@@ -11,7 +11,7 @@ import { settingsApi } from './api';
 import CodeForm from './CodeForm';
 import { useNotificationPrefs, type Permission } from './notifications';
 import { Fact, PasswordField, PasswordGate } from './parts';
-import { LANGUAGES, SettingsError, type CodeChallenge, type DeviceSession, type Language, type NotificationPrefs, type StoreSettings } from './types';
+import { LANGUAGES, SettingsError, type CodeChallenge, type Language, type NotificationPrefs, type StoreSettings } from './types';
 
 type Toast = (m: string) => void;
 const WRONG_PW = 'That is not your current password';
@@ -63,48 +63,19 @@ export function ProfileSection({ toast }: { toast: Toast }) {
   );
 }
 
-/** 2. Security Information: last sign-in, last password change and where you are signed in. */
-export function SecurityInfoSection({ toast }: { toast: Toast }) {
+/** 2. Security Information: last sign-in and last password change. Active sessions and "Sign out of other devices" are planned for V2, so they are not shown. */
+export function SecurityInfoSection() {
   const { user } = useAuth();
   const id = user!.id;
   const [info, setInfo] = useState<{ lastLoginAt: string; passwordChangedAt: string } | null>(null);
-  const [sessions, setSessions] = useState<DeviceSession[]>([]);
   const load = () => {
     void settingsApi.securityInfo(id).then(setInfo);
-    void settingsApi.listSessions(id).then(setSessions);
   };
   useEffect(load, [id]);
-  const others = sessions.filter((s) => !s.current);
   return (
     <div className="flex max-w-[560px] flex-col gap-5">
       <Fact label="Last login" value={info ? stamp(info.lastLoginAt) : '…'} />
       <Fact label="Last password change" value={info ? day(info.passwordChangedAt) : '…'} />
-      <div className="flex flex-col gap-2">
-        <div className="text-[13px] font-semibold text-ink-soft">Active sessions</div>
-        <ul className="m-0 flex list-none flex-col divide-y divide-line-soft p-0">
-          {sessions.map((s) => (
-            <li key={s.id} className="flex items-center gap-3 py-2.5">
-              <span aria-hidden="true" className="inline-flex h-9 w-9 flex-none items-center justify-center rounded-lg bg-page text-ink-soft">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                  <path d={/iPhone|Android/.test(s.device) ? 'M8 3h8v18H8zM11 18h2' : 'M3 5h18v11H3zM8 20h8M12 16v4'} />
-                </svg>
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-semibold">{s.device}</span>
-                <span className="block text-[13px] text-ink-muted">{s.where} · {s.when}</span>
-              </span>
-              {s.current && <span className="rounded-full bg-st-accepted-bg px-2.5 py-0.5 text-xs font-bold text-st-accepted-fg">✓ This device</span>}
-            </li>
-          ))}
-        </ul>
-        {others.length > 0 && (
-          <div>
-            <button type="button" onClick={() => void settingsApi.signOutOthers(id).then(() => (toast('Signed out of other devices'), load()))} className="inline-flex min-h-[44px] items-center rounded-[10px] border border-[#D9D1C5] bg-white px-3.5 text-[13px] font-bold hover:bg-page">
-              Sign out of other devices
-            </button>
-          </div>
-        )}
-      </div>
     </div>
   );
 }

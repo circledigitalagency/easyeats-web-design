@@ -3,7 +3,7 @@ import { checkPassword } from '../../lib/password';
 import { maskPhone, normaliseZaPhone } from '../../lib/phone';
 import { mockAccountOps } from '../auth/mockAuthApi';
 import type { SettingsApi } from './settingsApi';
-import { SettingsError, type DeviceSession, type PhoneTarget, type StoreSettings } from './types';
+import { SettingsError, type PhoneTarget, type StoreSettings } from './types';
 
 export const DEMO_PHONE_CODE = '123456';
 /** The token "emailed" for a password change. */
@@ -13,7 +13,6 @@ const MAX_CODE_ATTEMPTS = 5;
 
 let stores: Record<string, StoreSettings>;
 let pendingEmails: Map<string, string>;
-let sessions: Map<string, DeviceSession[]>;
 let pwTokens: Map<string, { expiresAt: number; attempts: number }>;
 let passwordChangedAt: Map<string, string>;
 let pending: { userId: string; target: PhoneTarget; phone: string; expiresAt: number; attempts: number } | null;
@@ -25,25 +24,12 @@ function seed() {
     rosebank: { storeId: 'rosebank', phone: '+27115550102', language: 'Afrikaans' },
   };
   pendingEmails = new Map();
-  sessions = new Map();
   pending = null;
   pwTokens = new Map();
   passwordChangedAt = new Map();
 }
 seed();
 export const resetMockSettings = seed;
-
-const others = (): DeviceSession[] => [{ id: 's2', device: 'Safari on iPhone', where: 'Midrand', when: 'Last active 2 hours ago', current: false }];
-const sessionsOf = (userId: string) => {
-  if (!sessions.has(userId)) sessions.set(userId, others());
-  return sessions.get(userId)!;
-};
-const thisDevice = (): DeviceSession => {
-  const ua = typeof navigator === 'undefined' ? '' : navigator.userAgent;
-  const browser = /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'This browser';
-  const os = /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'Mac' : /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iPhone' : /Linux/.test(ua) ? 'Linux' : '';
-  return { id: 's1', device: os ? `${browser} on ${os}` : browser, where: 'Johannesburg', when: 'Active now', current: true };
-};
 
 const NAME = /^\S.{0,59}$/;
 const copy = (s: StoreSettings): StoreSettings => ({ ...s });
@@ -145,14 +131,5 @@ export const mockSettingsApi: SettingsApi = {
     mockAccountOps.setPassword(userId, next);
     pwTokens.delete(userId);
     passwordChangedAt.set(userId, new Date().toISOString());
-    sessions.set(userId, []); // every other device is signed out
-  },
-  async listSessions(userId) {
-    await delay(200);
-    return [thisDevice(), ...sessionsOf(userId)].map((s) => ({ ...s }));
-  },
-  async signOutOthers(userId) {
-    await delay(300);
-    sessions.set(userId, []);
   },
 };

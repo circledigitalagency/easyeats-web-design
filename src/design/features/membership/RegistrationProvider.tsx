@@ -39,7 +39,7 @@ const NO_PROFILE: WizardContext = {
   company: { name: "", address: "" },
 };
 
-/** Holds the registration modal for every public page, so any "List your restaurant" button can open it. */
+/** Holds the registration modal for every public page, so any "Become a member" button can open it. */
 export default function RegistrationProvider({
   children,
 }: {

@@ -123,8 +123,6 @@ export const settingsNeeds: Needs<SettingsApi> = {
   securityInfo: { method: 'GET', path: '/api/users/me/security', purpose: 'Last sign-in and last password change. Their Settings page reads profile.lastLogin and lastPasswordChange but shows placeholder dates when they are missing, so confirm /api/users/me returns them.' },
   requestPasswordChange: { method: 'POST', path: '/api/auth/request-password-change', purpose: 'Check the current password and send a code.', existing: 'POST /api/auth/request-password-change' },
   changePassword: { method: 'POST', path: '/api/auth/set-new-password', purpose: 'Set the new password.', existing: 'POST /api/auth/confirm-password-change-token, then POST /api/auth/set-new-password' },
-  listSessions: { method: 'GET', path: '/api/auth/sessions', purpose: 'Devices signed in to this account. Their page shows a fixed "1 active session".' },
-  signOutOthers: { method: 'DELETE', path: '/api/auth/sessions/others', purpose: 'Sign out every other device.' },
 };
 
 export const supportNeeds: Needs<SupportApi> = {
