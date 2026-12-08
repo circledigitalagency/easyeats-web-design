@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Modal, Sheet } from '../../../components/ui/Dialog';
 import Notice from '../../../components/ui/Notice';
+import CopyButton from '../../../components/CopyButton';
 import Icon from '../../../components/Icon';
 import { normaliseZaPhone } from '../../../lib/phone';
 import { membershipApi } from '../../membership/api';
@@ -166,8 +167,11 @@ export default function FranchiseWizard({ rejected, onClose, onSubmitted, contex
             <Icon name="check" size={30} strokeWidth={2.6} />
           </span>
           <h3 className="m-0 font-heading text-2xl font-normal tracking-tight">{done?.heading ?? 'Your franchise has been submitted for review'}</h3>
-          <p className="m-0 text-[15px] text-ink-soft">
-            Reference: <strong className="tabular-nums text-ink">{reference}</strong>
+          <p className="m-0 flex flex-wrap items-center justify-center gap-2.5 text-[15px] text-ink-soft">
+            <span>
+              Reference: <strong className="tabular-nums text-ink">{reference}</strong>
+            </span>
+            <CopyButton value={reference} label="Copy reference" />
           </p>
           {(done?.lines ?? ['You will be notified once it is approved. It will not be active until then.', 'Our admin team has been notified via Jira with all your submitted information and documents.']).map((l, i) => (
             <p key={l} className={`m-0 max-w-[460px] leading-relaxed ${i === 0 ? 'text-[15px] text-ink-soft' : 'text-sm text-ink-muted'}`}>{l}</p>

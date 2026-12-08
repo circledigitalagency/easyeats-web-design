@@ -22,7 +22,6 @@ import {
   DesignChangePassword,
   DesignMarketing,
   DesignAbout,
-  DesignPrivacy,
   DesignTerms,
   DesignBecomeMember,
   DesignSupport,
@@ -51,10 +50,10 @@ function App() {
             </Route>
             <Route element={<DesignMarketing />}>
               <Route path="/about" element={<DesignAbout />} />
-              <Route path="/privacy" element={<DesignPrivacy />} />
+              <Route path="/privacy" element={<Navigate to="/terms#privacy" replace />} />
               <Route path="/terms" element={<DesignTerms />} />
               <Route path="/terms-and-conditions" element={<DesignTerms />} />
-              <Route path="/popia" element={<Navigate to="/privacy" replace />} />
+              <Route path="/popia" element={<Navigate to="/terms#privacy" replace />} />
               <Route path="/become-a-member" element={<DesignBecomeMember />} />
             </Route>
             <Route path="/support" element={<DesignSupport />} />

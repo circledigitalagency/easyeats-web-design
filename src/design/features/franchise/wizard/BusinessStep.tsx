@@ -3,7 +3,7 @@ import TextField from '../../../components/ui/TextField';
 import { Heading, ReadOnlyField, SelectField, UploadZone } from '../fields';
 import { ACCOUNT_TYPES, type ApplicationZone, type Bank } from '../types';
 import type { Errors } from '../validate';
-import { isPublic, type Draft } from './draft';
+import { isPublic, ownerIdKey, type Draft } from './draft';
 
 interface Props {
   d: Draft;
@@ -65,6 +65,12 @@ export default function BusinessStep({ d, set, errors, tried, banks, banksFailed
 
       <Heading>Documents</Heading>
       <UploadZone label="Food compliance certificate" required files={d.documents.food} onChange={docs('food')} error={e('foodDoc')} />
+      {isPublic(d) &&
+        d.owners.map((o) =>
+          o.kind === 'new' ? (
+            <UploadZone key={o.key} label={`ID document: ${`${o.data.name} ${o.data.surname}`.trim() || 'new owner'}`} required files={d.ownerIds[o.key] ?? []} onChange={(files) => set({ ownerIds: { ...d.ownerIds, [o.key]: files } })} error={e(ownerIdKey(o.key))} />
+          ) : null,
+        )}
       <UploadZone label="Tax certificate" required={isPublic(d)} files={d.documents.tax} onChange={docs('tax')} error={e('taxDoc')} />
       <UploadZone label="Company registration (CIPC) certificate" required={isPublic(d)} files={d.documents.cipc} onChange={docs('cipc')} error={e('cipcDoc')} />
       <UploadZone label="Proof of banking" required={isPublic(d)} files={d.documents.banking} onChange={docs('banking')} error={e('bankingDoc')} />

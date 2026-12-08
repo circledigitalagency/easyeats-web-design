@@ -86,7 +86,6 @@ export function validateStep(step: Step, d: Draft, banks: Bank[]): Errors {
       if (o.kind !== 'new') continue;
       const oe = validateNewOwner(o.data);
       for (const [f, m] of Object.entries(oe)) e[newOwnerErrorKey(o.key, f as keyof NewOwner)] = m;
-      if (isPublic(d) && !(d.ownerIds[o.key]?.length)) e[ownerIdKey(o.key)] = DOC_REQUIRED.id;
     }
   }
   if (step === 2) {
@@ -110,6 +109,7 @@ export function validateStep(step: Step, d: Draft, banks: Bank[]): Errors {
     if (d.halal && !d.documents.halal.length) e.halalDoc = DOC_REQUIRED.halal;
     if (!d.documents.food.length) e.foodDoc = DOC_REQUIRED.food;
     if (isPublic(d)) {
+      for (const o of d.owners) if (o.kind === 'new' && !(d.ownerIds[o.key]?.length)) e[ownerIdKey(o.key)] = DOC_REQUIRED.id;
       if (!d.documents.tax.length) e.taxDoc = DOC_REQUIRED.tax;
       if (!d.documents.cipc.length) e.cipcDoc = DOC_REQUIRED.cipc;
       if (!d.documents.banking.length) e.bankingDoc = DOC_REQUIRED.banking;

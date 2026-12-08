@@ -66,15 +66,15 @@ describe("the public registration form", () => {
 	});
 	it("asks for the owner details first", () => {
 		const e = validateStep(1, blankDraft([]), BANKS);
-		expect(Object.keys(e)).toHaveLength(5); // four details and an ID document
+		expect(Object.keys(e)).toHaveLength(4); // the four details; the ID document is asked for in step 3
 		expect(firstBadStep(blankDraft([]), BANKS)).toBe(1);
 	});
 	it("is ready to submit once everything is filled in", () =>
 		expect(firstBadStep(filled(), BANKS)).toBeNull());
 	it("asks for every supporting document, and an ID for each owner", () => {
 		const d = { ...filled(), documents: { food: [pdf()], licence: [], halal: [], tax: [], cipc: [], banking: [] }, ownerIds: {} };
-		expect(Object.keys(validateStep(1, d, BANKS))).toEqual(["ownerId:" + (d.owners[0] as { key: string }).key]);
-		expect(Object.keys(validateStep(3, d, BANKS)).sort()).toEqual(["bankingDoc", "cipcDoc", "taxDoc"]);
+		expect(Object.keys(validateStep(1, d, BANKS))).toEqual([]);
+		expect(Object.keys(validateStep(3, d, BANKS)).sort()).toEqual(["bankingDoc", "cipcDoc", "ownerId:" + (d.owners[0] as { key: string }).key, "taxDoc"].sort());
 	});
 	it("sends the owner as a new owner, with the current terms version", () => {
 		const input = toInput(filled(), "k");

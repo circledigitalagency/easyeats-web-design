@@ -22,6 +22,7 @@ const PATHS = {
   warning: 'M12 4l9 16H3zM12 10v4M12 17.5v.01',
   grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
   rows: 'M4 6h16M4 12h16M4 18h16',
+  copy: 'M9 9h11v11H9zM5 15V5a1 1 0 011-1h10',
 } as const;
 
 export type IconName = keyof typeof PATHS;
