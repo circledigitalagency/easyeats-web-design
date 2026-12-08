@@ -10,8 +10,8 @@ import { promotionsApi } from './api';
 import { csv, downloadText } from '../reports/calc';
 import { formatDay, statusFor } from './dates';
 import AnalyticsModal from './AnalyticsModal';
-import PromoPicture from './presets';
-import { itemsText, STATUS_STYLE, tags, TypeIcon } from './summary';
+import PromoPicture, { TYPE_PRESET } from './presets';
+import { itemsText, STATUS_STYLE, tags } from './summary';
 import { AUDIENCE_LABEL, AUDIENCES, PROMO_STATUSES, PROMO_TYPES, PromotionError, type Actor, type Audience, type PromoStatus, type PromoType, type Promotion } from './types';
 import { usePromotions } from './usePromotions';
 import { dash } from '../../integration/routes';
@@ -256,10 +256,7 @@ function Row({ p, actor, canManage, onAnalytics, onDeactivate, onCodes }: { p: P
   const live = p.status === 'Active' || p.status === 'Scheduled';
   return (
     <li className={`flex flex-col gap-3 border-t border-line-soft py-4 pl-5 pr-5 first:border-t-0 md:flex-row md:items-center ${p.status === 'Expired' ? 'bg-[#FBF9F6]' : ''}`} style={{ boxShadow: `inset 4px 0 0 ${s.accent}` }}>
-      <span aria-hidden="true" className="hidden h-10 w-10 flex-none items-center justify-center rounded-xl bg-page text-ink-soft md:inline-flex">
-        <TypeIcon type={p.type} />
-      </span>
-      {p.image && <PromoPicture image={p.image} className="hidden h-14 flex-none lg:block" />}
+      <PromoPicture image={p.image ?? TYPE_PRESET[p.type]} className="hidden h-14 w-14 flex-none md:block" />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-[15px] font-bold">{p.name}</span>

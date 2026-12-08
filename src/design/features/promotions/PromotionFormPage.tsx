@@ -9,7 +9,6 @@ import { addDays, statusFor, todayISO } from './dates';
 import PromoPreview from './PromoPreview';
 import PromoPicture, { PRESETS, TYPE_PRESET } from './presets';
 import { canChange, useActor } from './PromotionsPage';
-import { TypeIcon } from './summary';
 import Switch from '../../components/ui/Switch';
 import { AUDIENCE_LABEL, AUDIENCES, REPEATS, type Repeat, DAY_LABELS, DESCRIPTION_MAX, NAME_MAX, PROMO_TYPES, PromotionError, WHOLE_MENU, type Audience, type CouponMode, type PromoImage, type PromoType, type Promotion, type PromotionInput } from './types';
 import { useMenuTargets, usePromotions } from './usePromotions';
@@ -182,9 +181,7 @@ function Form({ original, targets, storeId, storeName, onDone, onCancel }: FormP
               const on = d.type === t;
               return (
                 <button key={t} type="button" role="radio" aria-checked={on} disabled={!!original && !on} onClick={() => set({ type: t, image: TYPE_PRESET[t] })} className={`flex min-h-[64px] items-start gap-3 rounded-xl border p-3 text-left disabled:cursor-not-allowed disabled:opacity-50 ${on ? 'border-brand bg-brand-tint' : 'border-line bg-white hover:bg-page'}`}>
-                  <span className="mt-0.5 text-brand-deep">
-                    <TypeIcon type={t} />
-                  </span>
+                  <PromoPicture image={TYPE_PRESET[t]} className="h-12 w-12 flex-none" />
                   <span className="flex flex-col">
                     <span className="text-[15px] font-bold">{TYPE_HINT[t][0]}</span>
                     <span className="text-[13px] text-ink-muted">{TYPE_HINT[t][1]}</span>
