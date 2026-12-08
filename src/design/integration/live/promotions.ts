@@ -1,5 +1,6 @@
 import api from '../../../lib/api';
 import type { PromotionsApi } from '../../features/promotions/promotionsApi';
+import { TYPE_PRESET } from '../../features/promotions/presets';
 import { AUDIENCES, WHOLE_MENU, PromotionError, type Actor, type Audience, type PromoStatus, type PromoType, type Promotion, type PromotionInput } from '../../features/promotions/types';
 
 /** Their promotion, as /api/promotions returns it and accepts it. */
@@ -56,6 +57,7 @@ export function toPromotion(p: ApiPromotion, storeId: string, by?: Actor): Promo
     type,
     name: p.title ?? '',
     description: p.description ?? '',
+    image: TYPE_PRESET[type],
     pct: Number(p.discountValue ?? 0),
     minSpend: Number(p.minSpend ?? 0),
     buyX: Number(p.buyQuantity ?? 0),
