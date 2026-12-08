@@ -1,3 +1,4 @@
+import Switch from '../../components/ui/Switch';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import PageHeader from '../../components/PageHeader';
@@ -75,6 +76,7 @@ function Form({ f }: { f: Franchise }) {
   const { user } = useAuth();
   const { banks, failed: banksFailed, retry } = useBanks();
   const [v, setV] = useState<CoreFields>(() => Object.fromEntries(KEYS.map((k) => [k, f.details[k]])) as unknown as CoreFields);
+  const [sameAddress, setSameAddress] = useState(() => !!f.details.address.trim() && f.details.companyAddress.trim() === f.details.address.trim());
   const [tried, setTried] = useState(false);
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -181,7 +183,13 @@ function Form({ f }: { f: Franchise }) {
       <Notice tone="info">Changing the company name, address, registration number or tax number opens a support case so EasyEats can check it. The old details stay until Support has done it. Everything else here updates straight away.</Notice>
       <div className="grid gap-3 sm:grid-cols-2">
         {text('companyName', 'Company name')}
-        {text('companyAddress', 'Company address')}
+        <div className="flex flex-col gap-3 sm:col-span-2">
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-white px-4 py-2">
+            <span className="text-sm font-semibold">Company address is the same as the restaurant address</span>
+            <Switch checked={sameAddress} onChange={(on) => (setSameAddress(on), on && set({ companyAddress: v.address }))} label="Company address is the same as the restaurant address" />
+          </div>
+          {sameAddress ? <p className="m-0 rounded-xl bg-page px-4 py-3 text-sm text-ink-soft">{v.address || 'Fill in the restaurant street address above first.'}</p> : text('companyAddress', 'Street address')}
+        </div>
         {text('regNo', 'Company registration number')}
         {text('taxNo', 'Tax number', true)}
         <SelectField label="Bank" value={v.bankId} onChange={(x) => set({ bankId: x })} options={banks.map((b) => ({ value: b.id, label: b.name }))} placeholder="Select your bank" error={e('bankId')} />

@@ -2,7 +2,7 @@ import Notice from '../../../components/ui/Notice';
 import { CheckField } from '../fields';
 import { formatPhone, maskAccount } from '../format';
 import type { Bank } from '../types';
-import { addressText, type Draft, type Step } from './draft';
+import { addressText, companyAddressOf, type Draft, type Step } from './draft';
 
 interface Props {
   d: Draft;
@@ -34,7 +34,7 @@ export default function ReviewStep({ d, set, banks, goTo, duplicate }: Props) {
         ['Alcohol service', d.alcohol ? 'Alcohol' : 'Non-alcohol'],
         ['Halal certified', d.halal ? 'Yes' : 'No'],
         ['Address', addressText(d)],
-        ['Company', `${d.companyName}, ${d.companyAddress}`],
+        ['Company', `${d.companyName}, ${companyAddressOf(d)}`],
       ],
     },
     {

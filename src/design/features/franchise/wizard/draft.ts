@@ -2,6 +2,7 @@ import type { ApplicationInput, ApplicationZone, Bank, Franchise, NewOwner, Owne
 import { TERMS_VERSION } from '../types';
 import { DOC_REQUIRED, hasHalalAlcoholConflict, HALAL_ALCOHOL_CONFLICT, validateCore, validateNewOwner, type Errors } from '../validate';
 import type { CoreFields } from '../types';
+import { blankParts, joinAddress, splitAddress, type AddressParts } from '../address';
 
 export type Step = 1 | 2 | 3 | 4;
 
@@ -19,6 +20,12 @@ export interface Draft extends CoreFields {
   province: string;
   postal: string;
   sameCompany: boolean;
+  /** The company address, split the same way as the restaurant's. */
+  companyParts: AddressParts;
+  /** The company address is the restaurant's. It follows the restaurant if that changes. */
+  companySameAddress: boolean;
+  /** Typed in parts instead of the one search box, like the restaurant's. */
+  companyManualAddress: boolean;
   licenceNo: string;
   documents: Record<ApplicationZone, File[]>;
   /** One ID document per new owner, by the owner's row key. */
@@ -53,6 +60,9 @@ export function blankDraft(owners: OwnerProfile[]): Draft {
     companyName: '',
     companyAddress: '',
     sameCompany: false,
+    companyParts: blankParts(),
+    companySameAddress: false,
+    companyManualAddress: false,
     regNo: '',
     taxNo: '',
     licenceNo: '',
@@ -69,13 +79,16 @@ export function blankDraft(owners: OwnerProfile[]): Draft {
 /** Reapply: everything is carried over from the rejected record except documents and the two declarations (FR-601). */
 export function draftFromRejected(owners: OwnerProfile[], f: Franchise): Draft {
   const d = f.details;
-  return { ...blankDraft(owners), restaurantName: d.restaurantName, foodType: d.foodType, alcohol: d.alcohol, halal: d.halal, address: d.address, companyName: d.companyName, companyAddress: d.companyAddress, regNo: d.regNo, taxNo: d.taxNo, licenceNo: d.licenceNo, bankId: d.bankId, accountNo: d.accountNo, accountType: d.accountType };
+  return { ...blankDraft(owners), restaurantName: d.restaurantName, foodType: d.foodType, alcohol: d.alcohol, halal: d.halal, address: d.address, companyName: d.companyName, companyAddress: d.companyAddress, companyParts: splitAddress(d.companyAddress), regNo: d.regNo, taxNo: d.taxNo, licenceNo: d.licenceNo, bankId: d.bankId, accountNo: d.accountNo, accountType: d.accountType };
 }
 
 /** The address as one line: the search box, or the manual parts joined. */
 export function addressText(d: Draft): string {
   return d.manualAddress ? [d.street, d.suburb, d.city, d.province, d.postal].map((s) => s.trim()).filter(Boolean).join(', ') : d.address.trim();
 }
+
+/** The company address as one line: the restaurant's when the switch is on, otherwise the parts joined. */
+export const companyAddressOf = (d: Draft): string => (d.companySameAddress ? addressText(d) : d.companyManualAddress ? joinAddress(d.companyParts) : d.companyAddress.trim());
 
 export const newOwnerErrorKey = (key: string, field: keyof NewOwner) => `owner:${key}:${field}`;
 
@@ -89,8 +102,16 @@ export function validateStep(step: Step, d: Draft, banks: Bank[]): Errors {
     }
   }
   if (step === 2) {
-    const core = { ...d, address: addressText(d) };
-    Object.assign(e, validateCore(['restaurantName', 'foodType', 'companyName', 'companyAddress'], core, banks));
+    const core = { ...d, address: addressText(d), companyAddress: companyAddressOf(d) };
+    Object.assign(e, validateCore(d.companySameAddress || d.companyManualAddress ? ['restaurantName', 'foodType', 'companyName'] : ['restaurantName', 'foodType', 'companyName', 'companyAddress'], core, banks));
+    if (!d.companySameAddress && d.companyManualAddress) {
+      const c = d.companyParts;
+      if (!c.street.trim()) e.coStreet = 'Street is required';
+      if (!c.suburb.trim()) e.coSuburb = 'Suburb is required';
+      if (!c.city.trim()) e.coCity = 'City is required';
+      if (!c.province) e.coProvince = 'Province is required';
+      if (!c.postal.trim()) e.coPostal = 'Postal code is required';
+    }
     if (d.manualAddress) {
       if (!d.street.trim()) e.street = 'Street is required';
       if (!d.suburb.trim()) e.suburb = 'Suburb is required';
@@ -130,7 +151,7 @@ export function toInput(d: Draft, idempotencyKey: string, supersedes?: string): 
     foodType: d.foodType,
     address: addressText(d),
     companyName: d.companyName.trim(),
-    companyAddress: d.companyAddress.trim(),
+    companyAddress: companyAddressOf(d),
     regNo: d.regNo.trim(),
     taxNo: d.taxNo.trim(),
     bankId: d.bankId,

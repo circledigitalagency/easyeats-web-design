@@ -2,8 +2,11 @@ import Notice from '../../../components/ui/Notice';
 import TextField from '../../../components/ui/TextField';
 import { CheckField, Heading, RadioField, SelectField } from '../fields';
 import { FOOD_TYPES, PROVINCES } from '../types';
+import AddressFields from '../AddressFields';
+import { splitAddress } from '../address';
+import Switch from '../../../components/ui/Switch';
 import type { Errors } from '../validate';
-import type { Draft } from './draft';
+import { addressText, type Draft } from './draft';
 
 interface Props {
   d: Draft;
@@ -22,7 +25,7 @@ export default function DetailsStep({ d, set, errors, tried, company }: Props) {
   );
 
   function sameCompany(on: boolean) {
-    set(on ? { sameCompany: true, companyName: company.name, companyAddress: company.address } : { sameCompany: false });
+    set(on ? { sameCompany: true, companySameAddress: false, companyName: company.name, companyAddress: company.address, companyManualAddress: false, companyParts: splitAddress(company.address) } : { sameCompany: false });
   }
 
   return (
@@ -60,7 +63,26 @@ export default function DetailsStep({ d, set, errors, tried, company }: Props) {
         </CheckField>
       )}
       {text('companyName', 'Company name')}
-      {text('companyAddress', 'Company address')}
+      <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-white px-4 py-2">
+        <span className="text-sm font-semibold">Company address is the same as the restaurant address</span>
+        <Switch checked={d.companySameAddress} onChange={(on) => set({ companySameAddress: on, sameCompany: false })} label="Company address is the same as the restaurant address" />
+      </div>
+      {d.companySameAddress ? (
+        <p className="m-0 rounded-xl bg-page px-4 py-3 text-sm text-ink-soft">{addressText(d) || 'Fill in the restaurant address above first.'}</p>
+      ) : d.companyManualAddress ? (
+        <AddressFields
+          value={d.companyParts}
+          onChange={(p) => set({ companyParts: p, sameCompany: false })}
+          errors={tried ? { street: errors.coStreet, suburb: errors.coSuburb, city: errors.coCity, province: errors.coProvince, postal: errors.coPostal } : {}}
+        />
+      ) : (
+        text('companyAddress', 'Street address', { placeholder: 'Start typing the address' })
+      )}
+      {!d.companySameAddress && (
+        <button type="button" onClick={() => set({ companyManualAddress: !d.companyManualAddress })} className="min-h-[44px] self-start text-sm font-bold text-brand-deep hover:underline">
+          {d.companyManualAddress ? 'Search for the address instead' : 'Enter address manually'}
+        </button>
+      )}
     </div>
   );
 }
