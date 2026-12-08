@@ -18,10 +18,19 @@ const seed = (): TeamMember[] => [
   { id: 'm9', firstName: 'Aisha', surname: 'Patel', email: 'aisha@pizzapalace.co.za', phone: '+27795550166', role: 'manager', storeId: 'midrand', status: 'inactive', addedAt: '2026-05-04' },
 ];
 
+/** The new-account demo starts with only the person signed in, who is the owner. */
+const justTheOwner = (): TeamMember[] => [{ id: 'me', firstName: 'Thandi', surname: 'Mokoena', email: 'demo@easyeats.example', phone: null, role: 'owner', storeId: null, status: 'active', addedAt: todayISO() }];
 let members = seed();
+let isNew = false;
+const sync = () => {
+  if (newAccountDemo() === isNew) return;
+  isNew = !isNew;
+  members = isNew ? justTheOwner() : seed();
+};
 let counter = 100;
 /** Tests call this to start from the same people every time. */
 export const resetMockUsers = () => {
+  isNew = false;
   members = seed();
   counter = 100;
 };
@@ -40,7 +49,8 @@ const sendLink = (m: TeamMember) => console.info(`[demo] Activation link for ${m
 export const mockUsersApi: UsersApi = {
   async list() {
     await delay();
-    return (newAccountDemo() ? [] : members).map(clone);
+    sync();
+    return members.map(clone);
   },
 
   async create(input) {
