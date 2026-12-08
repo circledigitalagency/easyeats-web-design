@@ -73,7 +73,7 @@ function Layout({ children }: { children?: ReactNode }) {
 								variant="outline"
 								className="hidden sm:inline-flex"
 							>
-								List your restaurant
+								Become a member
 							</ButtonLink>
 							<ButtonLink href={WHATSAPP_URL}>
 								<WhatsAppIcon size={18} />
@@ -128,7 +128,7 @@ function Layout({ children }: { children?: ReactNode }) {
 									onClick={register.open}
 									className={`${FOOT_LINK} text-left`}
 								>
-									List your restaurant
+									Become a member
 								</button>
 								<Link to="/become-a-member" className={FOOT_LINK}>
 									How to join

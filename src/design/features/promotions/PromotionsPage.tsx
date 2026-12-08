@@ -29,7 +29,7 @@ export function useActor(): Actor {
 export const canChange = (actor: Actor, p: Promotion) => actor.role === 'owner' || actor.role === 'admin' || p.createdBy.id === actor.id;
 
 export default function PromotionsPage() {
-  const { store, stores, setStoreId, canSwitch } = useStore();
+  const { store } = useStore();
   const { can } = useAuth();
   const actor = useActor();
   const canManage = can('promotions.manage');
@@ -127,20 +127,6 @@ export default function PromotionsPage() {
   return (
     <>
       <PageHeader title="Promotions" description="Deals for this franchise. They go live at the start date and are only shown to customers who ask for Promos on WhatsApp.">
-        {canSwitch ? (
-          <label className="flex items-center gap-2 text-sm font-semibold">
-            Franchise
-            <select aria-label="Franchise" value={store.id} onChange={(e) => setStoreId(e.target.value)} className={`${FIELD} font-medium`}>
-              {stores.map((s) => (
-                <option key={s.id} value={s.id}>
-                  Pizza Palace {s.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : (
-          <span className="text-sm font-semibold text-ink-soft">Pizza Palace {store.name}</span>
-        )}
         <span className="flex-1" />
         <button type="button" onClick={() => void exportReport()} disabled={exporting || list.length === 0} className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#D9D1C5] bg-white px-4 text-sm font-bold hover:bg-page disabled:cursor-not-allowed disabled:opacity-50">
           {exporting ? 'Preparing…' : 'Export report'}

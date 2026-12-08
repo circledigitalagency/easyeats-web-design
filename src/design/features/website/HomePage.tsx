@@ -73,7 +73,7 @@ export default function HomePage() {
 								variant="outline"
 								className="min-h-[54px]! px-7! text-[17px]!"
 							>
-								List your restaurant <span aria-hidden="true">→</span>
+								Become a member <span aria-hidden="true">→</span>
 							</ButtonLink>
 						</div>
 					</div>

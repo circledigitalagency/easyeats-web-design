@@ -26,10 +26,10 @@ export default function CtaPanels() {
         <div className="flex min-h-[340px] flex-col justify-between gap-8 bg-(--s-panel2) p-6 sm:flex-row sm:p-9">
           <div className="flex flex-col items-start gap-5 sm:max-w-[56%]">
             <p className={EYEBROW}>Restaurant owner?</p>
-            <h2 className="m-0 text-[26px] font-medium leading-[1.12] tracking-tight sm:text-[32px] xl:text-[38px]">List your restaurant</h2>
+            <h2 className="m-0 text-[26px] font-medium leading-[1.12] tracking-tight sm:text-[32px] xl:text-[38px]">Become a member</h2>
             <p className="m-0 text-[15px] leading-relaxed text-(--s-muted) sm:text-[16px]">Join EasyEats and reach more customers in your area, from a township spot to a franchise.</p>
             <ButtonLink onClick={register.open} className="mt-1">
-              Get listed <span aria-hidden="true">→</span>
+              Join now <span aria-hidden="true">→</span>
             </ButtonLink>
           </div>
           <StoreIcon className="h-[140px] w-auto self-end sm:h-[170px]" />
