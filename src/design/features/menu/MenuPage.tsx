@@ -68,6 +68,7 @@ export default function MenuPage() {
 						{tab !== "catalog" && (
 							<button
 								type="button"
+								data-tour="menu-add"
 								onClick={() =>
 									setPanel(
 										tab === "options" ? { kind: "group" } : { kind: "item" },

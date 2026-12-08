@@ -146,7 +146,7 @@ export default function PromotionsPage() {
           {exporting ? 'Preparing…' : 'Export report'}
         </button>
         {canManage && (
-          <Link to={dash("/promotions/new")} className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-brand px-5 text-sm font-bold text-brand-ink hover:bg-[#D9731A]">
+          <Link to={dash("/promotions/new")} data-tour="promo-create" className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-brand px-5 text-sm font-bold text-brand-ink hover:bg-[#D9731A]">
             Create promotion
           </Link>
         )}

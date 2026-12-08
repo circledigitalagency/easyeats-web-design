@@ -123,6 +123,7 @@ export default function OrdersPage() {
 				footer={
 					<div
 						role="tablist"
+						data-tour="orders-tabs"
 						aria-label="Order status"
 						className="mt-1.5 flex flex-wrap gap-x-7 gap-y-1"
 					>
@@ -189,7 +190,7 @@ export default function OrdersPage() {
 							</select>
 						</label>
 						{push.supported && (
-							<label className="inline-flex items-center gap-2 text-[13px] font-semibold text-ink-soft" title={push.blocked ? "Notifications are blocked for this site in your browser settings." : undefined}>
+							<label data-tour="orders-push" className="inline-flex items-center gap-2 text-[13px] font-semibold text-ink-soft" title={push.blocked ? "Notifications are blocked for this site in your browser settings." : undefined}>
 								Push alerts
 								<Switch checked={push.on} onChange={push.set} label="Push alerts for new orders" disabled={push.blocked} />
 							</label>

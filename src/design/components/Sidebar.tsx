@@ -30,6 +30,7 @@ export default function Sidebar() {
 
       <div className="border-b border-side-border px-4 pb-5">
         <button
+          data-tour="store"
           type="button"
           onClick={() => canSwitch && setOpen((o) => !o)}
           aria-expanded={canSwitch ? open : undefined}
@@ -90,6 +91,7 @@ export default function Sidebar() {
             {g.items.map((it) => (
               <NavLink
                 key={it.to}
+                data-tour={`nav-${it.to}`}
                 to={dash(it.to)}
                 end={it.to === '/'}
                 className={({ isActive }) =>
