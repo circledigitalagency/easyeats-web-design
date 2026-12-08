@@ -270,7 +270,7 @@ function Row({
 			>
 				<FranchisePicture src={f.image} name={f.name} />
 				<div className="flex min-w-0 flex-col gap-0.5">
-					<span className="text-[15px] font-bold">{f.name}</span>
+					<span className="text-[15px] font-normal">{f.name}</span>
 					<span className="text-[13px] text-ink-muted">{f.address}</span>
 					{f.supersededBy && (
 						<span className="text-xs font-semibold text-ink-muted">
