@@ -18,7 +18,7 @@ const allStores = [
   { id: 'sandton', name: 'Sandton Central', status: 'ACTIVE' },
   { id: 'rosebank', name: 'Rosebank Mall', status: 'ACTIVE' },
 ];
-const storesFor = () => (['owner', 'admin'].includes(sessionStorage.getItem('demo_role') ?? 'owner') ? allStores : allStores.slice(0, 1));
+const storesFor = () => (['owner', 'admin'].includes(sessionStorage.getItem('demo_role') ?? 'owner') && !newAccountDemo() ? allStores : allStores.slice(0, 1));
 
 const minsAgo = (m: number) => new Date(Date.now() - m * 60_000).toISOString();
 const orders = [

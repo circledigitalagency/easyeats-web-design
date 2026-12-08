@@ -198,7 +198,7 @@ export default function UsersPage() {
                 <span role="columnheader" className="flex-1">Added</span>
                 <span role="columnheader" className="w-[148px] text-right">Actions</span>
               </div>
-              {rows.length === 0 && <p className="m-0 px-5 py-10 text-center text-sm text-ink-muted">{q ? 'No one matches that search.' : 'Nobody here.'}</p>}
+              {rows.length === 0 && <p className="m-0 px-5 py-10 text-center text-sm text-ink-muted">{q ? 'No one matches that search.' : 'No one has been added yet. Add a store manager, salesperson or another owner when you are ready.'}</p>}
               {rows.map((m) => {
                 const chip = CHIP[m.status];
                 const name = `${m.firstName} ${m.surname}`;

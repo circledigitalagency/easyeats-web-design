@@ -75,7 +75,7 @@ export const mockPaymentsApi: PaymentsApi = {
 
   async invoices(_storeId) {
     await delay();
-    return INVOICES.map((i) => ({ ...i }));
+    return (newAccountDemo() ? [] : INVOICES).map((i) => ({ ...i }));
   },
 
   async banking(_storeId) {

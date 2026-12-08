@@ -1,3 +1,4 @@
+import { newAccountDemo } from '../../lib/newAccount';
 import { delay } from '../../lib/delay';
 import { normaliseZaPhone } from '../../lib/phone';
 import { todayISO } from '../promotions/dates';
@@ -39,7 +40,7 @@ const sendLink = (m: TeamMember) => console.info(`[demo] Activation link for ${m
 export const mockUsersApi: UsersApi = {
   async list() {
     await delay();
-    return members.map(clone);
+    return (newAccountDemo() ? [] : members).map(clone);
   },
 
   async create(input) {

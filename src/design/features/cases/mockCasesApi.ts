@@ -1,3 +1,4 @@
+import { newAccountDemo } from '../../lib/newAccount';
 import { delay } from '../../lib/delay';
 import type { CasesApi } from './casesApi';
 import { AUTO_CLOSE_DAYS, CasesError, type Author, type CaseDetail, type CaseMessage, type SupportCase } from './types';
@@ -98,7 +99,7 @@ const now = () => new Date().toISOString();
 export const mockCasesApi: CasesApi = {
   async list(storeId) {
     await delay();
-    return cases
+    return (newAccountDemo() ? [] : cases)
       .filter((c) => c.storeId === storeId)
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
       .map(summary);
