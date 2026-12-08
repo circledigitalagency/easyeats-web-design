@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import Sidebar from '../components/Sidebar';
 import WelcomeTour from '../components/WelcomeTour';
-import { useScrollTop } from '../lib/useScrollTop';
+import ScrollToTop from '../components/ScrollToTop';
 import DesignProviders from './DesignProviders';
 
 /**
@@ -10,7 +10,6 @@ import DesignProviders from './DesignProviders';
  * so their public pages and anything outside /dashboard are not affected.
  */
 export default function DesignShell({ children }: { children: ReactNode }) {
-  useScrollTop();
   useEffect(() => {
     document.documentElement.classList.add('ee-compact');
     return () => document.documentElement.classList.remove('ee-compact');
@@ -23,6 +22,7 @@ export default function DesignShell({ children }: { children: ReactNode }) {
         </aside>
         <div className="min-w-0 flex-1">{children}</div>
         <WelcomeTour />
+        <ScrollToTop />
       </div>
     </DesignProviders>
   );
