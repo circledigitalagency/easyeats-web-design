@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { useInRouterContext, useNavigate } from 'react-router-dom';
 import { useAuth } from '../features/auth/AuthContext';
 import type { Permission } from '../features/auth/permissions';
+import Icon from './Icon';
 import { dash } from '../integration/routes';
 
 interface TourStep {
@@ -31,7 +32,7 @@ const STEPS: TourStep[] = [
   { title: 'Support', needs: 'support.view', route: '/cases', target: 'nav-/cases', body: 'If something is wrong, open a support case here. The number shows cases waiting for you.' },
 ];
 
-const BTN = 'inline-flex min-h-[44px] items-center justify-center rounded-xl px-5 text-[15px] font-bold transition-colors';
+const ICON_BTN = 'inline-flex h-11 w-11 items-center justify-center rounded-xl transition-colors';
 const KEY = (id: string) => `ee-tour:${id}`;
 export const TOUR_EVENT = 'ee:tour';
 
@@ -201,17 +202,17 @@ function Tour({ user, can }: { user: ReturnType<typeof useAuth>['user']; can: Re
             ))}
           </span>
           {!last && (
-            <button type="button" onClick={done} className={`${BTN} px-3 text-ink-soft hover:bg-page`}>
-              Skip
+            <button type="button" onClick={done} aria-label="Skip the tour" title="Skip the tour" className={`${ICON_BTN} text-ink-soft hover:bg-page`}>
+              <Icon name="close" size={20} strokeWidth={2.4} />
             </button>
           )}
           {i > 0 && (
-            <button type="button" onClick={() => go(i - 1)} className={`${BTN} border border-[#D9D1C5] bg-white px-4 hover:bg-page`}>
-              Back
+            <button type="button" onClick={() => go(i - 1)} aria-label="Back" title="Back" className={`${ICON_BTN} border border-[#D9D1C5] bg-white hover:bg-page`}>
+              <Icon name="arrowLeft" size={20} strokeWidth={2.4} />
             </button>
           )}
-          <button type="button" onClick={() => (last ? finish() : go(i + 1))} className={`${BTN} bg-brand px-4 text-brand-ink hover:bg-[#D9731A]`}>
-            {last ? 'Get started' : 'Next'}
+          <button type="button" onClick={() => (last ? finish() : go(i + 1))} aria-label={last ? 'Get started' : 'Next'} title={last ? 'Get started' : 'Next'} className={`${ICON_BTN} bg-brand text-brand-ink hover:bg-[#D9731A]`}>
+            <Icon name={last ? 'check' : 'arrowRight'} size={20} strokeWidth={2.6} />
           </button>
         </div>
       </div>
