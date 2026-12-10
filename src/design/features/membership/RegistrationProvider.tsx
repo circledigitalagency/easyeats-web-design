@@ -86,6 +86,7 @@ export default function RegistrationProvider({
             context={NO_PROFILE}
             submitWith={submitWith}
             verifyContact
+            welcome
             done={DONE}
             onSubmitted={() => {}}
             onClose={() => setShown(false)}

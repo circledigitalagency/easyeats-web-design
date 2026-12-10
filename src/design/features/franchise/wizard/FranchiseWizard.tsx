@@ -5,6 +5,7 @@ import CopyButton from '../../../components/CopyButton';
 import Icon from '../../../components/Icon';
 import { normaliseZaPhone } from '../../../lib/phone';
 import { membershipApi } from '../../membership/api';
+import JoinOverview from '../../membership/JoinOverview';
 import VerifyContactModal from '../../membership/VerifyContactModal';
 import { franchiseApi } from '../api';
 import { useBanks } from '../useFranchises';
@@ -36,16 +37,19 @@ interface Props {
   done?: { heading: string; lines: string[]; button: string };
   /** The public registration: the first owner proves their email and phone with a code before the form carries on. */
   verifyContact?: boolean;
+  /** Opens on the "How to join" screen before the first step. */
+  welcome?: boolean;
 }
 
 const BTN = 'inline-flex min-h-[48px] items-center justify-center rounded-xl px-6 text-[15px] font-bold transition-colors disabled:cursor-not-allowed';
 
-export default function FranchiseWizard({ rejected, onClose, onSubmitted, context, submitWith, title: titleProp, done, verifyContact }: Props) {
+export default function FranchiseWizard({ rejected, onClose, onSubmitted, context, submitWith, title: titleProp, done, verifyContact, welcome }: Props) {
   const reapply = !!rejected;
   const { banks, failed: banksFailed, retry } = useBanks();
   const [ctx, setCtx] = useState<WizardContext | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [d, setD] = useState<Draft | null>(null);
+  const [intro, setIntro] = useState(!!welcome);
   const [step, setStep] = useState<Step>(1);
   const [tried, setTried] = useState<Partial<Record<Step, boolean>>>({});
   const [dirty, setDirty] = useState(false);
@@ -177,6 +181,28 @@ export default function FranchiseWizard({ rejected, onClose, onSubmitted, contex
             <p key={l} className={`m-0 max-w-[460px] leading-relaxed ${i === 0 ? 'text-[15px] text-ink-soft' : 'text-sm text-ink-muted'}`}>{l}</p>
           ))}
         </div>
+      </Sheet>
+    );
+  }
+
+  if (intro) {
+    return (
+      <Sheet
+        title={title}
+        onClose={onClose}
+        footer={
+          <>
+            <button type="button" onClick={onClose} className={`${BTN} border border-[#D9D1C5] bg-white hover:bg-page`}>
+              Cancel
+            </button>
+            <span className="flex-1" />
+            <button type="button" onClick={() => setIntro(false)} className={`${BTN} bg-brand text-brand-ink hover:bg-[#D9731A]`}>
+              Start registration
+            </button>
+          </>
+        }
+      >
+        <JoinOverview />
       </Sheet>
     );
   }
