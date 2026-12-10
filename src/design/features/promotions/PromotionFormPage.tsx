@@ -177,7 +177,7 @@ function Form({ original, source, targets, itemNames, storeId, storeName, onDone
 
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
-      <div className="flex max-w-[760px] flex-col gap-8">
+      <div className="flex max-w-[760px] flex-col gap-5">
         {conflict && (
           <Notice>
             Someone else saved changes to this promotion while you were editing.{' '}
@@ -188,7 +188,7 @@ function Form({ original, source, targets, itemNames, storeId, storeName, onDone
         )}
         {problem && <Notice>{problem}</Notice>}
 
-        <section aria-labelledby="s1" className="flex flex-col gap-3">
+        <section aria-labelledby="s1" className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6">
           <h2 id="s1" className={H2}>
             1. Type
           </h2>
@@ -209,7 +209,7 @@ function Form({ original, source, targets, itemNames, storeId, storeName, onDone
           {original && <span className="text-[13px] text-ink-muted">The type cannot change once a promotion is created.</span>}
         </section>
 
-        <section aria-labelledby="s2" className="flex flex-col gap-4">
+        <section aria-labelledby="s2" className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6">
           <h2 id="s2" className={H2}>
             2. Details
           </h2>
@@ -283,7 +283,7 @@ function Form({ original, source, targets, itemNames, storeId, storeName, onDone
           )}
         </section>
 
-        <section aria-labelledby="s3" className="flex flex-col gap-4">
+        <section aria-labelledby="s3" className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6">
           <h2 id="s3" className={H2}>
             3. Where and when
           </h2>
@@ -338,7 +338,7 @@ function Form({ original, source, targets, itemNames, storeId, storeName, onDone
           <span className="text-[13px] text-ink-muted">Only this franchise (Pizza Palace {storeName}) will see it. Active and Scheduled promotions can be edited. Once a promotion expires it is locked. Deactivating cannot be undone.</span>
         </section>
 
-        <div className="flex flex-wrap gap-3 border-t border-line pt-4">
+        <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap gap-3 border-t border-line bg-page/95 px-1 py-4 backdrop-blur">
           <button type="button" onClick={onCancel} disabled={saving} className={`${BTN} min-h-[48px] border border-[#D9D1C5] bg-white px-6 hover:bg-page`}>
             Cancel
           </button>

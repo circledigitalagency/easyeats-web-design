@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import Toast, { useToast } from "../../components/Toast";
 import Button from "../../components/ui/Button";
 import Notice from "../../components/ui/Notice";
@@ -10,7 +9,6 @@ import { useStore } from "../../components/StoreContext";
 import { paymentsApi } from "./api";
 import { Fact } from "./parts";
 import { CYCLE_ORDER, CYCLES, type Banking, type PayoutCycle } from "./types";
-import { dash } from '../../integration/routes';
 
 /** Where your money goes, and how often. */
 export default function BankingTab() {
@@ -119,71 +117,6 @@ export default function BankingTab() {
 						</span>
 					</div>
 				</div>
-			</Section>
-
-			<Section
-				title="Bank account"
-				hint="Where your payouts are sent."
-				aside={
-					<span className="inline-flex items-center gap-1.5 rounded-full bg-[#E3F4E8] px-3 py-1 text-sm font-bold text-st-accepted-fg">
-						<svg
-							aria-hidden="true"
-							width="16"
-							height="16"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							strokeWidth="2.4"
-							strokeLinecap="round"
-							strokeLinejoin="round"
-						>
-							<path d="M5 12.5l4.5 4.5L19 7.5" />
-						</svg>
-						Verified
-					</span>
-				}
-			>
-				<div className="flex flex-wrap items-start gap-x-8 gap-y-4">
-					<div className="flex min-w-[200px] flex-1 items-center gap-3">
-						<span
-							aria-hidden="true"
-							className="flex h-12 w-12 flex-none items-center justify-center rounded-xl bg-brand-tint text-brand-deep"
-						>
-							<svg
-								width="24"
-								height="24"
-								viewBox="0 0 24 24"
-								fill="none"
-								stroke="currentColor"
-								strokeWidth="1.8"
-								strokeLinecap="round"
-								strokeLinejoin="round"
-							>
-								<path d="M3 10l9-6 9 6" />
-								<path d="M4 10h16" />
-								<path d="M6 10v8M10 10v8M14 10v8M18 10v8" />
-								<path d="M3.5 20.5h17" />
-							</svg>
-						</span>
-						<div>
-							<p className="m-0 text-lg font-bold">{a.bankName}</p>
-							<p className="m-0 text-sm text-ink-muted">{a.country}</p>
-						</div>
-					</div>
-					<dl className="m-0 grid flex-2 grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-3">
-						<Fact label="Account number">•••• {a.accountLast4}</Fact>
-						<Fact label="Branch code">{a.branchCode}</Fact>
-						<Fact label="Account type">{a.accountType}</Fact>
-					</dl>
-				</div>
-				<p className="m-0 text-[13px] text-ink-muted">
-					Confirmed with a micro-deposit on {dayLabel(a.verifiedOn)}. To change
-					this account,{" "}
-					<Link to={dash("/cases")} className="font-bold text-brand-deep underline">
-						contact Support
-					</Link>
-					.
-				</p>
 			</Section>
 
 			<Section title="Payout schedule" hint="How often you are paid.">
