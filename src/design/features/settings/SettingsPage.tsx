@@ -26,7 +26,7 @@ export default function SettingsPage() {
     <>
       <PageHeader title="Settings" description="Your account, how we reach your store, and how you hear about new orders." />
       <div className="max-w-[860px] px-4 py-6 sm:px-8">
-        <div className="overflow-hidden rounded-2xl border border-line bg-white">
+        <div className="flex flex-col gap-5">
           {sections.map((s) => (
             <Accordion key={s.id} icon={s.icon} title={s.title} sub={s.sub} open={open === s.id} onToggle={() => setOpen(open === s.id ? null : s.id)}>
               {s.body}

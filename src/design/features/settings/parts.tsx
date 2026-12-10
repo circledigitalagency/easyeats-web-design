@@ -19,16 +19,16 @@ export type SectionIcon = keyof typeof ICONS;
 export function Accordion({ icon, title, sub, open, onToggle, children }: { icon: SectionIcon; title: string; sub?: string; open: boolean; onToggle: () => void; children: ReactNode }) {
   const id = useId();
   return (
-    <section className="border-t border-line first:border-t-0">
+    <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
       <h2 className="m-0">
-        <button type="button" id={`${id}-h`} aria-expanded={open} aria-controls={`${id}-p`} onClick={onToggle} className="flex min-h-[72px] w-full items-center gap-4 px-6 py-4 text-left hover:bg-[#FBF9F6]">
+        <button type="button" id={`${id}-h`} aria-expanded={open} aria-controls={`${id}-p`} onClick={onToggle} className="flex min-h-[72px] w-full items-center gap-4 px-5 py-4 text-left hover:bg-page/60 sm:px-6">
           <span aria-hidden="true" className="inline-flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-page text-ink-soft">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <path d={ICONS[icon]} />
             </svg>
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block font-heading text-base font-normal">{title}</span>
+            <span className="block font-heading text-lg font-normal tracking-tight">{title}</span>
             {sub && <span className="block text-[13px] font-normal text-ink-muted">{sub}</span>}
           </span>
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={`flex-none text-ink-muted transition-transform ${open ? 'rotate-180' : ''}`}>
@@ -37,7 +37,7 @@ export function Accordion({ icon, title, sub, open, onToggle, children }: { icon
         </button>
       </h2>
       {open && (
-        <div id={`${id}-p`} role="region" aria-labelledby={`${id}-h`} className="flex flex-col gap-5 px-6 pb-6 pt-1 sm:pl-[88px]">
+        <div id={`${id}-p`} role="region" aria-labelledby={`${id}-h`} className="flex flex-col gap-5 border-t border-line-soft px-5 pb-6 pt-5 sm:px-6 sm:pl-[88px]">
           {children}
         </div>
       )}
