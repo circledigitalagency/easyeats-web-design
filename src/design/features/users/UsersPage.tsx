@@ -10,6 +10,7 @@ import { useAuth } from '../auth/AuthContext';
 import { usersApi } from './api';
 import { canManageMember, ROLE_NAME, STATUS_LABEL, UsersError, type MemberStatus, type TeamMember } from './types';
 import UserFormModal from './UserFormModal';
+import { Pager, usePaged } from '../../components/ui/Pager';
 
 type Tab = 'all' | 'active' | 'awaiting' | 'inactive';
 const TABS: [Tab, string][] = [
@@ -84,6 +85,7 @@ export default function UsersPage() {
       .sort((a, b) => (isMe(a) ? -1 : isMe(b) ? 1 : RANK[a.status] - RANK[b.status] || b.addedAt.localeCompare(a.addedAt)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, tab, q]);
+  const paged = usePaged(rows, `${tab}|${q}`);
 
   async function resend(ms: TeamMember[]) {
     setBusy(ms.map((m) => m.id).join());
@@ -199,7 +201,7 @@ export default function UsersPage() {
                 <span role="columnheader" className="w-[148px] text-right">Actions</span>
               </div>
               {rows.length === 0 && <p className="m-0 px-5 py-10 text-center text-sm text-ink-muted">{q ? 'No one matches that search.' : 'No one has been added yet. Add a store manager, salesperson or another owner when you are ready.'}</p>}
-              {rows.map((m) => {
+              {paged.shown.map((m) => {
                 const chip = CHIP[m.status];
                 const name = `${m.firstName} ${m.surname}`;
                 const waiting = m.status === 'pending' || m.status === 'expired';
@@ -259,6 +261,7 @@ export default function UsersPage() {
                 );
               })}
             </div>
+            {rows.length > 0 && <Pager page={paged.page} pageSize={paged.size} total={paged.total} noun="people" onPage={paged.setPage} />}
           </>
         )}
       </div>

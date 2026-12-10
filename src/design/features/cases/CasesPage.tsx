@@ -8,6 +8,7 @@ import { casesApi } from './api';
 import { StatusChip } from './parts';
 import { dateText, NEEDS_YOU, STATUS, STILL_OPEN, type SupportCase } from './types';
 import { dash } from '../../integration/routes';
+import { Pager, usePaged } from '../../components/ui/Pager';
 
 type Tab = 'all' | 'needs' | 'open' | 'closed';
 type Sort = 'updated' | 'created';
@@ -43,6 +44,7 @@ export default function CasesPage() {
       .filter((c) => inTab(c, tab) && (!needle || `${c.title} ${c.ref}`.toLowerCase().includes(needle)))
       .sort((a, b) => (sort === 'updated' ? b.updatedAt.localeCompare(a.updatedAt) : b.createdAt.localeCompare(a.createdAt)));
   }, [data, tab, q, sort]);
+  const paged = usePaged(rows, `${tab}|${q}|${sort}`);
   const needs = count('needs');
 
   return (
@@ -108,7 +110,7 @@ export default function CasesPage() {
 
             <ul aria-label="Cases" className="m-0 list-none overflow-hidden rounded-2xl border border-line bg-white p-0">
               {rows.length === 0 && <li className="px-5 py-10 text-center text-sm text-ink-muted">{q ? 'No case matches that search.' : 'Nothing here.'}</li>}
-              {rows.map((c) => (
+              {paged.shown.map((c) => (
                 <li key={c.id} className="border-t border-line-soft first:border-t-0" style={{ boxShadow: `inset 6px 0 0 ${STATUS[c.status].bar}` }}>
                   <Link to={dash(`/cases/${c.id}`)} className="group flex items-center gap-4 py-4 pl-7 pr-5 hover:bg-[#FBF9F6]">
                     <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -134,6 +136,7 @@ export default function CasesPage() {
                 </li>
               ))}
             </ul>
+            {rows.length > 0 && <Pager page={paged.page} pageSize={paged.size} total={paged.total} noun="cases" onPage={paged.setPage} />}
           </>
         )}
       </div>

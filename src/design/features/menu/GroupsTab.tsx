@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { formatMoney } from './money';
 import type { OptionGroup } from './types';
+import { Pager, usePaged } from '../../components/ui/Pager';
 
 interface Props {
   groups: OptionGroup[];
@@ -12,6 +13,7 @@ interface Props {
 
 export default function GroupsTab({ groups, usage, canManage, onEdit, onImport }: Props) {
   const [open, setOpen] = useState<string | null>(null);
+  const paged = usePaged(groups);
   return (
     <section aria-label="Option groups" className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
@@ -25,7 +27,7 @@ export default function GroupsTab({ groups, usage, canManage, onEdit, onImport }
 
       {groups.length === 0 && <div className="rounded-2xl border border-dashed border-[#D9D1C5] bg-white px-6 py-12 text-center text-sm text-ink-muted">No option groups yet.</div>}
 
-      {groups.map((g) => {
+      {paged.shown.map((g) => {
         const isOpen = open === g.id;
         const used = usage.get(g.id) ?? 0;
         return (
@@ -65,6 +67,7 @@ export default function GroupsTab({ groups, usage, canManage, onEdit, onImport }
           </div>
         );
       })}
+      {groups.length > 0 && <Pager page={paged.page} pageSize={paged.size} total={paged.total} noun="option groups" onPage={paged.setPage} />}
     </section>
   );
 }

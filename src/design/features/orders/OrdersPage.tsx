@@ -17,6 +17,7 @@ import TicketPanel from "./TicketPanel";
 import type { OrderStatus } from "./types";
 import { usePushAlerts } from "./usePushAlerts";
 import { useOrders } from "./useOrders";
+import { Pager, usePaged } from '../../components/ui/Pager';
 
 type View = "cards" | "table";
 const VIEWS = ["cards", "table"] as const;
@@ -74,6 +75,7 @@ export default function OrdersPage() {
 				: (parseInt(a.id, 10) - parseInt(b.id, 10)) * dir,
 		);
 	}, [orders, tab, sortKey, sortDir]);
+	const paged = usePaged(visible, `${tab}|${store.id}`);
 
 	const onSort = (key: SortKey) => {
 		if (key === sortKey) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
@@ -237,7 +239,7 @@ export default function OrdersPage() {
 					</div>
 				) : view === "cards" ? (
 					<div className="grid items-start grid-cols-[repeat(auto-fill,minmax(340px,1fr))] gap-4">
-						{visible.map((o) => (
+						{paged.shown.map((o) => (
 							<OrderCard
 								key={o.id}
 								order={o}
@@ -249,7 +251,7 @@ export default function OrdersPage() {
 					</div>
 				) : (
 					<OrdersTable
-						orders={visible}
+						orders={paged.shown}
 						sortKey={sortKey}
 						sortDir={sortDir}
 						onSort={onSort}
@@ -257,6 +259,7 @@ export default function OrdersPage() {
 						{...handlers}
 					/>
 				)}
+				{visible.length > 0 && <Pager page={paged.page} pageSize={paged.size} total={paged.total} noun="orders" onPage={paged.setPage} />}
 			</div>
 
 			{ticketOrder && (

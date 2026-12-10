@@ -7,6 +7,7 @@ import { paymentsApi } from './api';
 import { invoiceSummary } from './calc';
 import { FIELD } from './parts';
 import { VAT_RATE, type Invoice } from './types';
+import { Pager, usePaged } from '../../components/ui/Pager';
 
 const CHIP = {
   paid: { label: 'Paid', bg: '#DCFCE7', fg: '#166534', icon: 'M5 12.5l4.5 4.5L19 7.5' },
@@ -28,8 +29,9 @@ export default function InvoicesTab() {
   const { data, failed, retry } = useReport(() => paymentsApi.invoices(storeId), `invoices-${storeId}`);
   const [year, setYear] = useState('all');
   const years = useMemo(() => [...new Set((data ?? []).map((i) => i.issued.slice(0, 4)))].sort().reverse(), [data]);
+  const rows = (data ?? []).filter((i) => year === 'all' || i.issued.startsWith(year));
+  const paged = usePaged(rows, year);
   if (!data) return <Loading failed={failed} retry={retry} />;
-  const rows = data.filter((i) => year === 'all' || i.issued.startsWith(year));
   const thisYear = String(new Date().getFullYear());
   const s = invoiceSummary(data, thisYear);
 
@@ -79,7 +81,7 @@ export default function InvoicesTab() {
               <span role="columnheader" className="flex-[1.1] pl-3">Status</span>
               <span role="columnheader" className="w-11" />
             </div>
-            {rows.map((i) => {
+            {paged.shown.map((i) => {
               const c = CHIP[i.status];
               return (
                 <div key={i.id} role="row" className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-line-soft px-6 py-3.5 first:border-t-0 md:flex-nowrap md:gap-3">
@@ -116,6 +118,7 @@ export default function InvoicesTab() {
             })}
           </div>
         )}
+        {rows.length > 0 && <Pager page={paged.page} pageSize={paged.size} total={paged.total} noun="invoices" onPage={paged.setPage} />}
         {rows.length > 0 && (
           <button
             type="button"

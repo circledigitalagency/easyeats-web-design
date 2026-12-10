@@ -11,6 +11,7 @@ import type { Franchise, FranchiseStatus } from "./types";
 import { useFranchises } from "./useFranchises";
 import FranchiseWizard from "./wizard/FranchiseWizard"; //ensure they can create combos in menu items
 import { dash } from '../../integration/routes';
+import { Pager, usePaged } from '../../components/ui/Pager';
 
 type Tab = "all" | FranchiseStatus;
 const TABS: [Tab, string][] = [
@@ -85,6 +86,7 @@ export default function FranchisePage({
 	}, [location.state]);
 
 	const rows = (data ?? []).filter((f) => tab === "all" || f.status === tab);
+	const paged = usePaged(rows, tab);
 	const count = (t: Tab) =>
 		(data ?? []).filter((f) => t === "all" || f.status === t).length;
 	const rejected =
@@ -201,7 +203,7 @@ export default function FranchisePage({
 									Nothing here.
 								</p>
 							)}
-							{rows.map((f) => (
+							{paged.shown.map((f) => (
 								<Row
 									key={f.id}
 									f={f}
@@ -210,6 +212,7 @@ export default function FranchisePage({
 								/>
 							))}
 						</div>
+						{rows.length > 0 && <Pager page={paged.page} pageSize={paged.size} total={paged.total} noun="franchises" onPage={paged.setPage} />}
 					</>
 				)}
 

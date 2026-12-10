@@ -15,7 +15,7 @@ import { feesCents, netCents, payoutSummary } from "./calc";
 import { BalanceHero, FIELD, Pager } from "./parts";
 import { STATUS_STYLE, type Period, type PayoutOrder } from "./types";
 
-const PAGE = 15;
+const PAGE = 10;
 const stamp = (iso: string) =>
 	new Date(iso).toLocaleString("en-GB", {
 		day: "numeric",

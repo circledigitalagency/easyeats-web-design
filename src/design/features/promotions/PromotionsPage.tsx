@@ -5,6 +5,7 @@ import PageHeader from '../../components/PageHeader';
 import { useStore } from '../../components/StoreContext';
 import Toast, { useToast } from '../../components/Toast';
 import { Modal } from '../../components/ui/Dialog';
+import { Pager, usePaged } from '../../components/ui/Pager';
 import Notice from '../../components/ui/Notice';
 import { useAuth } from '../auth/AuthContext';
 import { promotionsApi } from './api';
@@ -78,6 +79,7 @@ export default function PromotionsPage() {
       return true;
     });
   }, [all, tab, type, segment, q, from, to]);
+  const paged = usePaged(list, `${tab}|${type}|${segment}|${q}|${from}|${to}`);
   const count = (s: Tab) => all.filter((p) => s === 'all' || p.status === s).length;
   /** One row per promotion in the list you are looking at, with its results. */
   async function exportReport() {
@@ -221,11 +223,14 @@ export default function PromotionsPage() {
             <p className="mb-0 mt-1 text-sm text-ink-muted">{all.length === 0 ? 'Create one and it goes live at the start date you set.' : 'Try a different status or clear the filters.'}</p>
           </div>
         ) : (
-          <ul className="m-0 flex list-none flex-col overflow-hidden rounded-2xl border border-line bg-white p-0">
-            {list.map((p) => (
+          <>
+          <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2 2xl:grid-cols-3">
+            {paged.shown.map((p) => (
               <Row key={p.id} p={p} storeId={store.id} actor={actor} canManage={canManage} onAnalytics={() => setAnalyticsFor(p)} onDeactivate={() => setConfirm(p)} onCodes={() => downloadCodes(p)} />
             ))}
           </ul>
+          <Pager page={paged.page} pageSize={paged.size} total={paged.total} noun="promotions" onPage={paged.setPage} />
+          </>
         )}
         </>
         )}
@@ -264,64 +269,68 @@ function Row({ p, storeId, actor, canManage, onAnalytics, onDeactivate, onCodes 
   const mine = canChange(actor, p);
   const live = p.status === 'Active' || p.status === 'Scheduled';
   const draft = p.status === 'Draft';
+  const dim = p.status === 'Expired' || p.status === 'Deactivated';
   return (
-    <li className={`flex flex-col border-t border-line-soft first:border-t-0 ${p.status === 'Expired' ? 'bg-[#FBF9F6]' : ''}`} style={{ boxShadow: `inset 4px 0 0 ${s.accent}` }}>
-      <div className="flex flex-col gap-3 py-4 pl-5 pr-5 md:flex-row md:items-center">
-      <PromoPicture image={p.image ?? TYPE_PRESET[p.type]} className="hidden h-14 w-14 flex-none md:block" />
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[15px] font-bold">{p.name}</span>
-          <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${s.chip}`}>{p.status}</span>
-          <span className="text-xs font-semibold text-ink-muted">{p.type}</span>
+    <li className={`flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line shadow-card ${dim ? 'bg-[#FBF9F6]' : 'bg-white'}`} style={{ boxShadow: `inset 4px 0 0 ${s.accent}` }}>
+      <div className="flex flex-1 flex-col gap-3 py-5 pl-6 pr-5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${s.chip}`}>{p.status}</span>
+            <span className="text-xs font-semibold text-ink-muted">{p.type}</span>
+          </div>
+          <PromoPicture image={p.image ?? TYPE_PRESET[p.type]} className="h-12 w-12 flex-none" />
         </div>
-        <span className="text-[13px] text-ink-soft">
-          {formatDay(p.start)} to {formatDay(p.end)} · {itemsText(p.items)}
-        </span>
-        <span className="text-xs text-ink-muted">{tags(p).join(' · ')}</span>
-      </div>
-      <div className="flex flex-wrap gap-1.5 md:justify-end">
-        {!draft && (
-          <button type="button" onClick={onAnalytics} className={ACTION}>
-            Analytics
-          </button>
-        )}
-        {p.type === 'Coupon' && p.couponMode === 'unique' && live && (
-          <button type="button" onClick={onCodes} className={ACTION}>
-            Download codes
-          </button>
-        )}
-        {canManage && p.status === 'Expired' && (
-          <span title="Expired promotions are locked. Create a new one instead." className="inline-flex min-h-[44px] items-center px-2 text-xs font-semibold text-ink-muted">
-            Locked
+        <div className="flex flex-col gap-1">
+          <h3 className={`m-0 text-lg font-bold leading-snug ${p.status === 'Expired' ? 'line-through decoration-1' : ''}`}>{p.name}</h3>
+          <span className="text-[13px] text-ink-soft">
+            {formatDay(p.start)} to {formatDay(p.end)}
           </span>
-        )}
-        {canManage && live && !mine && (
-          <span title="Only the person who created it, or a franchise owner, can change this." className="inline-flex min-h-[44px] items-center px-2 text-xs font-semibold text-ink-muted">
-            Created by {p.createdBy.name.split(' ')[0]}
-          </span>
-        )}
-        {canManage && (
-          <Link to={`${dash('/promotions/new')}?from=${encodeURIComponent(p.id)}`} className={`${ACTION} gap-1.5`}>
-            <Icon name="copy" size={14} strokeWidth={2} />
-            Duplicate
-          </Link>
-        )}
-        {canManage && draft && mine && (
-          <Link to={dash(`/promotions/${p.id}/edit`)} className={ACTION}>
-            Continue editing
-          </Link>
-        )}
-        {canManage && live && mine && (
-          <>
-            <Link to={dash(`/promotions/${p.id}/edit`)} className={ACTION}>
-              Edit
-            </Link>
-            <button type="button" onClick={onDeactivate} className={`${ACTION} text-bad`}>
-              Deactivate
+          <span className="text-[13px] text-ink-soft">{itemsText(p.items)}</span>
+          <span className="text-xs text-ink-muted">{tags(p).join(' · ')}</span>
+        </div>
+        <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
+          {!draft && (
+            <button type="button" onClick={onAnalytics} className={ACTION}>
+              Analytics
             </button>
-          </>
-        )}
-      </div>
+          )}
+          {p.type === 'Coupon' && p.couponMode === 'unique' && live && (
+            <button type="button" onClick={onCodes} className={ACTION}>
+              Download codes
+            </button>
+          )}
+          {canManage && (
+            <Link to={`${dash('/promotions/new')}?from=${encodeURIComponent(p.id)}`} className={`${ACTION} gap-1.5`}>
+              <Icon name="copy" size={14} strokeWidth={2} />
+              Duplicate
+            </Link>
+          )}
+          {canManage && draft && mine && (
+            <Link to={dash(`/promotions/${p.id}/edit`)} className={ACTION}>
+              Continue editing
+            </Link>
+          )}
+          {canManage && live && mine && (
+            <>
+              <Link to={dash(`/promotions/${p.id}/edit`)} className={ACTION}>
+                Edit
+              </Link>
+              <button type="button" onClick={onDeactivate} className={`${ACTION} text-bad`}>
+                Deactivate
+              </button>
+            </>
+          )}
+          {canManage && p.status === 'Expired' && (
+            <span title="Expired promotions are locked. Create a new one instead." className="inline-flex min-h-[44px] items-center px-2 text-xs font-semibold text-ink-muted">
+              Locked
+            </span>
+          )}
+          {canManage && live && !mine && (
+            <span title="Only the person who created it, or a franchise owner, can change this." className="inline-flex min-h-[44px] items-center px-2 text-xs font-semibold text-ink-muted">
+              Created by {p.createdBy.name.split(' ')[0]}
+            </span>
+          )}
+        </div>
       </div>
       {!draft && <PromoFooter storeId={storeId} id={p.id} live={p.status !== 'Scheduled'} />}
     </li>

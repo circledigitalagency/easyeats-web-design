@@ -1,7 +1,7 @@
 /** Fixed for every franchise, not configurable (BR-P-111). */
 export const REPLY_WINDOW_MS = 2 * 60 * 60 * 1000;
 export const REPLY_MAX = 1000;
-export const PAGE_SIZE = 20;
+export const PAGE_SIZE = 10;
 export const REFRESH_MS = 60_000;
 
 export type DeliveryStatus = 'sent' | 'delivered' | 'read' | 'failed';

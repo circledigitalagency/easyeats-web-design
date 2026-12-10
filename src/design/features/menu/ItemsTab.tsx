@@ -3,6 +3,7 @@ import Switch from '../../components/ui/Switch';
 import ItemPicture from './ItemPicture';
 import { formatMoney } from './money';
 import type { MenuItem, OptionGroup } from './types';
+import { Pager, usePaged } from '../../components/ui/Pager';
 
 interface Props {
   items: MenuItem[];
@@ -20,7 +21,9 @@ export default function ItemsTab({ items, groups, categories, canManage, onEdit,
   const [cat, setCat] = useState('All');
   const groupName = useMemo(() => new Map(groups.map((g) => [g.id, g.name])), [groups]);
 
-  const shown = items.filter((i) => (cat === 'All' || i.category === cat) && (!q.trim() || i.name.toLowerCase().includes(q.trim().toLowerCase())));
+  const filtered = items.filter((i) => (cat === 'All' || i.category === cat) && (!q.trim() || i.name.toLowerCase().includes(q.trim().toLowerCase())));
+  const paged = usePaged(filtered, `${cat}|${q}`);
+  const shown = paged.shown;
 
   return (
     <section aria-label="Menu items" className="flex flex-col gap-4">
@@ -101,9 +104,7 @@ export default function ItemsTab({ items, groups, categories, canManage, onEdit,
           {shown.length === 0 && items.length > 0 && <div className="px-3 py-12 text-center text-sm text-ink-muted">No items match. Try another category or search.</div>}
         </div>
       </div>
-      <div className="text-[13px] text-ink-muted">
-        Showing {shown.length} of {items.length} items
-      </div>
+      <Pager page={paged.page} pageSize={paged.size} total={filtered.length} noun="items" onPage={paged.setPage} />
     </section>
   );
 }
