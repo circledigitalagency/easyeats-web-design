@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import PageHeader from '../../components/PageHeader';
 import { useStore } from '../../components/StoreContext';
+import Accordion from '../../components/ui/Accordion';
 import Notice from '../../components/ui/Notice';
 import TextField from '../../components/ui/TextField';
 import { promotionsApi } from './api';
-import { addDays, statusFor, todayISO } from './dates';
+import { addDays, formatDay, statusFor, todayISO } from './dates';
+import { itemsText } from './summary';
 import AppliesPicker from './AppliesPicker';
 import PromoPreview from './PromoPreview';
 import PromoPicture, { TYPE_PRESET } from './presets';
@@ -65,7 +67,6 @@ const num = (s: string) => (s.trim() === '' ? NaN : Number(s));
 const toInput = (d: Draft): PromotionInput => ({ ...d, name: d.name.trim(), description: d.description.trim(), pct: num(d.pct), minSpend: num(d.minSpend), buyX: num(d.buyX), getY: num(d.getY), limit: num(d.limit) });
 
 const BTN = 'inline-flex min-h-[44px] items-center justify-center rounded-xl px-5 text-sm font-bold disabled:cursor-not-allowed';
-const H2 = 'm-0 font-heading text-lg font-normal tracking-tight';
 
 export default function PromotionFormPage() {
   const { id } = useParams();
@@ -120,6 +121,8 @@ function Form({ original, source, targets, itemNames, storeId, storeName, onDone
   const actor = useActor();
   const [d, setD] = useState<Draft>(() => (original ? fromPromo(original) : source ? copyOf(source) : blank()));
   const [tried, setTried] = useState(false);
+  const [open, setOpen] = useState<Record<string, boolean>>({ s1: true, s2: false, s3: false });
+  const toggle = (k: string) => setOpen((o) => ({ ...o, [k]: !o[k] }));
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [conflict, setConflict] = useState(false);
@@ -152,7 +155,7 @@ function Form({ original, source, targets, itemNames, storeId, storeName, onDone
   async function save(asDraft = false) {
     setTried(true);
     const sending: PromotionInput = { ...input, draft: asDraft };
-    if (Object.keys({ ...validatePromotion(sending, { startLocked }), ...serverErrors }).length) return;
+    if (Object.keys({ ...validatePromotion(sending, { startLocked }), ...serverErrors }).length) return setOpen({ s1: true, s2: true, s3: true });
     setSaving(true);
     setProblem(null);
     try {
@@ -188,10 +191,7 @@ function Form({ original, source, targets, itemNames, storeId, storeName, onDone
         )}
         {problem && <Notice>{problem}</Notice>}
 
-        <section aria-labelledby="s1" className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6">
-          <h2 id="s1" className={H2}>
-            1. Type
-          </h2>
+        <Accordion title="1. Type" summary={d.type === 'Percentage' ? 'Percentage off' : d.type} open={open.s1} onToggle={() => toggle('s1')}>
           <div role="radiogroup" aria-labelledby="s1" className="grid gap-2 sm:grid-cols-2">
             {PROMO_TYPES.map((t) => {
               const on = d.type === t;
@@ -207,12 +207,9 @@ function Form({ original, source, targets, itemNames, storeId, storeName, onDone
             })}
           </div>
           {original && <span className="text-[13px] text-ink-muted">The type cannot change once a promotion is created.</span>}
-        </section>
+        </Accordion>
 
-        <section aria-labelledby="s2" className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6">
-          <h2 id="s2" className={H2}>
-            2. Details
-          </h2>
+        <Accordion title="2. Details" summary={d.name || 'Not filled in yet'} open={open.s2} onToggle={() => toggle('s2')}>
           <TextField label="Promotion name" value={d.name} onChange={(v) => set({ name: v })} error={e('name')} placeholder="e.g. Lunch Special 15% off" maxLength={NAME_MAX} />
           <span className="-mt-2 text-[13px] text-ink-muted">
             Shown to customers in WhatsApp. Maximum {NAME_MAX} characters ({d.name.length}/{NAME_MAX}).
@@ -281,12 +278,9 @@ function Form({ original, source, targets, itemNames, storeId, storeName, onDone
               <span className="text-[13px] text-ink-muted">The free items are the same item as the ones bought. The lowest priced item is the free one.</span>
             </>
           )}
-        </section>
+        </Accordion>
 
-        <section aria-labelledby="s3" className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6">
-          <h2 id="s3" className={H2}>
-            3. Where and when
-          </h2>
+        <Accordion title="3. Where and when" summary={`${itemsText(d.items)} · ${d.start ? formatDay(d.start) : ''} to ${d.end ? formatDay(d.end) : ''}`} open={open.s3} onToggle={() => toggle('s3')}>
           <AppliesPicker value={d.appliesTo} picked={d.items} categories={targets} items={itemNames} onMode={chooseApplies} onToggle={toggleItem} error={e('items')} />
           <div className="grid gap-3 sm:grid-cols-2">
             <TextField label="Starts" type="date" value={d.start} onChange={(v) => set({ start: v })} error={e('start')} disabled={startLocked} />
@@ -336,7 +330,7 @@ function Form({ original, source, targets, itemNames, storeId, storeName, onDone
             </span>
           </div>
           <span className="text-[13px] text-ink-muted">Only this franchise (Pizza Palace {storeName}) will see it. Active and Scheduled promotions can be edited. Once a promotion expires it is locked. Deactivating cannot be undone.</span>
-        </section>
+        </Accordion>
 
         <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap gap-3 border-t border-line bg-page/95 px-1 py-4 backdrop-blur">
           <button type="button" onClick={onCancel} disabled={saving} className={`${BTN} min-h-[48px] border border-[#D9D1C5] bg-white px-6 hover:bg-page`}>

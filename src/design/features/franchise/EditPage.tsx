@@ -14,6 +14,7 @@ import { pictureProblem, validateCore } from './validate';
 import { dash } from '../../integration/routes';
 import { useAuth } from '../auth/AuthContext';
 import { casesApi } from '../cases/api';
+import Accordion from '../../components/ui/Accordion';
 import { paymentsApi } from '../payments/api';
 import type { BankAccount } from '../payments/types';
 import { dayLabel } from '../reports/calc';
@@ -33,18 +34,16 @@ const COMPANY: [keyof CoreFields, string][] = [
 const ROLE_TITLE = { owner: 'Franchise Owner', manager: 'Store Manager', sales: 'Sales', admin: 'Administrator' } as const;
 const KEYS: (keyof CoreFields)[] = ['restaurantName', 'foodType', 'address', 'companyName', 'companyAddress', 'regNo', 'taxNo', 'bankId', 'accountNo', 'accountType'];
 
-function Card({ title, hint, badge, children }: { title: string; hint?: string; badge?: string; children?: React.ReactNode }) {
+function Card({ title, hint, badge, summary, defaultOpen = false, signal = 0, children }: { title: string; hint?: string; badge?: string; summary?: string; defaultOpen?: boolean; signal?: number; children?: React.ReactNode }) {
+  const [open, setOpen] = useState(defaultOpen);
+  // A failed save opens every section so the problem can be seen.
+  useEffect(() => {
+    if (signal) setOpen(true);
+  }, [signal]);
   return (
-    <section aria-label={title} className="flex flex-col gap-5 rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6">
-      <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
-        <div className="flex flex-col gap-0.5">
-          <h3 className="m-0 font-heading text-lg font-normal tracking-tight">{title}</h3>
-          {hint && <p className="m-0 text-[13px] leading-relaxed text-ink-muted">{hint}</p>}
-        </div>
-        {badge && <span className="inline-flex items-center rounded-full bg-brand-tint px-3 py-1 text-xs font-bold text-brand-deep">{badge}</span>}
-      </header>
+    <Accordion title={title} hint={hint} badge={badge} summary={summary} open={open} onToggle={() => setOpen((x) => !x)}>
       {children}
-    </section>
+    </Accordion>
   );
 }
 
@@ -108,6 +107,7 @@ function Form({ f }: { f: Franchise }) {
     };
   }, [f.id]);
   const [tried, setTried] = useState(false);
+  const [signal, setSignal] = useState(0);
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
   // undefined = leave the picture as it is, File = replace it, null = go back to the placeholder.
@@ -130,7 +130,7 @@ function Form({ f }: { f: Franchise }) {
 
   async function save() {
     setTried(true);
-    if (Object.keys(errors).length) return;
+    if (Object.keys(errors).length) return setSignal((n) => n + 1);
     setSaving(true);
     setFailed(false);
     try {
@@ -165,9 +165,11 @@ function Form({ f }: { f: Franchise }) {
     <div className="flex max-w-[860px] flex-col gap-5">
       {failed && <Notice>{FAILED}</Notice>}
 
-      <Card title="Owners" hint="Owners can't be changed here. Each owner updates their own details from their EasyEats account." />
+      <Card title="Owners" summary="Managed by each owner" signal={0}>
+        <p className="m-0 text-[14px] text-ink-soft">Owners can't be changed here. Each owner updates their own details from their EasyEats account.</p>
+      </Card>
 
-      <Card title="Picture" hint="Shown to customers on WhatsApp.">
+      <Card title="Picture" hint="Shown to customers on WhatsApp." summary={shownPicture ? 'Picture added' : 'No picture yet'}>
         <div className="flex items-center gap-4">
           <FranchisePicture src={shownPicture} name={v.restaurantName} className="h-24 w-24" />
           <div className="flex flex-col items-start gap-1">
@@ -200,7 +202,7 @@ function Form({ f }: { f: Franchise }) {
         </div>
       </Card>
 
-      <Card title="Franchise" hint="Changes here open a support case so EasyEats can check them. The current details stay until Support has done it." badge="Checked by Support">
+      <Card title="Franchise" defaultOpen signal={signal} summary={`${v.restaurantName} · ${v.foodType || 'No food type'}`} hint="Changes here open a support case so EasyEats can check them. The current details stay until Support has done it." badge="Checked by Support">
         <div className="grid gap-4 sm:grid-cols-2">
           {text('restaurantName', 'Restaurant name')}
           <SelectField label="Type of food" value={v.foodType} onChange={(x) => set({ foodType: x })} options={FOOD_TYPES.map((t) => ({ value: t, label: t }))} error={e('foodType')} />
@@ -208,7 +210,7 @@ function Form({ f }: { f: Franchise }) {
         </div>
       </Card>
 
-      <Card title="Business" hint="Changes here open a support case so EasyEats can check them." badge="Checked by Support">
+      <Card title="Business" signal={signal} summary={v.companyName || 'Not filled in'} hint="Changes here open a support case so EasyEats can check them." badge="Checked by Support">
       <div className="grid gap-4 sm:grid-cols-2">
         {text('companyName', 'Company name')}
         <div className="flex flex-col gap-3 sm:col-span-2">
@@ -223,7 +225,7 @@ function Form({ f }: { f: Franchise }) {
       </div>
       </Card>
 
-      <Card title="Bank account" hint="Where we pay your orders into.">
+      <Card title="Bank account" signal={signal} summary={account ? `${account.bankName} •••• ${account.accountLast4}` : bank?.name || 'Not set'} hint="Where we pay your orders into.">
       {account ? (
         <>
           <dl className="m-0 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
