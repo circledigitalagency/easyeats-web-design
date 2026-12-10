@@ -21,9 +21,17 @@ export default function CtaPanels() {
               Order on WhatsApp
             </ButtonLink>
           </div>
-          <div className="absolute right-6 top-6 hidden w-[128px] flex-col items-center gap-2 text-center lg:flex">
-            <WhatsAppQr size={112} />
-            <p className="m-0 text-[13px] leading-snug text-site-mute">On a computer? Scan this with your phone to start.</p>
+          <div className="absolute right-5 top-5 hidden w-[132px] flex-col items-center gap-2 text-center lg:flex">
+            <style>{`@keyframes ee-scan{0%,100%{top:8%}50%{top:88%}}@media (prefers-reduced-motion:reduce){.ee-scan{animation:none!important;top:50%!important}}`}</style>
+            {/* Viewfinder corners and a scan line, as if the phone below is aiming at the code. */}
+            <div className="relative p-2.5">
+              <WhatsAppQr size={104} />
+              {['left-0 top-0 border-l-[3px] border-t-[3px] rounded-tl-lg', 'right-0 top-0 border-r-[3px] border-t-[3px] rounded-tr-lg', 'bottom-0 left-0 border-b-[3px] border-l-[3px] rounded-bl-lg', 'bottom-0 right-0 border-b-[3px] border-r-[3px] rounded-br-lg'].map((c) => (
+                <span key={c} aria-hidden="true" className={`absolute h-5 w-5 border-site-orange ${c}`} />
+              ))}
+              <span aria-hidden="true" className="ee-scan absolute left-2.5 right-2.5 h-[2px] rounded-full bg-site-orange shadow-[0_0_8px_2px_rgba(242,140,40,0.7)]" style={{ animation: 'ee-scan 2.6s ease-in-out infinite' }} />
+            </div>
+            <p className="m-0 text-[13px] leading-snug text-site-mute">On a computer? Point your phone camera here to start.</p>
           </div>
           <img src={HAND_URL} alt="A hand holding a phone that shows the EasyEats ordering chat on WhatsApp" loading="lazy" className="-mr-6 ml-auto h-[230px] w-auto max-w-none self-end object-contain object-bottom sm:mx-0 sm:h-[280px]" />
         </div>
