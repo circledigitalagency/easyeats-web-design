@@ -54,7 +54,7 @@ export const promotionsNeeds: Needs<PromotionsApi> = {
   create: { method: 'POST', path: '/api/promotions', purpose: 'Create a promotion.', existing: 'POST /api/promotions' },
   update: { method: 'PUT', path: '/api/promotions/{id}', purpose: 'Edit a promotion. Send the version and answer 409 if it changed.', existing: 'PUT /api/promotions/{id}' },
   deactivate: { method: 'DELETE', path: '/api/promotions/{id}', purpose: 'Deactivate a promotion.', existing: 'DELETE /api/promotions/{id}' },
-  analytics: { method: 'GET', path: '/api/promotions/{id}/analytics', purpose: 'Redemptions, revenue and ROI for one promotion. Their /api/promotions/analytics/* calls cover the whole account, not one promotion.' },
+  analytics: { method: 'GET', path: '/api/promotions/{id}/analytics', purpose: 'Redemptions, revenue and ROI for one promotion, plus redemptions per day and who created or changed it (audit history). Their /api/promotions/analytics/* calls cover the whole account, not one promotion.' },
   overview: { method: 'GET', path: '/api/promotions/analytics/overview', purpose: 'The Analytics tab: totals, redemptions over time, performance by type, redemptions by segment and the top 5 by ROI.', existing: 'GET /api/promotions/analytics/overview, /redemptions, /performance-by-type, /segments and /top-roi', change: 'These cover the whole account. Add a franchiseId query so they can be limited to the store chosen in the portal.' },
   downloadCodes: { method: 'GET', path: '/api/promotions/{id}/codes', purpose: 'The promo codes for one promotion.' },
 };

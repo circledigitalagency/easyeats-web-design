@@ -204,6 +204,11 @@ export const mockPromotionsApi: PromotionsApi = {
       avgTicketWithoutCents: avgWithout,
       firstTimePct: first,
       returningPct: 100 - first,
+      trend: Array.from({ length: daysLive }, (_, i) => Math.max(1, Math.round((redemptions / Math.max(daysLive, 1)) * (0.45 + rng() * 1.1) * (i % 7 === 2 || i % 7 === 3 ? 0.6 : 1)))),
+      history: [
+        { action: 'Created', by: r.createdBy.name, date: r.start, note: 'Pizza Palace' },
+        ...(r.version > 1 ? [{ action: 'Updated', by: r.createdBy.name, date: todayISO(), note: 'Promotion details changed' }] : []),
+      ],
     };
   },
 };

@@ -14,8 +14,10 @@ import AnalyticsModal from './AnalyticsModal';
 import PromotionsOverviewView from './PromotionsOverview';
 import PromoPicture, { TYPE_PRESET } from './presets';
 import { itemsText, STATUS_STYLE, tags } from './summary';
+import { rand } from './AnalyticsModal';
 import { AUDIENCE_LABEL, AUDIENCES, PROMO_STATUSES, PROMO_TYPES, PromotionError, type Actor, type Audience, type PromoStatus, type PromoType, type Promotion } from './types';
 import { usePromotions } from './usePromotions';
+import type { PromotionAnalytics } from './types';
 import { dash } from '../../integration/routes';
 
 type Tab = 'all' | PromoStatus;
@@ -221,7 +223,7 @@ export default function PromotionsPage() {
         ) : (
           <ul className="m-0 flex list-none flex-col overflow-hidden rounded-2xl border border-line bg-white p-0">
             {list.map((p) => (
-              <Row key={p.id} p={p} actor={actor} canManage={canManage} onAnalytics={() => setAnalyticsFor(p)} onDeactivate={() => setConfirm(p)} onCodes={() => downloadCodes(p)} />
+              <Row key={p.id} p={p} storeId={store.id} actor={actor} canManage={canManage} onAnalytics={() => setAnalyticsFor(p)} onDeactivate={() => setConfirm(p)} onCodes={() => downloadCodes(p)} />
             ))}
           </ul>
         )}
@@ -257,13 +259,14 @@ export default function PromotionsPage() {
   );
 }
 
-function Row({ p, actor, canManage, onAnalytics, onDeactivate, onCodes }: { p: Promotion; actor: Actor; canManage: boolean; onAnalytics: () => void; onDeactivate: () => void; onCodes: () => void }) {
+function Row({ p, storeId, actor, canManage, onAnalytics, onDeactivate, onCodes }: { p: Promotion; storeId: string; actor: Actor; canManage: boolean; onAnalytics: () => void; onDeactivate: () => void; onCodes: () => void }) {
   const s = STATUS_STYLE[p.status];
   const mine = canChange(actor, p);
   const live = p.status === 'Active' || p.status === 'Scheduled';
   const draft = p.status === 'Draft';
   return (
-    <li className={`flex flex-col gap-3 border-t border-line-soft py-4 pl-5 pr-5 first:border-t-0 md:flex-row md:items-center ${p.status === 'Expired' ? 'bg-[#FBF9F6]' : ''}`} style={{ boxShadow: `inset 4px 0 0 ${s.accent}` }}>
+    <li className={`flex flex-col border-t border-line-soft first:border-t-0 ${p.status === 'Expired' ? 'bg-[#FBF9F6]' : ''}`} style={{ boxShadow: `inset 4px 0 0 ${s.accent}` }}>
+      <div className="flex flex-col gap-3 py-4 pl-5 pr-5 md:flex-row md:items-center">
       <PromoPicture image={p.image ?? TYPE_PRESET[p.type]} className="hidden h-14 w-14 flex-none md:block" />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
@@ -319,6 +322,40 @@ function Row({ p, actor, canManage, onAnalytics, onDeactivate, onCodes }: { p: P
           </>
         )}
       </div>
+      </div>
+      {!draft && <PromoFooter storeId={storeId} id={p.id} live={p.status !== 'Scheduled'} />}
     </li>
+  );
+}
+
+const statsCache = new Map<string, Promise<PromotionAnalytics>>();
+
+/** ROI, revenue and redemptions under each promotion, so the list can be compared without opening each one. */
+function PromoFooter({ storeId, id, live }: { storeId: string; id: string; live: boolean }) {
+  const [a, setA] = useState<PromotionAnalytics | null>(null);
+  useEffect(() => {
+    if (!live) return;
+    let on = true;
+    const key = `${storeId}/${id}`;
+    const hit = statsCache.get(key) ?? promotionsApi.analytics(storeId, id);
+    statsCache.set(key, hit);
+    hit.then((x) => on && setA(x), () => statsCache.delete(key));
+    return () => {
+      on = false;
+    };
+  }, [storeId, id, live]);
+  const has = live && a;
+  const cell = (label: string, value: string) => (
+    <div className="flex flex-col gap-0.5">
+      <dt className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">{label}</dt>
+      <dd className="m-0 font-sans text-lg font-bold tabular-nums">{value}</dd>
+    </div>
+  );
+  return (
+    <dl className="m-0 grid grid-cols-3 gap-4 border-t border-line-soft bg-page/60 px-5 py-3" aria-label="Performance">
+      {cell('ROI', has ? `${Math.round(a.roiPct)}%` : '—')}
+      {cell('Revenue', has ? rand(a.revenueImpactCents) : '—')}
+      {cell('Redemptions', has ? a.redemptions.toLocaleString('en-ZA') : '—')}
+    </dl>
   );
 }

@@ -122,6 +122,10 @@ export interface PromotionAnalytics {
   avgTicketWithoutCents: number;
   firstTimePct: number;
   returningPct: number;
+  /** Redemptions per day since it started (most recent 14 days). */
+  trend: number[];
+  /** Created, edited and deactivated, oldest first. */
+  history: { action: string; by: string; date: string; note?: string }[];
 }
 
 /** Everything on the Analytics tab. Matches their /api/promotions/analytics/* calls, joined together. */

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import Button from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Dialog';
 import Notice from '../../components/ui/Notice';
@@ -95,12 +96,34 @@ export default function AnalyticsModal({ promo, storeId, onClose }: { promo: Pro
 
       {a && a.redemptions > 0 && (
         <div className="flex flex-col gap-6">
-          <dl className="m-0 grid grid-cols-2 gap-x-6 gap-y-5">
-            <Kpi label="Times used" value={a.redemptions.toLocaleString('en-ZA')} note={`${pct(a.redemptionRatePct)} of orders`} accent="#F28C28" />
-            <Kpi label="Revenue" value={rand(a.revenueCents)} note={`${a.revenueImpactCents >= 0 ? '+' : '−'}${rand(Math.abs(a.revenueImpactCents))} vs before`} accent="#3E9B4F" />
-            <Kpi label="Discount given" value={rand(a.discountCents)} note="Paid by your store" accent="#C9852B" />
-            <Kpi label="Return" value={signed(a.roiPct)} note={a.roiPct >= 0 ? 'Earned more than it cost' : 'Cost more than it earned'} accent="#3B82F6" />
-          </dl>
+          <section aria-label="Performance" className="flex flex-col gap-3">
+            <h3 className="m-0 font-heading text-lg font-normal tracking-tight">Performance</h3>
+            <dl className="m-0 grid grid-cols-3 gap-3">
+              <Tile value={signed(a.roiPct)} label="Return on investment" />
+              <Tile value={`${a.revenueImpactCents >= 0 ? '' : '−'}${rand(Math.abs(a.revenueImpactCents))}`} label="Revenue impact" />
+              <Tile value={a.redemptions.toLocaleString('en-ZA')} label="Total redemptions" />
+            </dl>
+            <p className="m-0 text-[13px] text-ink-muted">
+              Used in {pct(a.redemptionRatePct)} of orders. {rand(a.discountCents)} given away in discounts, {rand(a.revenueCents)} in revenue.
+            </p>
+          </section>
+
+          {a.trend.length > 1 && (
+            <section aria-label="Redemption trend" className="flex flex-col gap-3 border-t border-line pt-5">
+              <h3 className="m-0 font-heading text-lg font-normal tracking-tight">Redemption trend</h3>
+              <div className="h-[200px] rounded-2xl bg-page px-2 py-3" role="img" aria-label={`Redemptions per day over the last ${a.trend.length} days`}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={a.trend.map((v, i) => ({ day: i + 1, v }))} margin={{ top: 6, right: 12, bottom: 0, left: -18 }}>
+                    <CartesianGrid stroke="#D9D1C5" strokeDasharray="4 4" vertical={false} />
+                    <XAxis dataKey="day" tick={{ fontSize: 11, fill: '#7C7368' }} tickLine={false} axisLine={false} />
+                    <YAxis tick={{ fontSize: 11, fill: '#7C7368' }} tickLine={false} axisLine={false} allowDecimals={false} />
+                    <Tooltip formatter={(v) => [v, 'Redemptions']} labelFormatter={(l) => `Day ${l}`} />
+                    <Line type="monotone" dataKey="v" stroke="#3E9B4F" strokeWidth={3} dot={{ r: 3, fill: '#fff', strokeWidth: 2 }} />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            </section>
+          )}
 
           <section aria-label="Average order" className="flex flex-col gap-2 border-t border-line pt-5">
             <h3 className="m-0 text-xs font-bold uppercase tracking-wider text-ink-muted">Average order</h3>
@@ -134,18 +157,35 @@ export default function AnalyticsModal({ promo, storeId, onClose }: { promo: Pro
               </span>
             </div>
           </section>
+
+          {a.history.length > 0 && (
+            <section aria-label="Audit history" className="flex flex-col gap-3 border-t border-line pt-5">
+              <h3 className="m-0 font-heading text-lg font-normal tracking-tight">Audit history</h3>
+              <ol className="m-0 flex list-none flex-col gap-4 p-0">
+                {a.history.map((h, i) => (
+                  <li key={i} className="flex gap-3">
+                    <span aria-hidden="true" className="mt-1.5 h-2.5 w-2.5 flex-none rounded-full bg-[#3E9B4F]" />
+                    <div className="flex flex-col">
+                      <span className="text-[15px] font-bold">{h.action} by {h.by}</span>
+                      <span className="text-[13px] text-ink-muted">{formatDay(h.date)}</span>
+                      {h.note && <span className="text-[13px] text-ink-soft">{h.note}</span>}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
         </div>
       )}
     </Modal>
   );
 }
 
-function Kpi({ label, value, note, accent }: { label: string; value: string; note: string; accent: string }) {
+function Tile({ value, label }: { value: string; label: string }) {
   return (
-    <div className="flex flex-col gap-1 border-l-4 pl-3" style={{ borderColor: accent }}>
-      <dt className="text-xs font-bold uppercase tracking-wider text-ink-muted">{label}</dt>
-      <dd className="m-0 font-sans text-[26px] font-bold tabular-nums leading-none">{value}</dd>
-      <dd className="m-0 text-[13px] text-ink-soft">{note}</dd>
+    <div className="flex min-w-0 flex-col gap-1 rounded-2xl bg-page px-4 py-4">
+      <dd className="m-0 order-1 font-sans text-[22px] font-bold leading-none tabular-nums sm:text-[26px]">{value}</dd>
+      <dt className="order-2 text-[13px] text-ink-soft">{label}</dt>
     </div>
   );
 }
