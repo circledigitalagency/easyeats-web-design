@@ -190,6 +190,7 @@ export default function FranchiseWizard({ rejected, onClose, onSubmitted, contex
     return (
       <Sheet
         title={title}
+        hideTitle={introPage === 0}
         onClose={onClose}
         footer={
           <>
