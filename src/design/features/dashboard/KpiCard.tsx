@@ -8,6 +8,8 @@ interface Props {
   /** Tailwind class for the 3px top border, e.g. border-t-brand */
   accent: string;
   footer: ReactNode;
+  /** Makes the card a button that opens this figure's own analytics. */
+  onOpen?: () => void;
 }
 
 /** Change against the previous period. Down is drawn as a warning, never as good news. */
@@ -33,13 +35,25 @@ export function WarnChip({ text }: { text: string }) {
   );
 }
 
-export default function KpiCard({ label, value, caption, accent, footer }: Props) {
-  return (
-    <article className={`flex flex-col gap-2 rounded-[18px] border border-line border-t-[3px] bg-white p-5 shadow-card ${accent}`}>
-      <span className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">{label}</span>
+export default function KpiCard({ label, value, caption, accent, footer, onOpen }: Props) {
+  const body = (
+    <>
+      <span className="flex items-center justify-between gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">
+        {label}
+        {onOpen && <Icon name="arrowRight" size={16} strokeWidth={2.4} />}
+      </span>
       <span className="font-sans text-[38px] font-bold leading-[1.1] tracking-tight">{value}</span>
       <span className="text-[13px] text-ink-muted">{caption}</span>
       {footer}
-    </article>
+      {onOpen && <span className="mt-1 text-[13px] font-bold text-brand-deep">View analytics</span>}
+    </>
+  );
+  const box = `flex flex-col gap-2 rounded-[18px] border border-line border-t-[3px] bg-white p-5 text-left shadow-card ${accent}`;
+  return onOpen ? (
+    <button type="button" onClick={onOpen} aria-label={`${label}: open analytics`} className={`${box} cursor-pointer transition-shadow hover:shadow-pop`}>
+      {body}
+    </button>
+  ) : (
+    <article className={box}>{body}</article>
   );
 }

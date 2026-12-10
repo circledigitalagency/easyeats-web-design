@@ -1,5 +1,6 @@
 import { WHATSAPP_URL } from './config';
 import { useRegistration } from '../membership/RegistrationProvider';
+import WhatsAppQr from './WhatsAppQr';
 import { ButtonLink, EYEBROW, PAGE_X, StoreIcon, WhatsAppIcon } from './parts';
 
 const HAND_URL = 'https://res.cloudinary.com/dfxorvtuc/image/upload/v1796302369/Hand_and_iPhone_16_Pro_m6b9zy.png';
@@ -19,6 +20,10 @@ export default function CtaPanels() {
               <WhatsAppIcon size={18} />
               Order on WhatsApp
             </ButtonLink>
+            <div className="mt-2 hidden items-center gap-4 lg:flex">
+              <WhatsAppQr size={112} />
+              <p className="m-0 max-w-[150px] text-[14px] leading-snug text-site-mute">On a computer? Scan this with your phone to start.</p>
+            </div>
           </div>
           <img src={HAND_URL} alt="A hand holding a phone that shows the EasyEats ordering chat on WhatsApp" loading="lazy" className="-mr-6 ml-auto h-[230px] w-auto max-w-none self-end object-contain object-bottom sm:mx-0 sm:h-[280px]" />
         </div>

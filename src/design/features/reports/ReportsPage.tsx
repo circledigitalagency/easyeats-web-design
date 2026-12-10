@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import PageHeader from '../../components/PageHeader';
 import { useStore } from '../../components/StoreContext';
 import { todayISO } from '../promotions/dates';
@@ -21,7 +22,9 @@ const FIELD = 'min-h-[44px] rounded-xl border border-line-strong bg-white px-3 t
 /** One question at a time. Each tab answers it first and keeps the detail behind "See each location". */
 export default function ReportsPage() {
   const { stores } = useStore();
-  const [tab, setTab] = useState<Tab>('ret');
+  const [params] = useSearchParams();
+  const asked = params.get('tab');
+  const [tab, setTab] = useState<Tab>(TABS.some(([k]) => k === asked) ? (asked as Tab) : 'ret');
   const [loc, setLoc] = useState('all');
   const [range, setRange] = useState<Range>('30d');
   const months = useMemo(() => lastMonths(todayISO()), []);

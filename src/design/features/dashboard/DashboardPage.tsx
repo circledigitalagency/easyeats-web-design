@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { Sheet } from "../../components/ui/Dialog";
 import { useStore } from "../../components/StoreContext";
 import Icon from "../../components/Icon";
 import PageHeader from "../../components/PageHeader";
@@ -42,6 +43,7 @@ export default function DashboardPage() {
 	const params = useMemo(() => paramsFor(range, custom, store?.id), [range, custom, store?.id]);
 	const { data, loading, failed, updatedAt } = useDashboard(params);
 	const [waiting, setWaiting] = useState(0);
+	const [open, setOpen] = useState<'sales' | 'orders' | 'ticket' | 'cancelled' | null>(null);
 
 	useEffect(() => {
 		if (!store?.id) return;
@@ -180,6 +182,7 @@ export default function DashboardPage() {
 				>
 					<KpiCard
 						label="Sales"
+						onOpen={() => setOpen('sales')}
 						value={rand(s.sales?.value)}
 						caption="Excl. delivery & platform fees"
 						accent="border-t-brand"
@@ -187,6 +190,7 @@ export default function DashboardPage() {
 					/>
 					<KpiCard
 						label="Order volume"
+						onOpen={() => setOpen('orders')}
 						value={Number(s.orderVolume?.value ?? 0).toLocaleString("en-ZA")}
 						caption="Orders in this period"
 						accent="border-t-st-accepted-accent"
@@ -194,6 +198,7 @@ export default function DashboardPage() {
 					/>
 					<KpiCard
 						label="Avg. ticket size"
+						onOpen={() => setOpen('ticket')}
 						value={rand(avg)}
 						caption={`Target: R${TICKET_TARGET} · Incl. item tax`}
 						accent="border-t-[#C9852B]"
@@ -201,6 +206,7 @@ export default function DashboardPage() {
 					/>
 					<KpiCard
 						label="Cancelled orders"
+						onOpen={() => setOpen('cancelled')}
 						value={
 							<>
 								{Number(cancelled?.count ?? 0)}{" "}
@@ -226,6 +232,33 @@ export default function DashboardPage() {
 
 				<Heatmap grid={data.orders.heatmap} subtitle={subtitle} />
 			</div>
+			{open && (
+				<Sheet
+					title={{ sales: 'Sales analytics', orders: 'Order volume analytics', ticket: 'Average ticket analytics', cancelled: 'Cancelled orders analytics' }[open]}
+					onClose={() => setOpen(null)}
+					footer={
+						<>
+							<span className="flex-1" />
+							<Link to={dash(`/reports?tab=${open === 'sales' || open === 'ticket' ? 'rev' : 'ful'}`)} className="inline-flex min-h-[44px] items-center rounded-xl border border-[#D9D1C5] bg-white px-5 text-sm font-bold hover:bg-page">
+								Open full reports
+							</Link>
+						</>
+					}
+				>
+					<p className="m-0 mb-4 text-sm text-ink-muted">{subtitle}</p>
+					<div className="flex flex-col gap-4">
+						{open === 'sales' && (
+							<>
+								<SalesTrend data={data.sales} subtitle={subtitle} />
+								{stores.length > 1 && <Leaderboard stores={stores} params={{ ...params, franchiseId: undefined }} subtitle={subtitle} />}
+							</>
+						)}
+						{open === 'orders' && <Heatmap grid={data.orders.heatmap} subtitle={subtitle} />}
+						{open === 'ticket' && <TicketGauge average={avg} />}
+						{open === 'cancelled' && <Cancellations data={data.cancellations} />}
+					</div>
+				</Sheet>
+			)}
 		</>
 	);
 }
