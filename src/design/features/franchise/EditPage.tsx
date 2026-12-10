@@ -22,6 +22,9 @@ const BTN = 'inline-flex min-h-[48px] items-center justify-center rounded-xl px-
 const FAILED = 'Something went wrong. Your information has been kept — please try again.';
 /** Changing these needs EasyEats to check it, so it goes to Support as a case instead of being applied. */
 const COMPANY: [keyof CoreFields, string][] = [
+  ['restaurantName', 'Restaurant name'],
+  ['foodType', 'Type of food'],
+  ['address', 'Street address'],
   ['companyName', 'Company name'],
   ['companyAddress', 'Company address'],
   ['regNo', 'Company registration number'],
@@ -118,7 +121,7 @@ function Form({ f }: { f: Franchise }) {
     try {
       // Company details are not changed here. They are sent to Support to check, and everything else saves now.
       const changed = COMPANY.filter(([k]) => v[k].trim() !== f.details[k].trim());
-      const apply = { ...v, restaurantName: v.restaurantName.trim(), address: v.address.trim() };
+      const apply = { ...v };
       for (const [k] of changed) apply[k] = f.details[k];
       await franchiseApi.updateDetails(f.id, apply);
       if (picture !== undefined) await franchiseApi.setImage(f.id, picture);
@@ -126,17 +129,17 @@ function Form({ f }: { f: Franchise }) {
       if (changed.length && user) {
         const c = await casesApi.create(
           {
-            title: `Company details change: ${f.name}`,
+            title: `Details change: ${f.name}`,
             category: 'Account & Users',
             storeId: f.id,
-            description: `Please update the company details for ${f.name}:\n${changed.map(([k, label]) => `${label}: ${f.details[k] || '(empty)'} → ${v[k].trim() || '(empty)'}`).join('\n')}`,
+            description: `Please update the details for ${f.name}:\n${changed.map(([k, label]) => `${label}: ${f.details[k] || '(empty)'} → ${v[k].trim() || '(empty)'}`).join('\n')}`,
             files: [],
           },
           { name: `${user.firstName} ${user.surname}`, role: 'franchise', title: ROLE_TITLE[user.role] },
         );
         ref = c.ref;
       }
-      navigate(dash('/franchise'), { state: { toast: ref ? `Details updated. Your company change is with Support as case ${ref}.` : 'Franchise details updated successfully.' } });
+      navigate(dash('/franchise'), { state: { toast: ref ? `Details updated. Your change is with Support as case ${ref}.` : 'Franchise details updated successfully.' } });
     } catch {
       setFailed(true);
       setSaving(false);
@@ -187,12 +190,12 @@ function Form({ f }: { f: Franchise }) {
       </section>
 
       <h3 className="m-0 mt-2 font-heading text-lg font-normal tracking-tight">Franchise</h3>
+      <Notice tone="info">Changing the restaurant name, type of food, address, company name, registration number or tax number opens a support case so EasyEats can check it. The old details stay until Support has done it. Everything else here updates straight away.</Notice>
       {text('restaurantName', 'Restaurant name')}
       <SelectField label="Type of food" value={v.foodType} onChange={(x) => set({ foodType: x })} options={FOOD_TYPES.map((t) => ({ value: t, label: t }))} error={e('foodType')} />
       {text('address', 'Street address')}
 
       <h3 className="m-0 mt-2 font-heading text-lg font-normal tracking-tight">Business</h3>
-      <Notice tone="info">Changing the company name, address, registration number or tax number opens a support case so EasyEats can check it. The old details stay until Support has done it. Everything else here updates straight away.</Notice>
       <div className="grid gap-3 sm:grid-cols-2">
         {text('companyName', 'Company name')}
         <div className="flex flex-col gap-3 sm:col-span-2">
