@@ -3,9 +3,12 @@ import { DOC_LABEL } from '../franchise/types';
 import { DOCS, STEPS } from './joinInfo';
 
 /** The first screen of the registration: what joining involves and what to have ready. */
-export default function JoinOverview() {
+/** Two frames: what the steps are, then which documents to have ready. */
+export default function JoinOverview({ page }: { page: 0 | 1 }) {
   return (
     <div className="flex flex-col gap-7">
+      {page === 0 && (
+      <>
       <div className="flex flex-col gap-2">
         <p className="m-0 text-xs font-bold uppercase tracking-[0.18em] text-brand-deep">Become a member</p>
         <h3 className="m-0 font-heading text-[30px] font-normal leading-tight tracking-tight">How to join EasyEats</h3>
@@ -22,7 +25,10 @@ export default function JoinOverview() {
           </li>
         ))}
       </ol>
+      </>
+      )}
 
+      {page === 1 && (
       <section aria-labelledby="docs-need" className="flex flex-col gap-2">
         <h4 id="docs-need" className="m-0 font-heading text-xl font-normal tracking-tight">
           Documents you will need
@@ -42,6 +48,7 @@ export default function JoinOverview() {
         </ul>
         <p className="m-0 text-[13px] leading-relaxed text-ink-muted">Documents must be PDFs, up to 10 MB each. After you submit, EasyEats reviews your application. Your restaurant only starts trading once it is approved.</p>
       </section>
+      )}
     </div>
   );
 }

@@ -50,6 +50,7 @@ export default function FranchiseWizard({ rejected, onClose, onSubmitted, contex
   const [loadFailed, setLoadFailed] = useState(false);
   const [d, setD] = useState<Draft | null>(null);
   const [intro, setIntro] = useState(!!welcome);
+  const [introPage, setIntroPage] = useState<0 | 1>(0);
   const [step, setStep] = useState<Step>(1);
   const [tried, setTried] = useState<Partial<Record<Step, boolean>>>({});
   const [dirty, setDirty] = useState(false);
@@ -192,17 +193,33 @@ export default function FranchiseWizard({ rejected, onClose, onSubmitted, contex
         onClose={onClose}
         footer={
           <>
-            <button type="button" onClick={onClose} className={`${BTN} border border-[#D9D1C5] bg-white hover:bg-page`}>
-              Cancel
-            </button>
-            <span className="flex-1" />
-            <button type="button" onClick={() => setIntro(false)} className={`${BTN} bg-brand text-brand-ink hover:bg-[#D9731A]`}>
-              Start registration
-            </button>
+            {introPage === 0 ? (
+              <button type="button" onClick={onClose} className={`${BTN} border border-[#D9D1C5] bg-white hover:bg-page`}>
+                Cancel
+              </button>
+            ) : (
+              <button type="button" aria-label="Back to the steps" onClick={() => setIntroPage(0)} className={`${BTN} w-12 border border-[#D9D1C5] bg-white px-0! hover:bg-page`}>
+                <Icon name="arrowLeft" size={20} strokeWidth={2.4} />
+              </button>
+            )}
+            <span className="flex flex-1 items-center justify-center gap-2" role="group" aria-label={`Page ${introPage + 1} of 2`}>
+              {[0, 1].map((i) => (
+                <span key={i} className={`h-2 rounded-full transition-all ${introPage === i ? 'w-6 bg-brand' : 'w-2 bg-line-strong'}`} />
+              ))}
+            </span>
+            {introPage === 0 ? (
+              <button type="button" aria-label="Next: documents you will need" onClick={() => setIntroPage(1)} className={`${BTN} w-12 bg-brand px-0! text-brand-ink hover:bg-[#D9731A]`}>
+                <Icon name="arrowRight" size={20} strokeWidth={2.4} />
+              </button>
+            ) : (
+              <button type="button" onClick={() => setIntro(false)} className={`${BTN} bg-brand text-brand-ink hover:bg-[#D9731A]`}>
+                Start registration
+              </button>
+            )}
           </>
         }
       >
-        <JoinOverview />
+        <JoinOverview page={introPage} />
       </Sheet>
     );
   }
