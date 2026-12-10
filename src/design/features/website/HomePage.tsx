@@ -37,7 +37,7 @@ export default function HomePage() {
 		<>
 			<section aria-labelledby="hero-title" className="overflow-hidden">
 				{/* The picture runs to the edge of the screen so its cropped side is never seen. The text lines up with the page grid. */}
-				<div className="flex flex-col items-stretch gap-12 pb-12 pt-8 lg:flex-row lg:items-center lg:gap-0 lg:pb-0 lg:pt-0">
+				<div className="flex flex-col items-stretch gap-12 pb-14 pt-10 lg:min-h-[min(920px,calc(100vh-72px))] lg:flex-row lg:items-center lg:gap-0 lg:py-20">
 					<div className="flex flex-col items-start gap-6 px-5 sm:px-10 lg:w-[calc(max(4rem,(100vw-1600px)/2+4rem)+600px)] lg:flex-none lg:pl-[max(4rem,calc((100vw-1600px)/2+4rem))] lg:pr-6">
 						<p className="m-0 inline-flex items-center gap-3 rounded-full bg-(--s-pill) px-4 py-2 text-[14px] sm:text-[15px]">
 							<span
