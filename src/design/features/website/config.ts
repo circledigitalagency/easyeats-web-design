@@ -9,6 +9,9 @@ export const WHATSAPP_NUMBER = '27670912772';
 export const whatsappUrl = (number: string = WHATSAPP_NUMBER, text = 'Hi') => `https://wa.me/${number.replace(/\D/g, '')}?text=${encodeURIComponent(text)}`;
 export const WHATSAPP_URL = whatsappUrl();
 
+/** The iPhone picture of the EasyEats chat shown in the "Hungry?" panel. */
+export const HUNGRY_PHONE_IMG = 'https://res.cloudinary.com/dfxorvtuc/image/upload/v1796931049/Iphone_14_-_4_1_pzebbx.png';
+
 export const SOCIAL = [
   { name: 'Facebook', href: 'https://www.facebook.com/' },
   { name: 'X', href: 'https://x.com/' },
