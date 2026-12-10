@@ -74,12 +74,12 @@ export class CasesError extends Error {
   }
 }
 
-export const STATUS: Record<CaseStatus, { label: string; bg: string; fg: string; icon: string }> = {
-  open: { label: 'Open', bg: '#EDE9FE', fg: '#5B21B6', icon: 'M12 8a4 4 0 100 8 4 4 0 000-8z' },
-  in_progress: { label: 'In progress', bg: '#DBEAFE', fg: '#1E40AF', icon: 'M5 12h14M13 6l6 6-6 6' },
-  waiting: { label: 'Waiting for you', bg: '#FEF0D3', fg: '#7A3E06', icon: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7.5V12l3 2' },
-  resolved: { label: 'Resolved', bg: '#DCFCE7', fg: '#166534', icon: 'M5 12.5l4.5 4.5L19 7.5' },
-  closed: { label: 'Closed', bg: '#E7E2DA', fg: '#4B433A', icon: 'M6 6l12 12M18 6L6 18' },
+export const STATUS: Record<CaseStatus, { label: string; bg: string; fg: string; bar: string; icon: string }> = {
+  open: { bar: '#7C3AED', label: 'Open', bg: '#EDE9FE', fg: '#5B21B6', icon: 'M12 8a4 4 0 100 8 4 4 0 000-8z' },
+  in_progress: { bar: '#3B6FE0', label: 'In progress', bg: '#DBEAFE', fg: '#1E40AF', icon: 'M5 12h14M13 6l6 6-6 6' },
+  waiting: { bar: '#E8913A', label: 'Waiting for you', bg: '#FEF0D3', fg: '#7A3E06', icon: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7.5V12l3 2' },
+  resolved: { bar: '#1F9D55', label: 'Resolved', bg: '#DCFCE7', fg: '#166534', icon: 'M5 12.5l4.5 4.5L19 7.5' },
+  closed: { bar: '#A39B90', label: 'Closed', bg: '#E7E2DA', fg: '#4B433A', icon: 'M6 6l12 12M18 6L6 18' },
 };
 
 /** Cases that need something from you before they can move on. */

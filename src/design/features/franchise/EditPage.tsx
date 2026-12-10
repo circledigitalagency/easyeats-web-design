@@ -1,6 +1,6 @@
 import Switch from '../../components/ui/Switch';
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import PageHeader from '../../components/PageHeader';
 import Notice from '../../components/ui/Notice';
 import TextField from '../../components/ui/TextField';
@@ -14,6 +14,9 @@ import { pictureProblem, validateCore } from './validate';
 import { dash } from '../../integration/routes';
 import { useAuth } from '../auth/AuthContext';
 import { casesApi } from '../cases/api';
+import { paymentsApi } from '../payments/api';
+import type { BankAccount } from '../payments/types';
+import { dayLabel } from '../reports/calc';
 
 const BTN = 'inline-flex min-h-[48px] items-center justify-center rounded-xl px-6 text-[15px] font-bold disabled:cursor-not-allowed';
 const FAILED = 'Something went wrong. Your information has been kept — please try again.';
@@ -77,6 +80,15 @@ function Form({ f }: { f: Franchise }) {
   const { banks, failed: banksFailed, retry } = useBanks();
   const [v, setV] = useState<CoreFields>(() => Object.fromEntries(KEYS.map((k) => [k, f.details[k]])) as unknown as CoreFields);
   const [sameAddress, setSameAddress] = useState(() => !!f.details.address.trim() && f.details.companyAddress.trim() === f.details.address.trim());
+  /** The bank account EasyEats has already confirmed. Once it is confirmed it can only be changed through Support. */
+  const [account, setAccount] = useState<BankAccount | null>(null);
+  useEffect(() => {
+    let alive = true;
+    paymentsApi.banking(f.id).then((b) => alive && setAccount(b.account), () => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [f.id]);
   const [tried, setTried] = useState(false);
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -192,11 +204,39 @@ function Form({ f }: { f: Franchise }) {
         </div>
         {text('regNo', 'Company registration number')}
         {text('taxNo', 'Tax number', true)}
+      </div>
+      {account ? (
+        <div className="flex flex-col gap-3 rounded-xl border border-line bg-white p-4">
+          <h4 className="m-0 text-sm font-semibold">Bank account</h4>
+          <dl className="m-0 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
+            {[
+              ['Bank', account.bankName],
+              ['Branch code', account.branchCode],
+              ['Account number', `•••• ${account.accountLast4}`],
+              ['Account type', account.accountType],
+            ].map(([k, val]) => (
+              <div key={k}>
+                <dt className="text-xs font-bold uppercase tracking-wide text-ink-muted">{k}</dt>
+                <dd className="m-0 mt-1 text-[15px]">{val}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="m-0 text-[13px] text-ink-muted">
+            Confirmed with a micro-deposit on {dayLabel(account.verifiedOn)}. To change this account,{' '}
+            <Link to={dash('/support')} className="font-bold text-brand-deep underline">
+              contact Support
+            </Link>
+            .
+          </p>
+        </div>
+      ) : (
+        <div className="grid gap-3 sm:grid-cols-2">
         <SelectField label="Bank" value={v.bankId} onChange={(x) => set({ bankId: x })} options={banks.map((b) => ({ value: b.id, label: b.name }))} placeholder="Select your bank" error={e('bankId')} />
         <ReadOnlyField label="Branch code" value={bank?.branchCode ?? '—'} hint="Filled in from your bank. You cannot edit it." />
         {text('accountNo', 'Account number')}
         <SelectField label="Account type" value={v.accountType} onChange={(x) => set({ accountType: x })} options={ACCOUNT_TYPES.map((t) => ({ value: t, label: t }))} error={e('accountType')} />
-      </div>
+        </div>
+      )}
       {banksFailed && (
         <Notice>
           We could not load the list of banks, so banking details cannot be changed right now.{' '}

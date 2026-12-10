@@ -1,7 +1,7 @@
 /**
  * The EasyEats Terms, Conditions and Policies, as supplied (EasyEats_Terms_Conditions_and_Policies_Branded.pdf).
  * This is the current working text, not the final one. The wording is the document's own: when it is corrected,
- * replace this file and the PDF in public/ (see TERMS_PDF in TermsPage.tsx).
+ * replace this file.
  * Section numbers are part of each heading as written in the document.
  */
 export type TermsBlock =

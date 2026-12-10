@@ -1,10 +1,9 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { ButtonLink, EYEBROW, PAGE_X, usePageMeta } from './parts';
+import { EYEBROW, PAGE_X, usePageMeta } from './parts';
 import { POLICIES, type TermsBlock } from './termsContent';
 
 /** The PDF for download. It sits in public/, so replacing that file updates the link. */
-export const TERMS_PDF = '/EasyEats-Terms-Conditions-and-Policies.pdf';
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -80,11 +79,6 @@ export default function TermsPage() {
             Terms, Conditions and Policies
           </h1>
           <p className={`m-0 ${BODY}`}>This page has our Terms and Conditions and the four policies that go with them. This is the current draft and the wording may still change.</p>
-          <div>
-            <ButtonLink href={TERMS_PDF} variant="outline">
-              Download as PDF
-            </ButtonLink>
-          </div>
         </header>
 
         <div className="grid gap-10 lg:grid-cols-[260px_minmax(0,760px)] lg:gap-20">

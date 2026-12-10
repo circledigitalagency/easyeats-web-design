@@ -146,7 +146,7 @@ export default function UsersPage() {
     <>
       <PageHeader title="Users" description={salesOnly ? 'The sales people who can work Transactions for your store.' : 'The store managers, sales people and additional owners who can sign in to your franchises.'}>
         <span className="flex-1" />
-        <button type="button" onClick={() => setForm({})} className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-brand px-5 text-[15px] font-bold text-brand-ink hover:bg-[#D9731A]">
+        <button type="button" data-tour="users-add" onClick={() => setForm({})} className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-brand px-5 text-[15px] font-bold text-brand-ink hover:bg-[#D9731A]">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden="true">
             <path d="M12 5v14M5 12h14" />
           </svg>
