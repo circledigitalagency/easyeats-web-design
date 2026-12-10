@@ -65,7 +65,7 @@ function Layout({ children }: { children?: ReactNode }) {
 							<Link to="/about" className={`${LINK} hidden sm:inline-flex`}>
 								About
 							</Link>
-							<Link to="/dashboard/support" className={`${LINK} hidden sm:inline-flex`}>
+							<Link to="/support" className={`${LINK} hidden sm:inline-flex`}>
 								Support
 							</Link>
 							<Link to="/login" className={`${LINK} hidden sm:inline-flex`}>
