@@ -19,6 +19,13 @@ export const AUDIENCE_LABEL: Record<Audience, string> = {
   'High-spend customers (over R500)': 'VIP',
 };
 
+/** One menu item a promotion can apply to. Price is in rand, the lowest size. */
+export interface MenuPick {
+  name: string;
+  category: string;
+  price: number;
+}
+
 /** What the promotion applies to: the whole menu, whole categories, or chosen items. */
 export const APPLIES_TO = ['all', 'categories', 'items'] as const;
 export type AppliesTo = (typeof APPLIES_TO)[number];
@@ -115,6 +122,23 @@ export interface PromotionAnalytics {
   avgTicketWithoutCents: number;
   firstTimePct: number;
   returningPct: number;
+}
+
+/** Everything on the Analytics tab. Matches their /api/promotions/analytics/* calls, joined together. */
+export interface PromotionsOverview {
+  activePromotions: number;
+  totalPromotions: number;
+  monthlyRedemptions: number;
+  redemptionGrowth: number;
+  /** Rand */
+  revenueImpact: number;
+  revenueGrowth: number;
+  averageRoi: number;
+  roiGrowth: number;
+  redemptions: { date: string; redemptions: number }[];
+  byType: { type: string; redemptions: number }[];
+  segments: { name: string; value: number; redemptions?: number }[];
+  topRoi: { name: string; type: string; status: string; roi: number; revenue: number; redemptions: number }[];
 }
 
 export type PromotionErrorCode =

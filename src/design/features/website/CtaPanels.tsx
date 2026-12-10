@@ -11,19 +11,19 @@ export default function CtaPanels() {
   return (
     <section aria-label="Get started" className="py-12 lg:py-16">
       <div className={`${PAGE_X} grid gap-6 lg:grid-cols-2`}>
-        <div className="flex min-h-[340px] flex-col justify-between gap-8 overflow-hidden bg-(--s-panel1) pl-6 pt-8 text-white sm:flex-row sm:pl-9 sm:pt-10">
+        <div className="relative flex min-h-[340px] flex-col justify-between gap-8 overflow-hidden bg-(--s-panel1) pl-6 pt-8 text-white sm:flex-row sm:pl-9 sm:pt-10">
           <div className="flex flex-col items-start gap-5 pb-2 pr-6 sm:max-w-[60%] sm:pb-10 sm:pr-0">
             <p className={`${EYEBROW} text-site-mute!`}>Hungry?</p>
             <h2 className="m-0 text-[26px] font-medium leading-[1.12] tracking-tight sm:text-[32px] xl:text-[38px]">Order food on WhatsApp</h2>
             <p className="m-0 text-[15px] leading-relaxed text-site-mute sm:text-[16px]">No app needed. Just open WhatsApp and say Hi.</p>
-            <ButtonLink href={WHATSAPP_URL} variant="orange" className="mt-1">
+            <ButtonLink href={WHATSAPP_URL} variant="orange" className="mt-1 whitespace-nowrap">
               <WhatsAppIcon size={18} />
               Order on WhatsApp
             </ButtonLink>
-            <div className="mt-2 hidden items-center gap-4 lg:flex">
-              <WhatsAppQr size={112} />
-              <p className="m-0 max-w-[150px] text-[14px] leading-snug text-site-mute">On a computer? Scan this with your phone to start.</p>
-            </div>
+          </div>
+          <div className="absolute right-6 top-6 hidden w-[128px] flex-col items-center gap-2 text-center lg:flex">
+            <WhatsAppQr size={112} />
+            <p className="m-0 text-[13px] leading-snug text-site-mute">On a computer? Scan this with your phone to start.</p>
           </div>
           <img src={HAND_URL} alt="A hand holding a phone that shows the EasyEats ordering chat on WhatsApp" loading="lazy" className="-mr-6 ml-auto h-[230px] w-auto max-w-none self-end object-contain object-bottom sm:mx-0 sm:h-[280px]" />
         </div>

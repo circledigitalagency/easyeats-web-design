@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { promotionsApi } from './api';
-import type { Promotion } from './types';
+import type { MenuPick, Promotion } from './types';
 
 /** One store's promotions. Clears when the store changes so another store's list is never shown. */
 export function usePromotions(storeId: string) {
@@ -45,7 +45,7 @@ export function useMenuTargets(storeId: string) {
 
 /** The items on this store's menu, for promotions that apply to specific items. */
 export function useMenuItems(storeId: string) {
-  const [items, setItems] = useState<string[] | null>(null);
+  const [items, setItems] = useState<MenuPick[] | null>(null);
   useEffect(() => {
     let live = true;
     setItems(null);

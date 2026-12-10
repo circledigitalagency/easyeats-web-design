@@ -88,9 +88,36 @@ export const mockPromotionsApi: PromotionsApi = {
     return rows(storeId).map(out);
   },
 
+  async overview(storeId) {
+    await delay(120);
+    const all = rows(storeId).map(out);
+    const day = (i: number) => {
+      const d = new Date();
+      d.setDate(d.getDate() - (29 - i));
+      return d.toISOString().slice(0, 10);
+    };
+    const empty = all.length === 0;
+    const live = all.filter((p) => p.status === 'Active').length;
+    const wave = [3, 5, 4, 7, 9, 6, 4, 5, 8, 11, 9, 6, 5, 7, 10, 12, 9, 7, 6, 8, 11, 14, 12, 9, 7, 9, 12, 15, 11, 8];
+    return {
+      activePromotions: live,
+      totalPromotions: all.length,
+      monthlyRedemptions: empty ? 0 : wave.reduce((a, b) => a + b, 0),
+      redemptionGrowth: empty ? 0 : 12,
+      revenueImpact: empty ? 0 : 18450,
+      revenueGrowth: empty ? 0 : 9,
+      averageRoi: empty ? 0 : 142,
+      roiGrowth: empty ? 0 : 6,
+      redemptions: empty ? [] : wave.map((v, i) => ({ date: day(i), redemptions: v })),
+      byType: empty ? [] : [{ type: 'Percentage', redemptions: 118 }, { type: 'Coupon', redemptions: 74 }, { type: 'Happy Hour', redemptions: 41 }, { type: 'Buy X Get Y', redemptions: 29 }],
+      segments: empty ? [] : [{ name: 'All customers', value: 52, redemptions: 136 }, { name: 'First-time buyers', value: 24, redemptions: 63 }, { name: 'Loyal customers', value: 16, redemptions: 42 }, { name: 'VIP', value: 8, redemptions: 21 }],
+      topRoi: empty ? [] : all.filter((p) => p.status !== 'Draft').slice(0, 5).map((p, i) => ({ name: p.name, type: p.type, status: p.status, roi: [310, 245, 180, 95, 40][i] ?? 0, revenue: [27880, 43125, 23520, 10920, 4200][i] ?? 0, redemptions: [520, 892, 645, 380, 140][i] ?? 0 })),
+    };
+  },
+
   async menuItems(storeId) {
     await delay(100);
-    return (await mockMenuApi.load(storeId)).items.map((x) => x.name);
+    return (await mockMenuApi.load(storeId)).items.map((x) => ({ name: x.name, category: x.category ?? 'Other', price: x.sizes?.length ? Math.min(...x.sizes.map((z) => z.priceCents)) / 100 : 0 }));
   },
 
   async menuTargets(storeId) {

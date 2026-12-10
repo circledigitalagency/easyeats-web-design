@@ -29,10 +29,21 @@ export interface TicketSize {
   avgTicketSize?: number;
   dailyTrend?: { date: string; avg: number }[];
   priorTrend?: { date: string; avg: number }[];
+  /** Average ticket and orders per menu category. */
+  categoryBreakdown?: { category: string; avgTicket: number; orderCount: number; contribution: number }[];
 }
 export interface Cancellations {
   byParty?: { customer?: number; restaurant?: number; unknown?: number };
   rateTrend?: { date: string; rate: number }[];
+}
+
+/** Their GET /api/dashboard/promotions: the return on promotions for the period. */
+export interface PromoRoi {
+  overallRoi?: number;
+  roiChange?: number;
+  totalAdSpend?: number;
+  totalRevenue?: number;
+  promotions?: { name: string; status: string; roi: number; adSpend?: number; revenue: number; redemptions: number; funnel?: number[] }[];
 }
 
 export interface DashboardApi {
@@ -41,6 +52,7 @@ export interface DashboardApi {
   orders(p: DashboardParams): Promise<OrdersStats>;
   ticketSize(p: DashboardParams): Promise<TicketSize>;
   cancellations(p: DashboardParams): Promise<Cancellations>;
+  promotions(p: DashboardParams): Promise<PromoRoi>;
 }
 
 export interface DashboardData {
@@ -49,4 +61,5 @@ export interface DashboardData {
   orders: OrdersStats;
   ticket: TicketSize;
   cancellations: Cancellations;
+  promo: PromoRoi;
 }

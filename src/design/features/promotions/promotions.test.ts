@@ -138,8 +138,10 @@ describe('drafts and applies-to', () => {
     expect(validatePromotion(pct({ appliesTo: 'all', items: [WHOLE_MENU] }))).toEqual({});
   });
   it('specific items are checked against the menu items', async () => {
-    const names = await api.menuItems('midrand');
+    const picks = await api.menuItems('midrand');
+    const names = picks.map((x) => x.name);
     expect(names.length).toBeGreaterThan(0);
+    expect(picks[0]).toMatchObject({ category: expect.any(String), price: expect.any(Number) });
     await expect(api.create('midrand', manager, pct({ appliesTo: 'items', items: [names[0]] }))).resolves.toBeTruthy();
     await expect(api.create('midrand', manager, pct({ appliesTo: 'items', items: ['Not on the menu'] }))).rejects.toMatchObject({ code: 'invalid' });
   });

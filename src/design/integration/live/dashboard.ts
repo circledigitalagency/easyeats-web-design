@@ -1,7 +1,7 @@
 import api from '../../../lib/api';
 import type { DashboardApi, DashboardParams } from '../../features/dashboard/types';
 
-/** Their five dashboard endpoints, called the way their Analytics page calls them. */
+/** Their six dashboard endpoints, called the way their Analytics page calls them. */
 const get = <T,>(path: string) => (p: DashboardParams): Promise<T> => {
   const params: Record<string, unknown> = { days: p.days };
   if (p.franchiseId) params.franchiseId = p.franchiseId;
@@ -15,4 +15,5 @@ export const live: Partial<DashboardApi> = {
   orders: get('/api/dashboard/orders'),
   ticketSize: get('/api/dashboard/ticket-size'),
   cancellations: get('/api/dashboard/cancellations'),
+  promotions: get('/api/dashboard/promotions'),
 };

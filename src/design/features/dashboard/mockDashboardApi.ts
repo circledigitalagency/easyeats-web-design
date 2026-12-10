@@ -8,8 +8,23 @@ const day = (i: number) => {
   return d.toISOString().slice(0, 10);
 };
 
+const samplePromo = {
+  overallRoi: 500,
+  roiChange: 12,
+  totalAdSpend: 1250,
+  totalRevenue: 7500,
+  promotions: [
+    { name: 'Lunch special 20% off', status: 'EXPIRED', roi: 150, adSpend: 500, revenue: 5000, redemptions: 25, funnel: [9800, 4900, 2100, 980, 520] },
+    { name: 'Welcome15', status: 'EXPIRED', roi: 80, adSpend: 300, revenue: 2500, redemptions: 15, funnel: [7200, 3100, 1450, 710, 380] },
+    { name: 'Happy hour wings', status: 'EXPIRED', roi: 0, adSpend: 0, revenue: 0, redemptions: 0 },
+    { name: 'Oktoberfest', status: 'DEACTIVATED', roi: 0, adSpend: 0, revenue: 0, redemptions: 0 },
+  ],
+};
 /** Sample numbers in the shape their endpoints return. */
 const sampleDashboardApi: DashboardApi = {
+  async promotions() {
+    return samplePromo;
+  },
   async summary(p) {
     // Each franchise sells a different amount, so the leaderboard has something to rank.
     const k = ({ midrand: 1, sandton: 0.82, rosebank: 0.54 } as Record<string, number>)[p?.franchiseId ?? ''] ?? 1;
@@ -34,16 +49,31 @@ const sampleDashboardApi: DashboardApi = {
     };
   },
   async ticketSize() {
-    return { avgTicketSize: TICKET.average, dailyTrend: SALES_TREND.map((r, i) => ({ date: day(i), avg: Math.round(r.current / 14) })), priorTrend: [] };
+    return {
+      avgTicketSize: TICKET.average,
+      dailyTrend: SALES_TREND.map((r, i) => ({ date: day(i), avg: Math.round(r.current / 14) })),
+      priorTrend: SALES_TREND.map((r, i) => ({ date: day(i), avg: Math.round(r.prior / 14) })),
+      categoryBreakdown: [
+        { category: 'Burgers', avgTicket: 117.62, orderCount: 63, contribution: 60.9 },
+        { category: 'Chicken', avgTicket: 122.85, orderCount: 28, contribution: 28.3 },
+        { category: 'Pizza', avgTicket: 126.66, orderCount: 6, contribution: 6.2 },
+        { category: 'Combos', avgTicket: 274.99, orderCount: 1, contribution: 2.3 },
+        { category: 'Drinks', avgTicket: 25, orderCount: 4, contribution: 0.8 },
+      ],
+    };
   },
   async cancellations() {
     return { byParty: { ...CANCELLATIONS, unknown: 0 }, rateTrend: CANCELLATION_RATE_TREND.map((r, i) => ({ date: day(i), rate: r.v })) };
   },
 };
 
+
 const none = (i: number) => ({ date: day(i) });
 /** A restaurant with no orders yet: every figure is zero. */
 const emptyDashboardApi: DashboardApi = {
+  async promotions() {
+    return { overallRoi: 0, roiChange: 0, totalAdSpend: 0, totalRevenue: 0, promotions: [] };
+  },
   async summary() {
     return { sales: { value: 0, change: 0 }, orderVolume: { value: 0, change: 0 }, ticketSize: { value: 0, change: 0 }, cancelledOrders: { count: 0, rate: 0, change: 0, health: 'GREEN' } };
   },
@@ -70,4 +100,5 @@ export const mockDashboardApi: DashboardApi = {
   orders: (p) => current().orders(p),
   ticketSize: (p) => current().ticketSize(p),
   cancellations: (p) => current().cancellations(p),
+  promotions: (p) => current().promotions(p),
 };

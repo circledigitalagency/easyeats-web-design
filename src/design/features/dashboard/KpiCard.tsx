@@ -7,9 +7,17 @@ interface Props {
   caption: string;
   /** Tailwind class for the 3px top border, e.g. border-t-brand */
   accent: string;
-  footer: ReactNode;
-  /** Makes the card a button that opens this figure's own analytics. */
-  onOpen?: () => void;
+  footer?: ReactNode;
+  /** A small status chip beside the label, e.g. "Critical". */
+  badge?: ReactNode;
+  /** Daily values drawn as a small line at the bottom of the card. */
+  spark?: number[];
+  sparkColour?: string;
+  /** Under the value, before the change: the ticket target and its bar. */
+  extra?: ReactNode;
+  /** This card's analytics are showing below. */
+  selected?: boolean;
+  onSelect?: () => void;
 }
 
 /** Change against the previous period. Down is drawn as a warning, never as good news. */
@@ -35,25 +43,59 @@ export function WarnChip({ text }: { text: string }) {
   );
 }
 
-export default function KpiCard({ label, value, caption, accent, footer, onOpen }: Props) {
-  const body = (
+/** A line of the daily values. Flat when there is nothing to draw. */
+export function Spark({ values, colour }: { values: number[]; colour: string }) {
+  const v = values.length > 1 ? values : [0, 0];
+  const max = Math.max(...v);
+  const min = Math.min(...v);
+  const span = max - min || 1;
+  const pts = v.map((n, i) => `${((i / (v.length - 1)) * 100).toFixed(1)},${(28 - ((n - min) / span) * 24).toFixed(1)}`).join(' ');
+  return (
+    <svg viewBox="0 0 100 32" preserveAspectRatio="none" className="h-8 w-16 flex-none" aria-hidden="true">
+      <polyline points={pts} fill="none" stroke={colour} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}
+
+export default function KpiCard({ label, value, caption, accent, footer, badge, spark, sparkColour = '#3E9B4F', extra, selected, onSelect }: Props) {
+  const head = (
     <>
       <span className="flex items-center justify-between gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">
         {label}
-        {onOpen && <Icon name="arrowRight" size={16} strokeWidth={2.4} />}
+        {badge}
       </span>
-      <span className="font-sans text-[38px] font-bold leading-[1.1] tracking-tight">{value}</span>
-      <span className="text-[13px] text-ink-muted">{caption}</span>
-      {footer}
-      {onOpen && <span className="mt-1 text-[13px] font-bold text-brand-deep">View analytics</span>}
+      <span className="font-sans text-[34px] font-bold leading-[1.1] tracking-tight">{value}</span>
     </>
   );
-  const box = `flex flex-col gap-2 rounded-[18px] border border-line border-t-[3px] bg-white p-5 text-left shadow-card ${accent}`;
-  return onOpen ? (
-    <button type="button" onClick={onOpen} aria-label={`${label}: open analytics`} className={`${box} cursor-pointer transition-shadow hover:shadow-pop`}>
-      {body}
-    </button>
-  ) : (
-    <article className={box}>{body}</article>
+  const box = `flex flex-col gap-2 rounded-[18px] border border-t-[3px] bg-white p-5 text-left shadow-card transition-shadow ${accent} ${
+    selected ? 'border-brand ring-2 ring-brand/40' : 'border-line'
+  } ${onSelect ? 'cursor-pointer hover:shadow-pop' : ''}`;
+  return (
+    <article className={box} onClick={onSelect}>
+      {onSelect ? (
+        <button
+          type="button"
+          aria-pressed={!!selected}
+          aria-label={`${label}: show analytics`}
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelect();
+          }}
+          className="flex flex-col gap-2 bg-transparent p-0 text-left"
+        >
+          {head}
+        </button>
+      ) : (
+        head
+      )}
+      <span className="text-[13px] text-ink-muted">{caption}</span>
+      {extra}
+      {(footer || spark) && (
+        <div className="mt-auto flex items-end justify-between gap-3 pt-1">
+          <span className="flex min-w-0 flex-col">{footer}</span>
+          {spark && <Spark values={spark} colour={sparkColour} />}
+        </div>
+      )}
+    </article>
   );
 }

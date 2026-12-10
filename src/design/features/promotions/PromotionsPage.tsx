@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import Icon from '../../components/Icon';
 import PageHeader from '../../components/PageHeader';
 import { useStore } from '../../components/StoreContext';
 import Toast, { useToast } from '../../components/Toast';
@@ -10,6 +11,7 @@ import { promotionsApi } from './api';
 import { csv, downloadText } from '../reports/calc';
 import { formatDay, statusFor } from './dates';
 import AnalyticsModal from './AnalyticsModal';
+import PromotionsOverviewView from './PromotionsOverview';
 import PromoPicture, { TYPE_PRESET } from './presets';
 import { itemsText, STATUS_STYLE, tags } from './summary';
 import { AUDIENCE_LABEL, AUDIENCES, PROMO_STATUSES, PROMO_TYPES, PromotionError, type Actor, type Audience, type PromoStatus, type PromoType, type Promotion } from './types';
@@ -38,6 +40,7 @@ export default function PromotionsPage() {
   const navigate = useNavigate();
   const location = useLocation();
 
+  const [view, setView] = useState<'list' | 'analytics'>('list');
   const [tab, setTab] = useState<Tab>('all');
   const [type, setType] = useState<'all' | PromoType>('all');
   const [segment, setSegment] = useState<'all' | Audience>('all');
@@ -128,6 +131,10 @@ export default function PromotionsPage() {
     <>
       <PageHeader title="Promotions" description="Deals for this franchise. They go live at the start date and are only shown to customers who ask for Promos on WhatsApp.">
         <span className="flex-1" />
+        <button type="button" onClick={() => setView('analytics')} className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#D9D1C5] bg-white px-4 text-sm font-bold hover:bg-page">
+          <Icon name="reports" size={16} strokeWidth={2} />
+          View analytics
+        </button>
         <button type="button" onClick={() => void exportReport()} disabled={exporting || list.length === 0} className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#D9D1C5] bg-white px-4 text-sm font-bold hover:bg-page disabled:cursor-not-allowed disabled:opacity-50">
           {exporting ? 'Preparing…' : 'Export report'}
         </button>
@@ -141,6 +148,18 @@ export default function PromotionsPage() {
       <div className="flex flex-col gap-5 px-4 py-6 sm:px-8">
         {(error || problem) && <Notice>{error ?? problem}</Notice>}
 
+        <div role="tablist" aria-label="View" className="flex gap-1.5 self-start rounded-full bg-white p-1 shadow-card">
+          {([['list', 'Promotions'], ['analytics', 'Analytics']] as const).map(([k, label]) => (
+            <button key={k} type="button" role="tab" aria-selected={view === k} onClick={() => setView(k)} className={`min-h-[40px] rounded-full px-5 text-sm font-semibold ${view === k ? 'bg-brand-ink text-white' : 'text-ink-soft hover:bg-page'}`}>
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {view === 'analytics' ? (
+          <PromotionsOverviewView storeId={store.id} />
+        ) : (
+        <>
         <div role="tablist" aria-label="Status" className="flex flex-wrap gap-1.5">
           {(['all', ...PROMO_STATUSES] as Tab[]).map((k) => (
             <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`min-h-[44px] rounded-full px-5 text-sm font-semibold ${tab === k ? 'bg-brand-ink text-white' : 'text-ink-soft hover:bg-white'}`}>
@@ -205,6 +224,8 @@ export default function PromotionsPage() {
               <Row key={p.id} p={p} actor={actor} canManage={canManage} onAnalytics={() => setAnalyticsFor(p)} onDeactivate={() => setConfirm(p)} onCodes={() => downloadCodes(p)} />
             ))}
           </ul>
+        )}
+        </>
         )}
       </div>
 
@@ -275,6 +296,12 @@ function Row({ p, actor, canManage, onAnalytics, onDeactivate, onCodes }: { p: P
           <span title="Only the person who created it, or a franchise owner, can change this." className="inline-flex min-h-[44px] items-center px-2 text-xs font-semibold text-ink-muted">
             Created by {p.createdBy.name.split(' ')[0]}
           </span>
+        )}
+        {canManage && (
+          <Link to={`${dash('/promotions/new')}?from=${encodeURIComponent(p.id)}`} className={`${ACTION} gap-1.5`}>
+            <Icon name="copy" size={14} strokeWidth={2} />
+            Duplicate
+          </Link>
         )}
         {canManage && draft && mine && (
           <Link to={dash(`/promotions/${p.id}/edit`)} className={ACTION}>

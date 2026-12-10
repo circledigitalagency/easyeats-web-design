@@ -1,16 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Sheet } from "../../components/ui/Dialog";
 import { useStore } from "../../components/StoreContext";
 import Icon from "../../components/Icon";
 import PageHeader from "../../components/PageHeader";
 import { ordersApi } from "../orders/api";
-import Cancellations from "./Cancellations";
-import Heatmap from "./Heatmap";
-import Leaderboard from "./Leaderboard";
+import AnalyticsPanel, { type Section } from "./AnalyticsPanel";
 import KpiCard, { Trend, WarnChip } from "./KpiCard";
-import SalesTrend from "./SalesTrend";
-import TicketGauge from "./TicketGauge";
 import { RANGES, TICKET_TARGET, type Range } from "./data";
 import { rand } from "./format";
 import type { DashboardParams } from "./types";
@@ -36,6 +31,22 @@ function paramsFor(range: Range, custom: { start: string; end: string }, franchi
 	return { days: 7, ...base };
 }
 
+/** More cancellations than last period is the bad direction, so it is the one drawn as a warning. */
+function CancelTrend({ change }: { change?: number }) {
+	if (change === undefined || change === null || Number.isNaN(Number(change)) || Number(change) === 0) return null;
+	const n = Number(change);
+	const text = `${Math.abs(n).toFixed(1).replace(/\.0$/, "")}% vs prev. period`;
+	if (n > 0) return <WarnChip text={`Up ${text}`} />;
+	return <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-good">Down {text}</span>;
+}
+
+/** AMBER and RED from their endpoint, with GREEN shown as healthy. */
+function HealthChip({ health }: { health: string }) {
+	const h = health.toUpperCase();
+	const [text, cls] = h === "RED" ? ["Critical", "bg-st-declined-bg text-st-declined-fg"] : h === "AMBER" ? ["Watch", "bg-warn-tint text-warn-fg"] : ["Healthy", "bg-st-accepted-bg text-st-accepted-fg"];
+	return <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold normal-case tracking-normal ${cls}`}>{text}</span>;
+}
+
 export default function DashboardPage() {
 	const [range, setRange] = useState<Range>("Last 7 days");
 	const [custom, setCustom] = useState({ start: iso(daysAgo(13)), end: iso(new Date()) });
@@ -43,7 +54,26 @@ export default function DashboardPage() {
 	const params = useMemo(() => paramsFor(range, custom, store?.id), [range, custom, store?.id]);
 	const { data, loading, failed, updatedAt } = useDashboard(params);
 	const [waiting, setWaiting] = useState(0);
-	const [open, setOpen] = useState<'sales' | 'orders' | 'ticket' | 'cancelled' | null>(null);
+	const [open, setOpen] = useState<Section>("sales");
+	const [target, setTarget] = useState<number>(() => {
+		try {
+			return Number(localStorage.getItem("ee-ticket-target")) || TICKET_TARGET;
+		} catch {
+			return TICKET_TARGET;
+		}
+	});
+	const [editingTarget, setEditingTarget] = useState(false);
+	function saveTarget(n: number) {
+		if (n > 0) {
+			setTarget(n);
+			try {
+				localStorage.setItem("ee-ticket-target", String(n));
+			} catch {
+				/* the target just resets next visit */
+			}
+		}
+		setEditingTarget(false);
+	}
 
 	useEffect(() => {
 		if (!store?.id) return;
@@ -71,12 +101,12 @@ export default function DashboardPage() {
 			ordersData: data.orders,
 			ticketData: data.ticket,
 			cancelData: data.cancellations,
-			promoData: { promotions: [] },
+			promoData: data.promo,
 			franchises: stores.map((x) => ({ id: x.id, name: x.name, brandName: x.name })),
 			selectedStores: store ? [store.id] : [],
 			selectedDays: days,
 			customRange: params.startDate && params.endDate ? { start: params.startDate, end: params.endDate } : null,
-			ticketTarget: TICKET_TARGET,
+			ticketTarget: target,
 			selectedPromotion: null,
 			user: { name: user ? `${user.firstName} ${user.surname}`.trim() : undefined, email: user?.email, franchiseName: store?.name, storeName: store?.name },
 			effectiveRole: ({ owner: "STOREOWNER", manager: "STOREMANAGER", admin: "ADMINISTRATOR", sales: "STORESALES" } as Record<string, string>)[user?.role ?? ""] ?? "STOREOWNER",
@@ -87,7 +117,7 @@ export default function DashboardPage() {
 
 	const s = data.summary;
 	const avg = Number(s.ticketSize?.value ?? data.ticket.avgTicketSize ?? 0);
-	const pctOfTarget = Math.round((avg / TICKET_TARGET) * 100);
+	const pctOfTarget = Math.round((avg / target) * 100);
 	const cancelled = s.cancelledOrders;
 	const subtitle = range === "Custom" ? `${custom.start} to ${custom.end}` : range;
 
@@ -178,35 +208,74 @@ export default function DashboardPage() {
 
 				<section
 					aria-label="Key figures"
-					className="grid grid-cols-[repeat(auto-fit,minmax(230px,1fr))] gap-4"
+					className="grid grid-cols-[repeat(auto-fit,minmax(196px,1fr))] gap-4"
 				>
 					<KpiCard
 						label="Sales"
-						onOpen={() => setOpen('sales')}
+						selected={open === "sales"}
+						onSelect={() => setOpen("sales")}
 						value={rand(s.sales?.value)}
 						caption="Excl. delivery & platform fees"
 						accent="border-t-brand"
+						spark={(data.sales.dailyTrend ?? []).map((r) => r.sales)}
 						footer={<Trend change={s.sales?.change} />}
 					/>
 					<KpiCard
 						label="Order volume"
-						onOpen={() => setOpen('orders')}
+						selected={open === "orders"}
+						onSelect={() => setOpen("orders")}
 						value={Number(s.orderVolume?.value ?? 0).toLocaleString("en-ZA")}
 						caption="Orders in this period"
 						accent="border-t-st-accepted-accent"
+						spark={(data.orders.dailyVolume ?? []).map((r) => r.count)}
 						footer={<Trend change={s.orderVolume?.change} />}
 					/>
 					<KpiCard
-						label="Avg. ticket size"
-						onOpen={() => setOpen('ticket')}
+						label="Ticket size"
+						selected={open === "ticket"}
+						onSelect={() => setOpen("ticket")}
 						value={rand(avg)}
-						caption={`Target: R${TICKET_TARGET} · Incl. item tax`}
+						caption="Incl. item tax"
 						accent="border-t-[#C9852B]"
-						footer={avg > 0 && pctOfTarget < 100 ? <WarnChip text={`${pctOfTarget}% of target`} /> : <Trend change={s.ticketSize?.change} />}
+						sparkColour="#C9852B"
+						spark={(data.ticket.dailyTrend ?? []).map((r) => r.avg)}
+						extra={
+							<span className="flex flex-col gap-1.5" onClick={(e) => e.stopPropagation()}>
+								<span className="flex items-center justify-between gap-2 text-[13px] text-ink-muted">
+									{editingTarget ? (
+										<form
+											className="inline-flex items-center gap-1.5"
+											onSubmit={(e) => {
+												e.preventDefault();
+												saveTarget(Number(new FormData(e.currentTarget).get("target")));
+											}}
+										>
+											Target: R
+											<input name="target" type="number" min={1} defaultValue={target} autoFocus aria-label="Ticket size target in rand" className="w-20 rounded-lg border border-line-strong bg-white px-2 py-1 text-sm" />
+											<button type="submit" className="rounded-lg bg-brand px-2 py-1 text-xs font-bold text-brand-ink">Save</button>
+										</form>
+									) : (
+										<span className="inline-flex items-center gap-1.5">
+											Target: R{target}
+											<button type="button" aria-label="Change the ticket size target" onClick={() => setEditingTarget(true)} className="inline-flex bg-transparent p-0.5 text-ink-muted hover:text-ink">
+												<Icon name="edit" size={13} strokeWidth={2.2} />
+											</button>
+										</span>
+									)}
+									<span className="font-bold text-ink-soft">{avg > 0 ? `${pctOfTarget}%` : "—"}</span>
+								</span>
+								<span className="h-2 overflow-hidden rounded-full bg-line-soft">
+									<span className={`block h-2 rounded-full ${pctOfTarget >= 100 ? "bg-good" : "bg-st-incoming-accent"}`} style={{ width: `${Math.min(100, pctOfTarget || 0)}%` }} />
+								</span>
+							</span>
+						}
+						footer={<Trend change={s.ticketSize?.change} />}
 					/>
 					<KpiCard
 						label="Cancelled orders"
-						onOpen={() => setOpen('cancelled')}
+						selected={open === "cancelled"}
+						onSelect={() => setOpen("cancelled")}
+						badge={cancelled?.health ? <HealthChip health={String(cancelled.health)} /> : undefined}
 						value={
 							<>
 								{Number(cancelled?.count ?? 0)}{" "}
@@ -215,50 +284,36 @@ export default function DashboardPage() {
 						}
 						caption="Of total orders this period"
 						accent="border-t-st-declined-accent"
-						footer={cancelled?.health ? <WarnChip text={String(cancelled.health).charAt(0) + String(cancelled.health).slice(1).toLowerCase()} /> : null}
+						sparkColour="#D0342C"
+						spark={(data.cancellations.rateTrend ?? []).map((r) => r.rate)}
+						footer={<CancelTrend change={cancelled?.change} />}
+					/>
+					<KpiCard
+						label="Promo ROI"
+						selected={open === "promo"}
+						onSelect={() => setOpen("promo")}
+						badge={
+							<span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold normal-case tracking-normal ${Number(data.promo.overallRoi ?? 0) < 0 ? "bg-st-declined-bg text-st-declined-fg" : (data.promo.promotions?.length ?? 0) > 0 ? "bg-st-accepted-bg text-st-accepted-fg" : "bg-st-completed-bg text-st-completed-fg"}`}>
+								{Number(data.promo.overallRoi ?? 0) < 0 ? "Review" : (data.promo.promotions?.length ?? 0) > 0 ? "Active" : "No data"}
+							</span>
+						}
+						value={data.promo.promotions?.length ? `${Math.round(Number(data.promo.overallRoi ?? 0))}%` : "—"}
+						caption={`Rev: ${rand(data.promo.totalRevenue)}`}
+						accent="border-t-[#8B5CF6]"
 					/>
 				</section>
 
-				<section
-					aria-label="Trends"
-					className="grid grid-cols-1 gap-4 xl:grid-cols-[2fr_1fr_1fr]"
-				>
-					<SalesTrend data={data.sales} subtitle={subtitle} />
-					<TicketGauge average={avg} />
-					<Cancellations data={data.cancellations} />
-				</section>
-
-				{stores.length > 1 && <Leaderboard stores={stores} params={{ ...params, franchiseId: undefined }} subtitle={subtitle} />}
-
-				<Heatmap grid={data.orders.heatmap} subtitle={subtitle} />
-			</div>
-			{open && (
-				<Sheet
-					title={{ sales: 'Sales analytics', orders: 'Order volume analytics', ticket: 'Average ticket analytics', cancelled: 'Cancelled orders analytics' }[open]}
-					onClose={() => setOpen(null)}
-					footer={
-						<>
-							<span className="flex-1" />
-							<Link to={dash(`/reports?tab=${open === 'sales' || open === 'ticket' ? 'rev' : 'ful'}`)} className="inline-flex min-h-[44px] items-center rounded-xl border border-[#D9D1C5] bg-white px-5 text-sm font-bold hover:bg-page">
-								Open full reports
-							</Link>
-						</>
-					}
-				>
-					<p className="m-0 mb-4 text-sm text-ink-muted">{subtitle}</p>
-					<div className="flex flex-col gap-4">
-						{open === 'sales' && (
-							<>
-								<SalesTrend data={data.sales} subtitle={subtitle} />
-								{stores.length > 1 && <Leaderboard stores={stores} params={{ ...params, franchiseId: undefined }} subtitle={subtitle} />}
-							</>
-						)}
-						{open === 'orders' && <Heatmap grid={data.orders.heatmap} subtitle={subtitle} />}
-						{open === 'ticket' && <TicketGauge average={avg} />}
-						{open === 'cancelled' && <Cancellations data={data.cancellations} />}
-					</div>
-				</Sheet>
-			)}
+				<AnalyticsPanel
+					section={open}
+					data={data}
+					subtitle={subtitle}
+					avg={avg}
+					target={target}
+					totalOrders={Number(s.orderVolume?.value ?? 0)}
+					stores={stores}
+					params={params}
+				/>
+				</div>
 		</>
 	);
 }

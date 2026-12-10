@@ -55,6 +55,7 @@ export const promotionsNeeds: Needs<PromotionsApi> = {
   update: { method: 'PUT', path: '/api/promotions/{id}', purpose: 'Edit a promotion. Send the version and answer 409 if it changed.', existing: 'PUT /api/promotions/{id}' },
   deactivate: { method: 'DELETE', path: '/api/promotions/{id}', purpose: 'Deactivate a promotion.', existing: 'DELETE /api/promotions/{id}' },
   analytics: { method: 'GET', path: '/api/promotions/{id}/analytics', purpose: 'Redemptions, revenue and ROI for one promotion. Their /api/promotions/analytics/* calls cover the whole account, not one promotion.' },
+  overview: { method: 'GET', path: '/api/promotions/analytics/overview', purpose: 'The Analytics tab: totals, redemptions over time, performance by type, redemptions by segment and the top 5 by ROI.', existing: 'GET /api/promotions/analytics/overview, /redemptions, /performance-by-type, /segments and /top-roi', change: 'These cover the whole account. Add a franchiseId query so they can be limited to the store chosen in the portal.' },
   downloadCodes: { method: 'GET', path: '/api/promotions/{id}/codes', purpose: 'The promo codes for one promotion.' },
 };
 
@@ -164,6 +165,7 @@ export const dashboardNeeds: Needs<DashboardApi> = {
   orders: { method: 'GET', path: '/api/dashboard/orders', purpose: 'Live orders, top items and busy hours.', existing: 'GET /api/dashboard/orders' },
   ticketSize: { method: 'GET', path: '/api/dashboard/ticket-size', purpose: 'Average ticket against target.', existing: 'GET /api/dashboard/ticket-size' },
   cancellations: { method: 'GET', path: '/api/dashboard/cancellations', purpose: 'Cancellations by customer and restaurant, with the rate trend.', existing: 'GET /api/dashboard/cancellations' },
+  promotions: { method: 'GET', path: '/api/dashboard/promotions', purpose: 'Return on promotions: overall ROI, ad spend, revenue and one row per promotion.', existing: 'GET /api/dashboard/promotions' },
 };
 
 export const enquiriesNeeds: Needs<EnquiriesApi> = {

@@ -4,8 +4,8 @@ import { TICKET_TARGET } from './data';
 const R = 74;
 const C = 2 * Math.PI * R;
 
-export default function TicketGauge({ average }: { average: number }) {
-  const TICKET = { average: Math.round(average), target: TICKET_TARGET };
+export default function TicketGauge({ average, target = TICKET_TARGET }: { average: number; target?: number }) {
+  const TICKET = { average: Math.round(average), target };
   const pct = Math.min(TICKET.average / TICKET.target, 1);
   return (
     <Card className="flex min-w-0 flex-col">

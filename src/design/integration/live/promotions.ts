@@ -128,8 +128,34 @@ const fail = (e: unknown): never => {
 const list = (storeId: string): Promise<Promotion[]> =>
   api.get('/api/promotions').then((r) => (Array.isArray(r.data) ? (r.data as ApiPromotion[]).filter((p) => !storeOf(p) || storeOf(p) === String(storeId)).map((p) => toPromotion(p, storeId)) : []));
 
+const TYPE_LABEL: Record<string, string> = { PERCENTAGE: 'Percentage', HAPPY_HOUR: 'Happy Hour', COUPON_CODE: 'Coupon', COUPON_CODE_PERCENTAGE: 'Coupon', BUY_X_GET_Y: 'Buy X Get Y' };
+const SEGMENT_LABEL: Record<string, string> = { ALL: 'All customers', FIRST_TIME: 'First-time buyers', LOYAL: 'Loyal customers', VIP: 'VIP' };
+const nice = (map: Record<string, string>, v: unknown) => map[String(v ?? '').toUpperCase()] ?? String(v ?? '');
+const arr = <T,>(x: unknown): T[] => (Array.isArray(x) ? (x as T[]) : []);
+
 export const live: Partial<PromotionsApi> = {
   list,
+  async overview(storeId) {
+    const params = { franchiseId: storeId };
+    const [o, r, t, s, top] = await Promise.all(
+      ['overview', 'redemptions', 'performance-by-type', 'segments', 'top-roi'].map((k) => api.get(`/api/promotions/analytics/${k}`, { params }).then((x) => x.data)),
+    );
+    const n = (v: unknown) => Number(v ?? 0);
+    return {
+      activePromotions: n(o?.activePromotions),
+      totalPromotions: n(o?.totalPromotions),
+      monthlyRedemptions: n(o?.monthlyRedemptions),
+      redemptionGrowth: n(o?.redemptionGrowth),
+      revenueImpact: n(o?.revenueImpact),
+      revenueGrowth: n(o?.revenueGrowth),
+      averageRoi: n(o?.averageRoi),
+      roiGrowth: n(o?.roiGrowth),
+      redemptions: arr<{ date: string; redemptions: number }>(r),
+      byType: arr<{ type: string; redemptions: number }>(t).map((x) => ({ type: nice(TYPE_LABEL, x.type), redemptions: n(x.redemptions) })),
+      segments: arr<{ name: string; value: number; redemptions?: number }>(s).map((x) => ({ name: nice(SEGMENT_LABEL, x.name), value: n(x.value), redemptions: n(x.redemptions) })),
+      topRoi: arr<Record<string, unknown>>(top).map((x) => ({ name: String(x.title ?? x.name ?? ''), type: nice(TYPE_LABEL, x.type), status: String(x.status ?? ''), roi: n(x.roi), revenue: n(x.revenue), redemptions: n(x.redemptions) })),
+    };
+  },
   async menuTargets(storeId) {
     const res = await api.get(`/api/franchises/${storeId}/menus`);
     const items = (Array.isArray(res.data) ? res.data : (res.data?.menus ?? [])) as Record<string, unknown>[];
@@ -139,7 +165,14 @@ export const live: Partial<PromotionsApi> = {
   async menuItems(storeId) {
     const res = await api.get(`/api/franchises/${storeId}/menus`);
     const items = (Array.isArray(res.data) ? res.data : (res.data?.menus ?? [])) as Record<string, unknown>[];
-    return [...new Set(items.map((m) => String(m.itemName ?? m.item_name ?? m.name ?? '')).filter(Boolean))];
+    const seen = new Set<string>();
+    return items
+      .map((m) => ({
+        name: String(m.itemName ?? m.item_name ?? m.name ?? ''),
+        category: String(m.categoryName ?? m.category_name ?? (m.category as { categoryName?: string; name?: string } | undefined)?.categoryName ?? (m.category as { name?: string } | undefined)?.name ?? m.category ?? 'Other'),
+        price: Number(m.price ?? m.basePrice ?? m.itemPrice ?? 0),
+      }))
+      .filter((m) => m.name && !seen.has(m.name) && !!seen.add(m.name));
   },
   async create(storeId, actor, input) {
     try {

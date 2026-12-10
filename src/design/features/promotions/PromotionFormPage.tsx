@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import PageHeader from '../../components/PageHeader';
 import { useStore } from '../../components/StoreContext';
 import Notice from '../../components/ui/Notice';
 import TextField from '../../components/ui/TextField';
 import { promotionsApi } from './api';
 import { addDays, statusFor, todayISO } from './dates';
+import AppliesPicker from './AppliesPicker';
 import PromoPreview from './PromoPreview';
 import PromoPicture, { TYPE_PRESET } from './presets';
 import { canChange, useActor } from './PromotionsPage';
 import Switch from '../../components/ui/Switch';
-import { APPLIES_TO, APPLIES_TO_LABEL, AUDIENCE_HELP, AUDIENCE_LABEL, AUDIENCES, type AppliesTo, REPEATS, type Repeat, DAY_LABELS, DESCRIPTION_MAX, NAME_MAX, PROMO_TYPES, PromotionError, WHOLE_MENU, type Audience, type CouponMode, type PromoImage, type PromoType, type Promotion, type PromotionInput } from './types';
+import { AUDIENCE_HELP, AUDIENCE_LABEL, AUDIENCES, type AppliesTo, REPEATS, type Repeat, DAY_LABELS, DESCRIPTION_MAX, NAME_MAX, PROMO_TYPES, PromotionError, WHOLE_MENU, type Audience, type CouponMode, type MenuPick, type PromoImage, type PromoType, type Promotion, type PromotionInput } from './types';
 import { useMenuItems, useMenuTargets, usePromotions } from './usePromotions';
 import { validatePromotion, type Errors } from './validate';
 import { dash } from '../../integration/routes';
@@ -53,6 +54,13 @@ const blank = (): Draft => {
   return { type: 'Percentage', name: '', description: '', pct: '10', minSpend: '0', buyX: '2', getY: '1', couponMode: 'shareable', code: '', limit: '200', days: [true, true, true, true, true, false, false], from: '12:00', until: '14:00', items: [WHOLE_MENU], appliesTo: 'all', start: t, end: addDays(t, 30), audience: 'All customers', recurring: false, repeat: 'weekly', showOnWhatsApp: true, image: TYPE_PRESET.Percentage };
 };
 const fromPromo = (p: Promotion): Draft => ({ ...p, description: p.description ?? '', pct: String(p.pct), minSpend: String(p.minSpend), buyX: String(p.buyX), getY: String(p.getY), limit: String(p.limit), days: [...p.days], items: [...p.items] });
+/** A copy of a promotion: same settings, new dates from today, and no coupon code (codes must be unique). */
+const copyOf = (p: Promotion): Draft => {
+  const t = todayISO();
+  const days = Math.max(1, Math.round((+new Date(p.end) - +new Date(p.start)) / 86_400_000));
+  const d = { ...fromPromo(p), name: `${p.name} copy`.slice(0, NAME_MAX), code: '', start: t, end: addDays(t, days) } as Record<string, unknown>;
+  return Object.fromEntries(Object.keys(blank()).map((k) => [k, d[k]])) as unknown as Draft;
+};
 const num = (s: string) => (s.trim() === '' ? NaN : Number(s));
 const toInput = (d: Draft): PromotionInput => ({ ...d, name: d.name.trim(), description: d.description.trim(), pct: num(d.pct), minSpend: num(d.minSpend), buyX: num(d.buyX), getY: num(d.getY), limit: num(d.limit) });
 
@@ -69,7 +77,9 @@ export default function PromotionFormPage() {
   const targets = useMenuTargets(store.id);
   const itemNames = useMenuItems(store.id);
 
+  const [params] = useSearchParams();
   const original = editing ? data?.find((p) => p.id === id) : undefined;
+  const source = !editing && params.get('from') ? data?.find((p) => p.id === params.get('from')) : undefined;
   const title = editing ? 'Edit promotion' : 'Create promotion';
 
   return (
@@ -87,7 +97,7 @@ export default function PromotionFormPage() {
         ) : original && (original.status === 'Expired' || original.status === 'Deactivated') ? (
           <Notice tone="warn">{original.status === 'Expired' ? 'Expired promotions are locked.' : 'Deactivated promotions cannot be changed.'} Create a new promotion instead.</Notice>
         ) : (
-          <Form key={original?.id ?? 'new'} original={original} targets={targets} itemNames={itemNames} storeId={store.id} storeName={store.name} onDone={(m) => navigate(dash('/promotions'), { state: { toast: m } })} onCancel={() => navigate(dash('/promotions'))} />
+          <Form key={original?.id ?? source?.id ?? 'new'} original={original} source={source} targets={targets} itemNames={itemNames} storeId={store.id} storeName={store.name} onDone={(m) => navigate(dash('/promotions'), { state: { toast: m } })} onCancel={() => navigate(dash('/promotions'))} />
         )}
       </div>
     </>
@@ -96,17 +106,19 @@ export default function PromotionFormPage() {
 
 interface FormProps {
   original?: Promotion;
+  /** Set when this form starts as a copy of another promotion. */
+  source?: Promotion;
   targets: string[];
-  itemNames: string[];
+  itemNames: MenuPick[];
   storeId: string;
   storeName: string;
   onDone: (message: string) => void;
   onCancel: () => void;
 }
 
-function Form({ original, targets, itemNames, storeId, storeName, onDone, onCancel }: FormProps) {
+function Form({ original, source, targets, itemNames, storeId, storeName, onDone, onCancel }: FormProps) {
   const actor = useActor();
-  const [d, setD] = useState<Draft>(() => (original ? fromPromo(original) : blank()));
+  const [d, setD] = useState<Draft>(() => (original ? fromPromo(original) : source ? copyOf(source) : blank()));
   const [tried, setTried] = useState(false);
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -275,34 +287,7 @@ function Form({ original, targets, itemNames, storeId, storeName, onDone, onCanc
           <h2 id="s3" className={H2}>
             3. Where and when
           </h2>
-          <fieldset className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0">
-            <legend className="mb-1 p-0 text-sm font-semibold">Applies to</legend>
-            <div role="radiogroup" aria-label="Applies to" className="grid gap-2 sm:grid-cols-3">
-              {APPLIES_TO.map((a) => {
-                const on = d.appliesTo === a;
-                return (
-                  <button key={a} type="button" role="radio" aria-checked={on} onClick={() => chooseApplies(a)} className={`flex min-h-[64px] flex-col items-start gap-0.5 rounded-xl border p-3 text-left ${on ? 'border-brand bg-brand-tint' : 'border-line bg-white hover:bg-page'}`}>
-                    <span className="text-sm font-bold">{APPLIES_TO_LABEL[a].label}</span>
-                    <span className="text-[13px] text-ink-muted">{APPLIES_TO_LABEL[a].help}</span>
-                  </button>
-                );
-              })}
-            </div>
-            {d.appliesTo !== 'all' && (
-              <div className="flex flex-wrap gap-2 pt-1">
-                {(d.appliesTo === 'categories' ? targets : itemNames).map((t) => {
-                  const on = d.items.includes(t);
-                  return (
-                    <button key={t} type="button" aria-pressed={on} onClick={() => toggleItem(t)} className={`min-h-[44px] rounded-full border px-4 text-sm font-semibold ${on ? 'border-brand bg-brand-tint text-st-incoming-fg' : 'border-[#D9D1C5] bg-white'}`}>
-                      {t}
-                    </button>
-                  );
-                })}
-                {(d.appliesTo === 'categories' ? targets : itemNames).length === 0 && <span className="text-sm text-ink-muted">Nothing on the menu yet. Add items to your menu first.</span>}
-              </div>
-            )}
-            {e('items') && <span role="alert" className="text-[13px] font-medium text-bad">{errors.items}</span>}
-          </fieldset>
+          <AppliesPicker value={d.appliesTo} picked={d.items} categories={targets} items={itemNames} onMode={chooseApplies} onToggle={toggleItem} error={e('items')} />
           <div className="grid gap-3 sm:grid-cols-2">
             <TextField label="Starts" type="date" value={d.start} onChange={(v) => set({ start: v })} error={e('start')} disabled={startLocked} />
             <TextField label="Ends" type="date" value={d.end} onChange={(v) => set({ end: v })} error={e('end')} />
