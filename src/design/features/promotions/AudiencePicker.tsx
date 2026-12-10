@@ -47,26 +47,8 @@ export default function AudiencePicker({ storeId, audience, custom, onChange, er
         <fieldset className="m-0 flex min-w-0 flex-col gap-4 rounded-2xl border border-line bg-page/60 p-4">
           <legend className="sr-only">Custom group rules</legend>
           <div className="grid gap-3 sm:grid-cols-3">
-            <label htmlFor={`${id}-s`} className="flex flex-col gap-1.5 text-sm font-semibold">
-              Total spend
-              <select id={`${id}-s`} value={group.minSpend} onChange={(e) => set({ minSpend: Number(e.target.value) })} className={SELECT}>
-                {SPEND_STEPS.map((v) => (
-                  <option key={v} value={v}>
-                    {v ? `Over R${v.toLocaleString('en-ZA')}` : 'Any amount'}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label htmlFor={`${id}-o`} className="flex flex-col gap-1.5 text-sm font-semibold">
-              Orders with you
-              <select id={`${id}-o`} value={group.minOrders} onChange={(e) => set({ minOrders: Number(e.target.value) })} className={SELECT}>
-                {ORDER_STEPS.map((v) => (
-                  <option key={v} value={v}>
-                    {v ? `${v} or more` : 'Any number'}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <StepField id={`${id}-s`} label="Total spend" value={group.minSpend} steps={SPEND_STEPS} none="Any amount" fmt={(v) => `Over R${v.toLocaleString('en-ZA')}`} prefix="R" unit="Over" onChange={(v) => set({ minSpend: v })} />
+            <StepField id={`${id}-o`} label="Orders with you" value={group.minOrders} steps={ORDER_STEPS} none="Any number" fmt={(v) => `${v} or more`} unit="At least" onChange={(v) => set({ minOrders: v })} />
             <label htmlFor={`${id}-r`} className="flex flex-col gap-1.5 text-sm font-semibold">
               Last order
               <select id={`${id}-r`} value={group.recency} onChange={(e) => set({ recency: e.target.value as CustomGroup['recency'] })} className={SELECT}>
@@ -92,6 +74,31 @@ export default function AudiencePicker({ storeId, audience, custom, onChange, er
         <span role="alert" className="text-[13px] font-medium text-bad">
           {error}
         </span>
+      )}
+    </div>
+  );
+}
+
+/** A dropdown of ready-made steps with a "Custom amount" choice that reveals a number box. */
+function StepField({ id, label, value, steps, none, fmt, prefix, unit, onChange }: { id: string; label: string; value: number; steps: readonly number[]; none: string; fmt: (v: number) => string; prefix?: string; unit: string; onChange: (v: number) => void }) {
+  const [custom, setCustom] = useState(() => !steps.includes(value));
+  return (
+    <div className="flex flex-col gap-1.5 text-sm font-semibold">
+      <label htmlFor={id}>{label}</label>
+      <select id={id} value={custom ? 'custom' : String(value)} onChange={(e) => (e.target.value === 'custom' ? (setCustom(true), onChange(steps.includes(value) ? 0 : value)) : (setCustom(false), onChange(Number(e.target.value))))} className={SELECT}>
+        {steps.map((v) => (
+          <option key={v} value={v}>
+            {v ? fmt(v) : none}
+          </option>
+        ))}
+        <option value="custom">Custom amount…</option>
+      </select>
+      {custom && (
+        <label className="flex min-h-[50px] items-center gap-2 rounded-xl border border-line-strong bg-white px-3.5 font-normal">
+          <span className="text-ink-muted">{unit}</span>
+          {prefix && <span className="text-ink-muted">{prefix}</span>}
+          <input type="number" inputMode="numeric" min={1} step={1} value={value || ''} onChange={(e) => onChange(Math.max(0, Math.floor(Number(e.target.value) || 0)))} aria-label={`${label}, custom amount`} placeholder="0" className="min-w-0 flex-1 bg-transparent text-base outline-hidden" />
+        </label>
       )}
     </div>
   );
