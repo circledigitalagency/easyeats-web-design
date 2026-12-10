@@ -17,7 +17,7 @@ export default function DesignShell({ children }: { children: ReactNode }) {
   return (
     <DesignProviders>
       <div className="ee-design flex min-h-screen flex-col md:flex-row md:items-stretch">
-        <aside className="w-full flex-none bg-side md:w-[264px]">
+        <aside className="w-full flex-none bg-side md:sticky md:top-0 md:h-screen md:w-[264px] md:self-start">
           <Sidebar />
         </aside>
         <div className="min-w-0 flex-1">{children}</div>

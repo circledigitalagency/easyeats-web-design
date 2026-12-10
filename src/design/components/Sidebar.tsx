@@ -20,7 +20,7 @@ export default function Sidebar() {
   const initials = user ? `${user.firstName.charAt(0)}${user.surname.charAt(0)}` : '';
 
   return (
-    <div className="flex min-h-full flex-col bg-side text-side-text">
+    <div className="flex min-h-full flex-col bg-side text-side-text md:h-full md:min-h-0">
       <div className="flex flex-col gap-1.5 px-5 pb-5 pt-7">
         <span className="font-display text-[26px] font-extrabold tracking-tight text-white">
           Easy<span className="text-brand">Eats</span>
@@ -82,7 +82,7 @@ export default function Sidebar() {
         )}
       </div>
 
-      <nav aria-label="Portal" className="flex flex-1 flex-col gap-5 px-3 py-4">
+      <nav aria-label="Portal" className="flex flex-1 flex-col gap-5 px-3 py-4 md:min-h-0 md:overflow-y-auto">
         {groups.map((g) => (
           <div key={g.label} className="flex flex-col gap-1">
             <span className="px-3 pb-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-side-label">
