@@ -10,8 +10,8 @@ import PromoPreview from './PromoPreview';
 import PromoPicture, { TYPE_PRESET } from './presets';
 import { canChange, useActor } from './PromotionsPage';
 import Switch from '../../components/ui/Switch';
-import { AUDIENCE_LABEL, AUDIENCES, REPEATS, type Repeat, DAY_LABELS, DESCRIPTION_MAX, NAME_MAX, PROMO_TYPES, PromotionError, WHOLE_MENU, type Audience, type CouponMode, type PromoImage, type PromoType, type Promotion, type PromotionInput } from './types';
-import { useMenuTargets, usePromotions } from './usePromotions';
+import { APPLIES_TO, APPLIES_TO_LABEL, AUDIENCE_HELP, AUDIENCE_LABEL, AUDIENCES, type AppliesTo, REPEATS, type Repeat, DAY_LABELS, DESCRIPTION_MAX, NAME_MAX, PROMO_TYPES, PromotionError, WHOLE_MENU, type Audience, type CouponMode, type PromoImage, type PromoType, type Promotion, type PromotionInput } from './types';
+import { useMenuItems, useMenuTargets, usePromotions } from './usePromotions';
 import { validatePromotion, type Errors } from './validate';
 import { dash } from '../../integration/routes';
 
@@ -38,6 +38,7 @@ interface Draft {
   from: string;
   until: string;
   items: string[];
+  appliesTo: AppliesTo;
   start: string;
   end: string;
   audience: Audience;
@@ -49,7 +50,7 @@ interface Draft {
 
 const blank = (): Draft => {
   const t = todayISO();
-  return { type: 'Percentage', name: '', description: '', pct: '10', minSpend: '0', buyX: '2', getY: '1', couponMode: 'shareable', code: '', limit: '200', days: [true, true, true, true, true, false, false], from: '12:00', until: '14:00', items: [], start: t, end: addDays(t, 30), audience: 'All customers', recurring: false, repeat: 'weekly', showOnWhatsApp: true, image: TYPE_PRESET.Percentage };
+  return { type: 'Percentage', name: '', description: '', pct: '10', minSpend: '0', buyX: '2', getY: '1', couponMode: 'shareable', code: '', limit: '200', days: [true, true, true, true, true, false, false], from: '12:00', until: '14:00', items: [WHOLE_MENU], appliesTo: 'all', start: t, end: addDays(t, 30), audience: 'All customers', recurring: false, repeat: 'weekly', showOnWhatsApp: true, image: TYPE_PRESET.Percentage };
 };
 const fromPromo = (p: Promotion): Draft => ({ ...p, description: p.description ?? '', pct: String(p.pct), minSpend: String(p.minSpend), buyX: String(p.buyX), getY: String(p.getY), limit: String(p.limit), days: [...p.days], items: [...p.items] });
 const num = (s: string) => (s.trim() === '' ? NaN : Number(s));
@@ -66,6 +67,7 @@ export default function PromotionFormPage() {
   const navigate = useNavigate();
   const { data, error } = usePromotions(store.id);
   const targets = useMenuTargets(store.id);
+  const itemNames = useMenuItems(store.id);
 
   const original = editing ? data?.find((p) => p.id === id) : undefined;
   const title = editing ? 'Edit promotion' : 'Create promotion';
@@ -76,7 +78,7 @@ export default function PromotionFormPage() {
       <div className="px-4 py-6 sm:px-8">
         {error ? (
           <Notice>{error}</Notice>
-        ) : !data || !targets ? (
+        ) : !data || !targets || !itemNames ? (
           <p className="py-16 text-center text-sm text-ink-muted">Loading…</p>
         ) : editing && !original ? (
           <Notice>We could not find that promotion at this franchise.</Notice>
@@ -85,7 +87,7 @@ export default function PromotionFormPage() {
         ) : original && (original.status === 'Expired' || original.status === 'Deactivated') ? (
           <Notice tone="warn">{original.status === 'Expired' ? 'Expired promotions are locked.' : 'Deactivated promotions cannot be changed.'} Create a new promotion instead.</Notice>
         ) : (
-          <Form key={original?.id ?? 'new'} original={original} targets={targets} storeId={store.id} storeName={store.name} onDone={(m) => navigate(dash('/promotions'), { state: { toast: m } })} onCancel={() => navigate(dash('/promotions'))} />
+          <Form key={original?.id ?? 'new'} original={original} targets={targets} itemNames={itemNames} storeId={store.id} storeName={store.name} onDone={(m) => navigate(dash('/promotions'), { state: { toast: m } })} onCancel={() => navigate(dash('/promotions'))} />
         )}
       </div>
     </>
@@ -95,13 +97,14 @@ export default function PromotionFormPage() {
 interface FormProps {
   original?: Promotion;
   targets: string[];
+  itemNames: string[];
   storeId: string;
   storeName: string;
   onDone: (message: string) => void;
   onCancel: () => void;
 }
 
-function Form({ original, targets, storeId, storeName, onDone, onCancel }: FormProps) {
+function Form({ original, targets, itemNames, storeId, storeName, onDone, onCancel }: FormProps) {
   const actor = useActor();
   const [d, setD] = useState<Draft>(() => (original ? fromPromo(original) : blank()));
   const [tried, setTried] = useState(false);
@@ -130,19 +133,20 @@ function Form({ original, targets, storeId, storeName, onDone, onCancel }: FormP
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
 
-  const toggleItem = (item: string) =>
-    set({ items: item === WHOLE_MENU ? (d.items.includes(WHOLE_MENU) ? [] : [WHOLE_MENU]) : d.items.includes(item) ? d.items.filter((i) => i !== item) : [...d.items.filter((i) => i !== WHOLE_MENU), item] });
+  const toggleItem = (item: string) => set({ items: d.items.includes(item) ? d.items.filter((i) => i !== item) : [...d.items, item] });
+  const chooseApplies = (a: AppliesTo) => set({ appliesTo: a, items: a === 'all' ? [WHOLE_MENU] : [] });
 
 
-  async function save() {
+  async function save(asDraft = false) {
     setTried(true);
-    if (Object.keys(errors).length) return;
+    const sending: PromotionInput = { ...input, draft: asDraft };
+    if (Object.keys({ ...validatePromotion(sending, { startLocked }), ...serverErrors }).length) return;
     setSaving(true);
     setProblem(null);
     try {
-      const saved = original ? await promotionsApi.update(storeId, actor, original.id, original.version, input) : await promotionsApi.create(storeId, actor, input);
+      const saved = original ? await promotionsApi.update(storeId, actor, original.id, original.version, sending) : await promotionsApi.create(storeId, actor, sending);
       setDirty(false);
-      onDone(statusFor(saved) === 'Scheduled' ? 'Promotion saved. It goes live at the start date you set.' : 'Promotion saved and live.');
+      onDone(asDraft ? 'Saved as a draft. It is not live yet. Open it from the Draft tab to finish and publish it.' : statusFor(saved) === 'Scheduled' ? 'Promotion saved. It goes live at the start date you set.' : 'Promotion saved and live.');
     } catch (err) {
       const code = err instanceof PromotionError ? err.code : 'failed';
       if (code === 'duplicate_code') setServerErrors({ code: 'That code is already used at this franchise. Choose another.' });
@@ -272,17 +276,31 @@ function Form({ original, targets, storeId, storeName, onDone, onCancel }: FormP
             3. Where and when
           </h2>
           <fieldset className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0">
-            <legend className="mb-1 p-0 text-sm font-semibold">Menu items it applies to</legend>
-            <div className="flex flex-wrap gap-2">
-              {[WHOLE_MENU, ...targets].map((t) => {
-                const on = d.items.includes(t);
+            <legend className="mb-1 p-0 text-sm font-semibold">Applies to</legend>
+            <div role="radiogroup" aria-label="Applies to" className="grid gap-2 sm:grid-cols-3">
+              {APPLIES_TO.map((a) => {
+                const on = d.appliesTo === a;
                 return (
-                  <button key={t} type="button" aria-pressed={on} onClick={() => toggleItem(t)} className={`min-h-[44px] rounded-full border px-4 text-sm font-semibold ${on ? 'border-brand bg-brand-tint text-st-incoming-fg' : 'border-[#D9D1C5] bg-white'}`}>
-                    {t}
+                  <button key={a} type="button" role="radio" aria-checked={on} onClick={() => chooseApplies(a)} className={`flex min-h-[64px] flex-col items-start gap-0.5 rounded-xl border p-3 text-left ${on ? 'border-brand bg-brand-tint' : 'border-line bg-white hover:bg-page'}`}>
+                    <span className="text-sm font-bold">{APPLIES_TO_LABEL[a].label}</span>
+                    <span className="text-[13px] text-ink-muted">{APPLIES_TO_LABEL[a].help}</span>
                   </button>
                 );
               })}
             </div>
+            {d.appliesTo !== 'all' && (
+              <div className="flex flex-wrap gap-2 pt-1">
+                {(d.appliesTo === 'categories' ? targets : itemNames).map((t) => {
+                  const on = d.items.includes(t);
+                  return (
+                    <button key={t} type="button" aria-pressed={on} onClick={() => toggleItem(t)} className={`min-h-[44px] rounded-full border px-4 text-sm font-semibold ${on ? 'border-brand bg-brand-tint text-st-incoming-fg' : 'border-[#D9D1C5] bg-white'}`}>
+                      {t}
+                    </button>
+                  );
+                })}
+                {(d.appliesTo === 'categories' ? targets : itemNames).length === 0 && <span className="text-sm text-ink-muted">Nothing on the menu yet. Add items to your menu first.</span>}
+              </div>
+            )}
             {e('items') && <span role="alert" className="text-[13px] font-medium text-bad">{errors.items}</span>}
           </fieldset>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -299,6 +317,7 @@ function Form({ original, targets, storeId, storeName, onDone, onCancel }: FormP
                 </option>
               ))}
             </select>
+            <span className="text-[13px] font-normal text-ink-muted">{AUDIENCE_HELP[d.audience]}</span>
           </label>
           <div className="flex flex-col border-t border-line">
             <div className="flex items-center justify-between gap-4 py-4">
@@ -338,8 +357,13 @@ function Form({ original, targets, storeId, storeName, onDone, onCancel }: FormP
           <button type="button" onClick={onCancel} disabled={saving} className={`${BTN} min-h-[48px] border border-[#D9D1C5] bg-white px-6 hover:bg-page`}>
             Cancel
           </button>
-          <button type="button" onClick={save} disabled={saving} className={`${BTN} min-h-[48px] bg-brand px-6 text-brand-ink hover:bg-[#D9731A] disabled:bg-[#E4E0DA] disabled:text-[#8A8178]`}>
-            {saving ? 'Saving…' : 'Save promotion'}
+          {(!original || original.status === 'Draft') && (
+            <button type="button" onClick={() => save(true)} disabled={saving} className={`${BTN} min-h-[48px] border border-brand bg-white px-6 text-brand-deep hover:bg-brand-tint`}>
+              Save as draft
+            </button>
+          )}
+          <button type="button" onClick={() => save(false)} disabled={saving} className={`${BTN} min-h-[48px] bg-brand px-6 text-brand-ink hover:bg-[#D9731A] disabled:bg-[#E4E0DA] disabled:text-[#8A8178]`}>
+            {saving ? 'Saving…' : original?.status === 'Draft' ? 'Publish promotion' : 'Save promotion'}
           </button>
           <Link to={dash("/promotions")} className="ml-auto self-center text-sm font-semibold text-ink-soft hover:underline">
             Back to promotions

@@ -37,6 +37,7 @@ export const previewUntil = (p: Pick<PromotionInput, 'end'>) => (p.end ? `Until 
 export const STATUS_STYLE: Record<PromoStatus, { accent: string; chip: string }> = {
   Active: { accent: '#3E9B4F', chip: 'bg-st-accepted-bg text-st-accepted-fg' },
   Scheduled: { accent: '#3B82F6', chip: 'bg-st-ready-bg text-st-ready-fg' },
+  Draft: { accent: '#8B5CF6', chip: 'bg-[#EDE5FD] text-[#5B21B6]' },
   Expired: { accent: '#B8B0A5', chip: 'bg-st-completed-bg text-st-completed-fg' },
   Deactivated: { accent: '#D0342C', chip: 'bg-bad-tint text-st-declined-fg' },
 };

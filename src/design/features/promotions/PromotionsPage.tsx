@@ -240,6 +240,7 @@ function Row({ p, actor, canManage, onAnalytics, onDeactivate, onCodes }: { p: P
   const s = STATUS_STYLE[p.status];
   const mine = canChange(actor, p);
   const live = p.status === 'Active' || p.status === 'Scheduled';
+  const draft = p.status === 'Draft';
   return (
     <li className={`flex flex-col gap-3 border-t border-line-soft py-4 pl-5 pr-5 first:border-t-0 md:flex-row md:items-center ${p.status === 'Expired' ? 'bg-[#FBF9F6]' : ''}`} style={{ boxShadow: `inset 4px 0 0 ${s.accent}` }}>
       <PromoPicture image={p.image ?? TYPE_PRESET[p.type]} className="hidden h-14 w-14 flex-none md:block" />
@@ -255,9 +256,11 @@ function Row({ p, actor, canManage, onAnalytics, onDeactivate, onCodes }: { p: P
         <span className="text-xs text-ink-muted">{tags(p).join(' · ')}</span>
       </div>
       <div className="flex flex-wrap gap-1.5 md:justify-end">
-        <button type="button" onClick={onAnalytics} className={ACTION}>
-          Analytics
-        </button>
+        {!draft && (
+          <button type="button" onClick={onAnalytics} className={ACTION}>
+            Analytics
+          </button>
+        )}
         {p.type === 'Coupon' && p.couponMode === 'unique' && live && (
           <button type="button" onClick={onCodes} className={ACTION}>
             Download codes
@@ -272,6 +275,11 @@ function Row({ p, actor, canManage, onAnalytics, onDeactivate, onCodes }: { p: P
           <span title="Only the person who created it, or a franchise owner, can change this." className="inline-flex min-h-[44px] items-center px-2 text-xs font-semibold text-ink-muted">
             Created by {p.createdBy.name.split(' ')[0]}
           </span>
+        )}
+        {canManage && draft && mine && (
+          <Link to={dash(`/promotions/${p.id}/edit`)} className={ACTION}>
+            Continue editing
+          </Link>
         )}
         {canManage && live && mine && (
           <>

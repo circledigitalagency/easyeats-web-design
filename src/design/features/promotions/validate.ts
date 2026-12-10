@@ -17,10 +17,14 @@ interface Ctx {
 export function validatePromotion(p: PromotionInput, ctx: Ctx = {}): Errors {
   const e: Errors = {};
   const today = ctx.today ?? todayISO();
+  const draft = !!p.draft;
 
   if ((p.description ?? '').trim().length > DESCRIPTION_MAX) e.description = `Keep the description to ${DESCRIPTION_MAX} characters`;
   if (!p.name.trim()) e.name = 'Give the promotion a name';
   else if (p.name.trim().length > NAME_MAX) e.name = `Keep the name to ${NAME_MAX} characters`;
+
+  // A draft only needs a name. Everything else is checked when it is published.
+  if (draft) return e;
 
   if (p.type !== 'Buy X Get Y') {
     // FR-203: more than 0, up to 100.
@@ -48,7 +52,7 @@ export function validatePromotion(p: PromotionInput, ctx: Ctx = {}): Errors {
     if (!(p.getY >= 1 && whole(p.getY))) e.getY = 'Enter a whole number, 1 or more';
   }
 
-  if (p.items.length === 0) e.items = 'Pick at least one thing it applies to';
+  if (p.appliesTo !== 'all' && p.items.length === 0) e.items = p.appliesTo === 'categories' ? 'Pick at least one category' : 'Pick at least one item';
 
   if (!p.start) e.start = 'Choose a start date';
   else if (!ctx.startLocked && p.start < today) e.start = 'The start date cannot be in the past'; // FR-216

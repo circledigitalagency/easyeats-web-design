@@ -19,8 +19,9 @@ export const formatDay = (ymd: string) => LONG.format(new Date(`${ymd}T00:00:00Z
 export const formatShort = (ymd: string) => SHORT.format(new Date(`${ymd}T00:00:00Z`));
 
 /** The end day is included: a promotion ending today is still Active today. */
-export function statusFor(p: Pick<Promotion, 'start' | 'end'> & { deactivated?: boolean }, today = todayISO()): PromoStatus {
+export function statusFor(p: Pick<Promotion, 'start' | 'end'> & { deactivated?: boolean; draft?: boolean }, today = todayISO()): PromoStatus {
   if (p.deactivated) return 'Deactivated';
+  if (p.draft) return 'Draft';
   if (p.end < today) return 'Expired';
   if (p.start > today) return 'Scheduled';
   return 'Active';

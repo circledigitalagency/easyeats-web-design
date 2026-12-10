@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../lib/delay', () => ({ delay: () => Promise.resolve() }));
-vi.mock('../menu/mockMenuApi', () => ({ mockMenuApi: { load: async () => ({ categories: ['Pizzas', 'Sides', 'Drinks'] }) } }));
+vi.mock('../menu/mockMenuApi', () => ({ mockMenuApi: { load: async () => ({ categories: ['Pizzas', 'Sides', 'Drinks'], items: [{ name: 'Margherita Pizza' }, { name: 'Chips' }] }) } }));
 
 import { freeItems, percentageDiscountCents, redemptionRatePct, revenueImpactCents, roiPct } from './calc';
 import { addDays, statusFor, summarizeDays, todayISO } from './dates';
@@ -15,7 +15,7 @@ const manager: Actor = { id: 'u2', name: 'Thabo Nkosi', role: 'manager' };
 const other: Actor = { id: 'u9', name: 'Other Manager', role: 'manager' };
 const t = todayISO();
 
-const pct = (o: Partial<PromotionInput> = {}): PromotionInput => ({ type: 'Percentage', name: 'Test', pct: 10, minSpend: 0, buyX: 2, getY: 1, couponMode: 'shareable', code: '', limit: 200, days: [true, true, true, true, true, false, false], from: '12:00', until: '14:00', items: ['Pizzas'], start: t, end: addDays(t, 7), audience: 'All customers', recurring: false, repeat: 'weekly', showOnWhatsApp: true, ...o });
+const pct = (o: Partial<PromotionInput> = {}): PromotionInput => ({ type: 'Percentage', name: 'Test', pct: 10, minSpend: 0, buyX: 2, getY: 1, couponMode: 'shareable', code: '', limit: 200, days: [true, true, true, true, true, false, false], from: '12:00', until: '14:00', items: ['Pizzas'], appliesTo: 'categories', start: t, end: addDays(t, 7), audience: 'All customers', recurring: false, repeat: 'weekly', showOnWhatsApp: true, ...o });
 
 beforeEach(() => resetMockPromotions());
 
@@ -119,7 +119,29 @@ describe('listing is store scoped (BR-P-062, FR-228)', () => {
   });
   it('shows every status in the demo data', async () => {
     const statuses = new Set((await api.list('midrand')).map((p) => p.status));
-    expect([...statuses].sort()).toEqual(['Active', 'Deactivated', 'Expired', 'Scheduled']);
+    expect([...statuses].sort()).toEqual(['Active', 'Deactivated', 'Draft', 'Expired', 'Scheduled']);
+  });
+});
+
+describe('drafts and applies-to', () => {
+  it('a draft only needs a name and is not live until published', async () => {
+    expect(validatePromotion(pct({ name: '', draft: true }))).toHaveProperty('name');
+    expect(validatePromotion(pct({ draft: true, pct: NaN, items: [], appliesTo: 'categories', start: '', end: '' }))).toEqual({});
+    const d = await api.create('midrand', manager, pct({ name: 'Later', draft: true, pct: NaN, items: [], appliesTo: 'categories' }));
+    expect(d.status).toBe('Draft');
+    const live = await api.update('midrand', manager, d.id, d.version, pct({ name: 'Later', draft: false }));
+    expect(live.status).toBe('Active');
+  });
+  it('categories and specific items need at least one pick, all items does not', () => {
+    expect(validatePromotion(pct({ appliesTo: 'categories', items: [] }))).toHaveProperty('items');
+    expect(validatePromotion(pct({ appliesTo: 'items', items: [] }))).toHaveProperty('items');
+    expect(validatePromotion(pct({ appliesTo: 'all', items: [WHOLE_MENU] }))).toEqual({});
+  });
+  it('specific items are checked against the menu items', async () => {
+    const names = await api.menuItems('midrand');
+    expect(names.length).toBeGreaterThan(0);
+    await expect(api.create('midrand', manager, pct({ appliesTo: 'items', items: [names[0]] }))).resolves.toBeTruthy();
+    await expect(api.create('midrand', manager, pct({ appliesTo: 'items', items: ['Not on the menu'] }))).rejects.toMatchObject({ code: 'invalid' });
   });
 });
 

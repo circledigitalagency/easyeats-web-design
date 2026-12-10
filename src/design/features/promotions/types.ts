@@ -1,7 +1,7 @@
 export const PROMO_TYPES = ['Percentage', 'Happy Hour', 'Coupon', 'Buy X Get Y'] as const;
 export type PromoType = (typeof PROMO_TYPES)[number];
 
-export const PROMO_STATUSES = ['Active', 'Scheduled', 'Expired', 'Deactivated'] as const;
+export const PROMO_STATUSES = ['Active', 'Scheduled', 'Draft', 'Expired', 'Deactivated'] as const;
 export type PromoStatus = (typeof PROMO_STATUSES)[number];
 
 /** BR-P-061 lists four segments. The design only showed three, High-Spend is added so the form matches the requirement. */
@@ -17,6 +17,23 @@ export const AUDIENCE_LABEL: Record<Audience, string> = {
   'First-time customers': 'First-Time Buyers',
   'Loyal customers (2+ orders)': 'Loyal/Repeat Customers',
   'High-spend customers (over R500)': 'VIP',
+};
+
+/** What the promotion applies to: the whole menu, whole categories, or chosen items. */
+export const APPLIES_TO = ['all', 'categories', 'items'] as const;
+export type AppliesTo = (typeof APPLIES_TO)[number];
+export const APPLIES_TO_LABEL: Record<AppliesTo, { label: string; help: string }> = {
+  all: { label: 'All items', help: 'Everything on the menu.' },
+  categories: { label: 'Categories', help: 'Every item in the categories you pick.' },
+  items: { label: 'Specific items', help: 'Only the items you pick.' },
+};
+
+/** What each group means, shown under the choice so nobody has to guess who "VIP" is. */
+export const AUDIENCE_HELP: Record<Audience, string> = {
+  'All customers': 'Everyone who orders from you.',
+  'First-time customers': 'Customers who have never ordered from you before.',
+  'Loyal customers (2+ orders)': 'Customers who have ordered from you at least twice.',
+  'High-spend customers (over R500)': 'Your biggest spenders: customers whose orders with you add up to more than R500.',
 };
 
 export type CouponMode = 'shareable' | 'unique';
@@ -51,8 +68,11 @@ export interface PromotionInput {
   days: boolean[];
   from: string; // "HH:MM"
   until: string;
-  /** Category names, or [WHOLE_MENU]. Must belong to this store (FR-253). */
+  /** Category names or item names, or [WHOLE_MENU]. Must belong to this store (FR-253). */
   items: string[];
+  appliesTo: AppliesTo;
+  /** Saved for later: only the name is needed, and it is not live until it is published. */
+  draft?: boolean;
   start: string; // "YYYY-MM-DD"
   end: string;
   audience: Audience;

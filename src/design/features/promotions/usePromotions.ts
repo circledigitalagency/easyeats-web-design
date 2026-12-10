@@ -42,3 +42,20 @@ export function useMenuTargets(storeId: string) {
   }, [storeId]);
   return targets;
 }
+
+/** The items on this store's menu, for promotions that apply to specific items. */
+export function useMenuItems(storeId: string) {
+  const [items, setItems] = useState<string[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    setItems(null);
+    promotionsApi.menuItems(storeId).then(
+      (t) => live && setItems(t),
+      () => live && setItems([]),
+    );
+    return () => {
+      live = false;
+    };
+  }, [storeId]);
+  return items;
+}

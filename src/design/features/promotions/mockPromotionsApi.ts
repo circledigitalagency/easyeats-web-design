@@ -10,7 +10,7 @@ const OWNER: Actor = { id: 'u1', name: 'Kagiso Mokoena', role: 'owner' };
 const MANAGER: Actor = { id: 'u2', name: 'Thabo Nkosi', role: 'manager' };
 
 const WEEKDAYS = [true, true, true, true, true, false, false];
-const base: PromotionInput = { type: 'Percentage', name: '', pct: 10, minSpend: 0, buyX: 2, getY: 1, couponMode: 'shareable', code: '', limit: 200, days: WEEKDAYS, from: '12:00', until: '14:00', items: [WHOLE_MENU], start: '', end: '', audience: 'All customers', recurring: false, repeat: 'weekly', showOnWhatsApp: true };
+const base: PromotionInput = { type: 'Percentage', name: '', pct: 10, minSpend: 0, buyX: 2, getY: 1, couponMode: 'shareable', code: '', limit: 200, days: WEEKDAYS, from: '12:00', until: '14:00', items: [WHOLE_MENU], appliesTo: 'all', start: '', end: '', audience: 'All customers', recurring: false, repeat: 'weekly', showOnWhatsApp: true };
 
 type Row = Promotion & { deactivated?: boolean; codes?: string[] };
 
@@ -20,7 +20,7 @@ function seed(): Record<string, Row[]> {
   if (newAccountDemo()) return {};
   const t = todayISO();
   const p = (id: string, storeId: string, createdBy: Actor, status: 'live' | 'off', o: Partial<PromotionInput> & Pick<PromotionInput, 'name' | 'start' | 'end'>): Row => {
-    const input = { ...base, ...o };
+    const input = { ...base, appliesTo: o.items && !o.items.includes(WHOLE_MENU) ? ('categories' as const) : ('all' as const), ...o };
     const row = { ...input, id, storeId, createdBy, version: 1, status: 'Active' as const, deactivated: status === 'off' } as Row;
     row.status = statusFor(row, t);
     return row;
@@ -31,6 +31,7 @@ function seed(): Record<string, Row[]> {
       p('p2', 'midrand', MANAGER, 'live', { type: 'Happy Hour', name: 'Weekday Happy Hour', pct: 20, items: ['Drinks', 'Sides'], start: addDays(t, -71), end: addDays(t, 50) }),
       p('p3', 'midrand', OWNER, 'live', { type: 'Coupon', name: 'WELCOME20', pct: 20, code: 'WELCOME20', limit: 500, audience: 'First-time customers', start: addDays(t, -88), end: addDays(t, 110) }),
       p('p4', 'midrand', MANAGER, 'live', { type: 'Buy X Get Y', name: 'Buy 2 Get 1 Free garlic bread', buyX: 2, getY: 1, items: ['Sides'], start: addDays(t, -32), end: addDays(t, 34) }),
+      { ...p('p13', 'midrand', OWNER, 'live', { type: 'Coupon', name: 'Spring braai box (draft)', pct: 10, code: 'SPRING10', items: ['Combos'], start: addDays(t, 30), end: addDays(t, 60) }), draft: true, status: 'Draft' as const },
       p('p5', 'midrand', OWNER, 'live', { type: 'Percentage', name: 'Black Friday 25% off', pct: 25, minSpend: 150, items: ['Pizzas', 'Sides'], start: addDays(t, 16), end: addDays(t, 19) }),
       p('p6', 'midrand', OWNER, 'live', { type: 'Coupon', name: 'Summer Combo codes', pct: 15, couponMode: 'unique', limit: 120, items: ['Combos'], audience: 'Loyal customers (2+ orders)', start: addDays(t, 20), end: addDays(t, 81) }),
       p('p7', 'midrand', OWNER, 'live', { type: 'Percentage', name: 'Winter Warmers', pct: 12, items: ['Pizzas', 'Chicken'], start: addDays(t, -163), end: addDays(t, -71) }),
@@ -87,6 +88,11 @@ export const mockPromotionsApi: PromotionsApi = {
     return rows(storeId).map(out);
   },
 
+  async menuItems(storeId) {
+    await delay(100);
+    return (await mockMenuApi.load(storeId)).items.map((x) => x.name);
+  },
+
   async menuTargets(storeId) {
     await delay(100);
     return (await mockMenuApi.load(storeId)).categories;
@@ -96,12 +102,13 @@ export const mockPromotionsApi: PromotionsApi = {
     await delay(500);
     if (input.name.toLowerCase().includes('demo-fail')) throw new PromotionError('failed');
     if (Object.keys(validatePromotion(input)).length) throw new PromotionError('invalid');
-    const cats = (await mockMenuApi.load(storeId)).categories;
-    if (input.items.some((i) => i !== WHOLE_MENU && !cats.includes(i))) throw new PromotionError('invalid', 'Item not on this store menu'); // FR-253
-    if (input.type === 'Coupon' && input.couponMode === 'shareable' && codeTaken(storeId, input.code)) throw new PromotionError('duplicate_code');
+    const menu = await mockMenuApi.load(storeId);
+    const known = input.appliesTo === 'items' ? menu.items.map((x) => x.name) : menu.categories;
+    if (input.items.some((i) => i !== WHOLE_MENU && !known.includes(i))) throw new PromotionError('invalid', 'Item not on this store menu'); // FR-253
+    if (!input.draft && input.type === 'Coupon' && input.couponMode === 'shareable' && codeTaken(storeId, input.code)) throw new PromotionError('duplicate_code');
     const row: Row = { ...input, id: `p${++n}`, storeId, createdBy: actor, version: 1, status: 'Active' };
     row.status = statusFor(row);
-    if (input.type === 'Coupon' && input.couponMode === 'unique') {
+    if (!input.draft && input.type === 'Coupon' && input.couponMode === 'unique') {
       const rng = prng(row.id);
       row.codes = Array.from({ length: input.limit }, () => randomCode(rng));
     }
@@ -117,9 +124,10 @@ export const mockPromotionsApi: PromotionsApi = {
     if (status === 'Expired' || status === 'Deactivated') throw new PromotionError('locked'); // FR-236
     if (r.version !== version) throw new PromotionError('conflict');
     if (Object.keys(validatePromotion(input, { startLocked: status === 'Active' })).length) throw new PromotionError('invalid');
-    if (input.type === 'Coupon' && input.couponMode === 'shareable' && codeTaken(storeId, input.code, id)) throw new PromotionError('duplicate_code');
+    if (!input.draft && input.type === 'Coupon' && input.couponMode === 'shareable' && codeTaken(storeId, input.code, id)) throw new PromotionError('duplicate_code');
     const keepStart = status === 'Active' ? r.start : input.start; // FR-239
-    Object.assign(r, input, { start: keepStart, version: r.version + 1 });
+    Object.assign(r, input, { draft: !!input.draft, start: keepStart, version: r.version + 1 });
+    r.status = statusFor(r);
     return out(r);
   },
 

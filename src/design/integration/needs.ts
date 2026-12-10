@@ -49,7 +49,8 @@ export const usersNeeds: Needs<UsersApi> = {
 
 export const promotionsNeeds: Needs<PromotionsApi> = {
   list: { method: 'GET', path: '/api/promotions', purpose: "A store's promotions.", existing: 'GET /api/promotions' },
-  menuTargets: { method: 'GET', path: '/api/franchises/{id}/menus', purpose: 'Menu items a promotion can target.', existing: 'GET /api/franchises/{id}/menus' },
+  menuTargets: { method: 'GET', path: '/api/franchises/{id}/menus', purpose: 'Menu categories a promotion can target.', existing: 'GET /api/franchises/{id}/menus' },
+  menuItems: { method: 'GET', path: '/api/franchises/{id}/menus', purpose: 'Menu items a promotion can apply to ("Specific items").', existing: 'GET /api/franchises/{id}/menus', change: 'Promotions are sent with item names in specificItemIds. If your backend expects item ids there, the response needs to carry them and the portal will send those instead.' },
   create: { method: 'POST', path: '/api/promotions', purpose: 'Create a promotion.', existing: 'POST /api/promotions' },
   update: { method: 'PUT', path: '/api/promotions/{id}', purpose: 'Edit a promotion. Send the version and answer 409 if it changed.', existing: 'PUT /api/promotions/{id}' },
   deactivate: { method: 'DELETE', path: '/api/promotions/{id}', purpose: 'Deactivate a promotion.', existing: 'DELETE /api/promotions/{id}' },
