@@ -33,6 +33,21 @@ const COMPANY: [keyof CoreFields, string][] = [
 const ROLE_TITLE = { owner: 'Franchise Owner', manager: 'Store Manager', sales: 'Sales', admin: 'Administrator' } as const;
 const KEYS: (keyof CoreFields)[] = ['restaurantName', 'foodType', 'address', 'companyName', 'companyAddress', 'regNo', 'taxNo', 'bankId', 'accountNo', 'accountType'];
 
+function Card({ title, hint, badge, children }: { title: string; hint?: string; badge?: string; children?: React.ReactNode }) {
+  return (
+    <section aria-label={title} className="flex flex-col gap-5 rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6">
+      <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
+        <div className="flex flex-col gap-0.5">
+          <h3 className="m-0 font-heading text-lg font-normal tracking-tight">{title}</h3>
+          {hint && <p className="m-0 text-[13px] leading-relaxed text-ink-muted">{hint}</p>}
+        </div>
+        {badge && <span className="inline-flex items-center rounded-full bg-brand-tint px-3 py-1 text-xs font-bold text-brand-deep">{badge}</span>}
+      </header>
+      {children}
+    </section>
+  );
+}
+
 export default function EditPage() {
   const { id } = useParams();
   const { data, error } = useFranchises();
@@ -147,16 +162,12 @@ function Form({ f }: { f: Franchise }) {
   }
 
   return (
-    <div className="flex max-w-[760px] flex-col gap-5">
+    <div className="flex max-w-[860px] flex-col gap-5">
       {failed && <Notice>{FAILED}</Notice>}
 
-      <section aria-label="Owners" className="flex flex-col gap-2">
-        <h3 className="m-0 font-heading text-lg font-normal tracking-tight">Owners</h3>
-        <Notice tone="info">Owners can't be changed here. Each owner updates their own details from their EasyEats account.</Notice>
-      </section>
+      <Card title="Owners" hint="Owners can't be changed here. Each owner updates their own details from their EasyEats account." />
 
-      <section aria-label="Picture" className="flex flex-col gap-2">
-        <h3 className="m-0 font-heading text-lg font-normal tracking-tight">Picture</h3>
+      <Card title="Picture" hint="Shown to customers on WhatsApp.">
         <div className="flex items-center gap-4">
           <FranchisePicture src={shownPicture} name={v.restaurantName} className="h-24 w-24" />
           <div className="flex flex-col items-start gap-1">
@@ -187,16 +198,18 @@ function Form({ f }: { f: Franchise }) {
             {pictureError && <span role="alert" className="text-[13px] font-medium text-bad">{pictureError}</span>}
           </div>
         </div>
-      </section>
+      </Card>
 
-      <h3 className="m-0 mt-2 font-heading text-lg font-normal tracking-tight">Franchise</h3>
-      <Notice tone="info">Changing the restaurant name, type of food, address, company name, registration number or tax number opens a support case so EasyEats can check it. The old details stay until Support has done it. Everything else here updates straight away.</Notice>
-      {text('restaurantName', 'Restaurant name')}
-      <SelectField label="Type of food" value={v.foodType} onChange={(x) => set({ foodType: x })} options={FOOD_TYPES.map((t) => ({ value: t, label: t }))} error={e('foodType')} />
-      {text('address', 'Street address')}
+      <Card title="Franchise" hint="Changes here open a support case so EasyEats can check them. The current details stay until Support has done it." badge="Checked by Support">
+        <div className="grid gap-4 sm:grid-cols-2">
+          {text('restaurantName', 'Restaurant name')}
+          <SelectField label="Type of food" value={v.foodType} onChange={(x) => set({ foodType: x })} options={FOOD_TYPES.map((t) => ({ value: t, label: t }))} error={e('foodType')} />
+          <div className="sm:col-span-2">{text('address', 'Street address')}</div>
+        </div>
+      </Card>
 
-      <h3 className="m-0 mt-2 font-heading text-lg font-normal tracking-tight">Business</h3>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <Card title="Business" hint="Changes here open a support case so EasyEats can check them." badge="Checked by Support">
+      <div className="grid gap-4 sm:grid-cols-2">
         {text('companyName', 'Company name')}
         <div className="flex flex-col gap-3 sm:col-span-2">
           <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-white px-4 py-2">
@@ -208,9 +221,11 @@ function Form({ f }: { f: Franchise }) {
         {text('regNo', 'Company registration number')}
         {text('taxNo', 'Tax number', true)}
       </div>
+      </Card>
+
+      <Card title="Bank account" hint="Where we pay your orders into.">
       {account ? (
-        <div className="flex flex-col gap-3 rounded-xl border border-line bg-white p-4">
-          <h4 className="m-0 text-sm font-semibold">Bank account</h4>
+        <>
           <dl className="m-0 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
             {[
               ['Bank', account.bankName],
@@ -231,15 +246,16 @@ function Form({ f }: { f: Franchise }) {
             </Link>
             .
           </p>
-        </div>
+        </>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2">
         <SelectField label="Bank" value={v.bankId} onChange={(x) => set({ bankId: x })} options={banks.map((b) => ({ value: b.id, label: b.name }))} placeholder="Select your bank" error={e('bankId')} />
         <ReadOnlyField label="Branch code" value={bank?.branchCode ?? '—'} hint="Filled in from your bank. You cannot edit it." />
         {text('accountNo', 'Account number')}
         <SelectField label="Account type" value={v.accountType} onChange={(x) => set({ accountType: x })} options={ACCOUNT_TYPES.map((t) => ({ value: t, label: t }))} error={e('accountType')} />
         </div>
       )}
+      </Card>
       {banksFailed && (
         <Notice>
           We could not load the list of banks, so banking details cannot be changed right now.{' '}
@@ -249,7 +265,7 @@ function Form({ f }: { f: Franchise }) {
         </Notice>
       )}
 
-      <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
+      <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center justify-end gap-3 border-t border-line bg-page/95 px-1 py-4 backdrop-blur">
         <button type="button" onClick={() => navigate(dash('/franchise'))} disabled={saving} className={`${BTN} border border-[#D9D1C5] bg-white hover:bg-page`}>
           Cancel
         </button>
