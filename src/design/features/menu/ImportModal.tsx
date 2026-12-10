@@ -2,7 +2,6 @@ import { useState } from 'react';
 import Button from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Dialog';
 import Notice from '../../components/ui/Notice';
-import { downloadTemplate } from './csv';
 import type { ImportResult } from './types';
 
 const MAX = 2_000_000;
@@ -33,7 +32,7 @@ export default function ImportModal({ onClose, onImport }: Props) {
     <Modal title="Import menu from CSV" onClose={onClose} footer={result ? <Button className="w-auto!" onClick={onClose}>Done</Button> : undefined}>
       {!result ? (
         <div className="flex flex-col gap-4">
-          <p className="m-0 text-sm leading-relaxed text-ink-soft">Add many items at once. Upload your option groups first if your menu uses questions.</p>
+          <p className="m-0 text-sm leading-relaxed text-ink-soft">Add many items at once. Download the menu template, fill it in, then upload it here.</p>
           <label
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {
@@ -51,14 +50,10 @@ export default function ImportModal({ onClose, onImport }: Props) {
           </label>
           {problem && <Notice>{problem}</Notice>}
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => downloadTemplate('menu')} className="min-h-[44px] rounded-xl border border-[#D9D1C5] px-4 text-sm font-bold hover:bg-page">
+            <a href="/EasyEats_Menu_Manager.csv" download="EasyEats_Menu_Manager.csv" className="inline-flex min-h-[44px] items-center rounded-xl border border-[#D9D1C5] px-4 text-sm font-bold hover:bg-page">
               Download menu template
-            </button>
-            <button type="button" onClick={() => downloadTemplate('groups')} className="min-h-[44px] rounded-xl border border-[#D9D1C5] px-4 text-sm font-bold hover:bg-page">
-              Download option groups template
-            </button>
+            </a>
           </div>
-          <span className="text-[13px] leading-relaxed text-ink-muted">Option groups columns: Question, Required, Allow Multiple, Min Selections, Max Selections, Option Name, Additional Price, Display Order.</span>
         </div>
       ) : (
         <div className="flex flex-col gap-4" aria-live="polite">
