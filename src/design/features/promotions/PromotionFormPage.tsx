@@ -9,11 +9,12 @@ import { promotionsApi } from './api';
 import { addDays, formatDay, statusFor, todayISO } from './dates';
 import { itemsText } from './summary';
 import AppliesPicker from './AppliesPicker';
+import AudiencePicker from './AudiencePicker';
 import PromoPreview from './PromoPreview';
 import PromoPicture, { TYPE_PRESET } from './presets';
 import { canChange, useActor } from './PromotionsPage';
 import Switch from '../../components/ui/Switch';
-import { AUDIENCE_HELP, AUDIENCE_LABEL, AUDIENCES, type AppliesTo, REPEATS, type Repeat, DAY_LABELS, DESCRIPTION_MAX, NAME_MAX, PROMO_TYPES, PromotionError, WHOLE_MENU, type Audience, type CouponMode, type MenuPick, type PromoImage, type PromoType, type Promotion, type PromotionInput } from './types';
+import { type AppliesTo, REPEATS, type Repeat, DAY_LABELS, DESCRIPTION_MAX, NAME_MAX, PROMO_TYPES, PromotionError, WHOLE_MENU, type Audience, type CouponMode, type CustomGroup, type MenuPick, type PromoImage, type PromoType, type Promotion, type PromotionInput } from './types';
 import { useMenuItems, useMenuTargets, usePromotions } from './usePromotions';
 import { validatePromotion, type Errors } from './validate';
 import { dash } from '../../integration/routes';
@@ -45,6 +46,7 @@ interface Draft {
   start: string;
   end: string;
   audience: Audience;
+  custom?: CustomGroup;
   recurring: boolean;
   repeat: Repeat;
   showOnWhatsApp: boolean;
@@ -53,7 +55,7 @@ interface Draft {
 
 const blank = (): Draft => {
   const t = todayISO();
-  return { type: 'Percentage', name: '', description: '', pct: '10', minSpend: '0', buyX: '2', getY: '1', couponMode: 'shareable', code: '', limit: '200', days: [true, true, true, true, true, false, false], from: '12:00', until: '14:00', items: [WHOLE_MENU], appliesTo: 'all', start: t, end: addDays(t, 30), audience: 'All customers', recurring: false, repeat: 'weekly', showOnWhatsApp: true, image: TYPE_PRESET.Percentage };
+  return { type: 'Percentage', name: '', description: '', pct: '10', minSpend: '0', buyX: '2', getY: '1', couponMode: 'shareable', code: '', limit: '200', days: [true, true, true, true, true, false, false], from: '12:00', until: '14:00', items: [WHOLE_MENU], appliesTo: 'all', start: t, end: addDays(t, 30), audience: 'All customers', custom: undefined, recurring: false, repeat: 'weekly', showOnWhatsApp: true, image: TYPE_PRESET.Percentage };
 };
 const fromPromo = (p: Promotion): Draft => ({ ...p, description: p.description ?? '', pct: String(p.pct), minSpend: String(p.minSpend), buyX: String(p.buyX), getY: String(p.getY), limit: String(p.limit), days: [...p.days], items: [...p.items] });
 /** A copy of a promotion: same settings, new dates from today, and no coupon code (codes must be unique). */
@@ -287,17 +289,7 @@ function Form({ original, source, targets, itemNames, storeId, storeName, onDone
             <TextField label="Ends" type="date" value={d.end} onChange={(v) => set({ end: v })} error={e('end')} />
           </div>
           {startLocked && <span className="-mt-2 text-[13px] text-ink-muted">This promotion has already started, so its start date is fixed.</span>}
-          <label className="flex flex-col gap-1.5 text-sm font-semibold">
-            Who can use it
-            <select value={d.audience} onChange={(ev) => set({ audience: ev.target.value as Audience })} className="min-h-[50px] rounded-xl border border-line-strong bg-white px-3.5 text-base font-normal">
-              {AUDIENCES.map((a) => (
-                <option key={a} value={a}>
-                  {AUDIENCE_LABEL[a]}
-                </option>
-              ))}
-            </select>
-            <span className="text-[13px] font-normal text-ink-muted">{AUDIENCE_HELP[d.audience]}</span>
-          </label>
+          <AudiencePicker storeId={storeId} audience={d.audience} custom={d.custom} onChange={(patch) => set(patch)} error={e('audience')} />
           <div className="flex flex-col border-t border-line">
             <div className="flex items-center justify-between gap-4 py-4">
               <div className="flex flex-col">

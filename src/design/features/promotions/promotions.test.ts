@@ -8,7 +8,7 @@ import { addDays, statusFor, summarizeDays, todayISO } from './dates';
 import { mockPromotionsApi as api, resetMockPromotions } from './mockPromotionsApi';
 import { previewBody, tags } from './summary';
 import { validatePromotion } from './validate';
-import { AUDIENCE_LABEL, AUDIENCES, PromotionError, WHOLE_MENU, type Actor, type PromotionInput } from './types';
+import { AUDIENCE_LABEL, AUDIENCES, describeGroup, PromotionError, WHOLE_MENU, type Actor, type PromotionInput } from './types';
 
 const owner: Actor = { id: 'u1', name: 'Kagiso Mokoena', role: 'owner' };
 const manager: Actor = { id: 'u2', name: 'Thabo Nkosi', role: 'manager' };
@@ -225,7 +225,12 @@ describe('analytics', () => {
 
 describe('segment labels', () => {
   it('names every segment the way the dropdown shows it', () => {
-    expect(AUDIENCES.map((a) => AUDIENCE_LABEL[a])).toEqual(['All Customers', 'First-Time Buyers', 'Loyal/Repeat Customers', 'VIP']);
+    expect(AUDIENCES.map((a) => AUDIENCE_LABEL[a])).toEqual(['All Customers', 'First-Time Buyers', 'Loyal/Repeat Customers', 'VIP', 'Custom group']);
+  });
+  it('describes a custom group and refuses one with no rules', () => {
+    expect(describeGroup({ minSpend: 1000, minOrders: 5, recency: 'recent30', goodReviewers: true })).toBe('Customers who spent over R1\u00a0000, 5+ orders, ordered in the last 30 days, rated you 4+ stars');
+    expect(validatePromotion(pct({ audience: 'Custom group', custom: { minSpend: 0, minOrders: 0, recency: 'any', goodReviewers: false } })).audience).toBeTruthy();
+    expect(validatePromotion(pct({ audience: 'Custom group', custom: { minSpend: 500, minOrders: 0, recency: 'any', goodReviewers: false } })).audience).toBeUndefined();
   });
 });
 

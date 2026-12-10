@@ -1,6 +1,6 @@
 import PromoPicture from './presets';
 import { previewBody, previewUntil } from './summary';
-import { AUDIENCE_LABEL, type PromotionInput } from './types';
+import { AUDIENCE_LABEL, describeGroup, NO_RULES, type PromotionInput } from './types';
 
 /** "What customers see": the promotion as a radio row in the WhatsApp Promotions screen (FR-242). Picture crops square. */
 export default function PromoPreview({ p, storeName }: { p: PromotionInput; storeName: string }) {
@@ -31,7 +31,7 @@ export default function PromoPreview({ p, storeName }: { p: PromotionInput; stor
         <div className="border-t border-[#DDD6CB] bg-white py-2.5 text-center text-[13px] font-bold text-[#075E54]">Add deal to order →</div>
       </div>
       <span className="text-xs leading-snug text-ink-muted">
-        Shown as a radio row in the Promotions screen on WhatsApp, for {AUDIENCE_LABEL[p.audience]} at {storeName}. Pictures are square.{!p.showOnWhatsApp && ' This promotion is hidden from that menu.'}
+        Shown as a radio row in the Promotions screen on WhatsApp, for {p.audience === 'Custom group' ? describeGroup(p.custom ?? NO_RULES) : AUDIENCE_LABEL[p.audience]} at {storeName}. Pictures are square.{!p.showOnWhatsApp && ' This promotion is hidden from that menu.'}
       </span>
     </div>
   );

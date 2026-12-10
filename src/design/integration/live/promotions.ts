@@ -9,6 +9,7 @@ interface ApiPromotion {
   title?: string;
   description?: string;
   franchiseId?: number | string;
+  segmentRules?: import('../../features/promotions/types').CustomGroup | null;
   franchise?: { id?: number | string };
   type?: string;
   discountValue?: number;
@@ -36,7 +37,7 @@ interface ApiPromotion {
 
 const TYPE_FROM: Record<string, PromoType> = { PERCENTAGE: 'Percentage', HAPPY_HOUR: 'Happy Hour', COUPON_CODE: 'Coupon', COUPON_CODE_PERCENTAGE: 'Coupon', BUY_X_GET_Y: 'Buy X Get Y' };
 const TYPE_TO = (t: PromoType) => ({ Percentage: 'PERCENTAGE', 'Happy Hour': 'HAPPY_HOUR', Coupon: 'COUPON_CODE_PERCENTAGE', 'Buy X Get Y': 'BUY_X_GET_Y' })[t];
-const SEGMENT: [string, Audience][] = [['ALL', AUDIENCES[0]], ['FIRST_TIME', AUDIENCES[1]], ['LOYAL', AUDIENCES[2]], ['VIP', AUDIENCES[3]]];
+const SEGMENT: [string, Audience][] = [['ALL', AUDIENCES[0]], ['FIRST_TIME', AUDIENCES[1]], ['LOYAL', AUDIENCES[2]], ['VIP', AUDIENCES[3]], ['CUSTOM', AUDIENCES[4]]];
 
 function statusOf(s?: string): PromoStatus {
   const v = String(s ?? '').toUpperCase();
@@ -77,6 +78,7 @@ export function toPromotion(p: ApiPromotion, storeId: string, by?: Actor): Promo
     start: String(p.startDate ?? '').slice(0, 10),
     end: String(p.endDate ?? '').slice(0, 10),
     audience: SEGMENT.find(([k]) => k === p.segment)?.[1] ?? AUDIENCES[0],
+    custom: p.segmentRules ?? undefined,
     recurring: Boolean(p.recurring),
     repeat: String(p.recurrencePattern ?? '').toUpperCase() === 'MONTHLY' ? 'monthly' : 'weekly',
     showOnWhatsApp: p.whatsappVisible !== false,
@@ -109,6 +111,7 @@ const payload = (storeId: string, i: PromotionInput, status = i.draft ? 'DRAFT' 
     recurring: i.recurring,
     recurrencePattern: i.recurring ? i.repeat.toUpperCase() : null,
     segment: SEGMENT.find(([, a]) => a === i.audience)?.[0] ?? 'ALL',
+    segmentRules: i.audience === 'Custom group' ? i.custom : undefined,
     appliesTo: whole ? 'ALL_ITEMS' : i.appliesTo === 'items' ? 'SPECIFIC_ITEMS' : 'CATEGORIES',
     whatsappVisible: i.showOnWhatsApp,
     usageLimit: i.limit || null,

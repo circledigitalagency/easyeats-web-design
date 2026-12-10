@@ -5,7 +5,7 @@ export const PROMO_STATUSES = ['Active', 'Scheduled', 'Draft', 'Expired', 'Deact
 export type PromoStatus = (typeof PROMO_STATUSES)[number];
 
 /** BR-P-061 lists four segments. The design only showed three, High-Spend is added so the form matches the requirement. */
-export const AUDIENCES = ['All customers', 'First-time customers', 'Loyal customers (2+ orders)', 'High-spend customers (over R500)'] as const;
+export const AUDIENCES = ['All customers', 'First-time customers', 'Loyal customers (2+ orders)', 'High-spend customers (over R500)', 'Custom group'] as const;
 export const REPEATS = ['weekly', 'monthly'] as const;
 export type Repeat = (typeof REPEATS)[number];
 
@@ -17,6 +17,7 @@ export const AUDIENCE_LABEL: Record<Audience, string> = {
   'First-time customers': 'First-Time Buyers',
   'Loyal customers (2+ orders)': 'Loyal/Repeat Customers',
   'High-spend customers (over R500)': 'VIP',
+  'Custom group': 'Custom group',
 };
 
 /** One menu item a promotion can apply to. Price is in rand, the lowest size. */
@@ -41,7 +42,34 @@ export const AUDIENCE_HELP: Record<Audience, string> = {
   'First-time customers': 'Customers who have never ordered from you before.',
   'Loyal customers (2+ orders)': 'Customers who have ordered from you at least twice.',
   'High-spend customers (over R500)': 'Your biggest spenders: customers whose orders with you add up to more than R500.',
+  'Custom group': 'Build your own group: pick how much they spend, how often they order and when they last ordered.',
 };
+
+/** Your own customer group, for when the four ready-made ones are too broad. Every rule that is set must match. */
+export const SPEND_STEPS = [0, 500, 1000, 2500] as const;
+export const ORDER_STEPS = [0, 2, 5, 10] as const;
+export const RECENCY = ['any', 'recent30', 'lapsed60'] as const;
+export interface CustomGroup {
+  /** Total spent with you, in rand. 0 = no rule. */
+  minSpend: number;
+  /** Number of orders with you. 0 = no rule. */
+  minOrders: number;
+  recency: (typeof RECENCY)[number];
+  /** Left a review of 4 stars or more. */
+  goodReviewers: boolean;
+}
+export const NO_RULES: CustomGroup = { minSpend: 1000, minOrders: 0, recency: 'any', goodReviewers: false };
+export const RECENCY_LABEL: Record<CustomGroup['recency'], string> = { any: 'Any time', recent30: 'Ordered in the last 30 days', lapsed60: "Hasn't ordered in 60 days" };
+export const groupIsEmpty = (g: CustomGroup) => !g.minSpend && !g.minOrders && g.recency === 'any' && !g.goodReviewers;
+export function describeGroup(g: CustomGroup): string {
+  const out: string[] = [];
+  if (g.minSpend) out.push(`spent over R${g.minSpend.toLocaleString('en-ZA')}`);
+  if (g.minOrders) out.push(`${g.minOrders}+ orders`);
+  if (g.recency === 'recent30') out.push('ordered in the last 30 days');
+  if (g.recency === 'lapsed60') out.push("hasn't ordered in 60 days");
+  if (g.goodReviewers) out.push('rated you 4+ stars');
+  return out.length ? `Customers who ${out.join(', ')}` : 'No rules set';
+}
 
 export type CouponMode = 'shareable' | 'unique';
 
@@ -83,6 +111,8 @@ export interface PromotionInput {
   start: string; // "YYYY-MM-DD"
   end: string;
   audience: Audience;
+  /** The rules when audience is 'Custom group'. */
+  custom?: CustomGroup;
   /** Runs again after the end date, every week or every month. */
   recurring: boolean;
   repeat: Repeat;

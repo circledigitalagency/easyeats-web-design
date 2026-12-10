@@ -1,5 +1,5 @@
 import { addDays, todayISO } from './dates';
-import { DESCRIPTION_MAX, NAME_MAX, type PromotionInput } from './types';
+import { DESCRIPTION_MAX, groupIsEmpty, NAME_MAX, type PromotionInput } from './types';
 
 export type Errors = Record<string, string>;
 
@@ -25,6 +25,8 @@ export function validatePromotion(p: PromotionInput, ctx: Ctx = {}): Errors {
 
   // A draft only needs a name. Everything else is checked when it is published.
   if (draft) return e;
+
+  if (p.audience === 'Custom group' && (!p.custom || groupIsEmpty(p.custom))) e.audience = 'Pick at least one rule, or choose a ready-made group';
 
   if (p.type !== 'Buy X Get Y') {
     // FR-203: more than 0, up to 100.

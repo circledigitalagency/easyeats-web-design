@@ -176,6 +176,15 @@ export const mockPromotionsApi: PromotionsApi = {
     return r.codes ?? [];
   },
 
+  async audienceSize(_storeId, g) {
+    await delay(150);
+    const f = (v: number, m: Record<number, number>) => m[v] ?? 1;
+    let n = 640 * f(g.minSpend, { 500: 0.32, 1000: 0.14, 2500: 0.04 }) * f(g.minOrders, { 2: 0.6, 5: 0.28, 10: 0.1 });
+    if (g.recency === 'recent30') n *= 0.55;
+    if (g.recency === 'lapsed60') n *= 0.22;
+    if (g.goodReviewers) n *= 0.7;
+    return Math.round(n);
+  },
   async analytics(storeId, id): Promise<PromotionAnalytics> {
     await delay(400);
     const r = find(storeId, id);

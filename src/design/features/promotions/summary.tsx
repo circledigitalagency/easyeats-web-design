@@ -1,5 +1,5 @@
 import { formatShort, summarizeDays } from './dates';
-import { AUDIENCE_LABEL, WHOLE_MENU, type PromotionInput, type PromoStatus } from './types';
+import { AUDIENCE_LABEL, describeGroup, NO_RULES, WHOLE_MENU, type PromotionInput, type PromoStatus } from './types';
 
 export const itemsText = (items: string[]) => (items.includes(WHOLE_MENU) ? WHOLE_MENU : items.join(', '));
 
@@ -9,7 +9,7 @@ export function tags(p: PromotionInput): string[] {
   if (p.type === 'Happy Hour') out.push(`${summarizeDays(p.days)} ${p.from}–${p.until}`);
   if (p.type === 'Buy X Get Y') out.push(`Buy ${p.buyX} Get ${p.getY}`);
   if (p.type === 'Coupon') out.push(p.couponMode === 'shareable' ? 'Shareable code' : 'Unique one-time codes');
-  out.push(AUDIENCE_LABEL[p.audience]);
+  out.push(p.audience === 'Custom group' ? describeGroup(p.custom ?? NO_RULES) : AUDIENCE_LABEL[p.audience]);
   if (p.recurring) out.push(`Repeats ${p.repeat}`);
   if (!p.showOnWhatsApp) out.push('Hidden on WhatsApp');
   if ((p.type === 'Percentage' || p.type === 'Coupon') && p.minSpend > 0) out.push(`Min spend R${p.minSpend}`);
