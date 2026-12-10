@@ -25,6 +25,7 @@ const PATHS = {
   rows: 'M4 6h16M4 12h16M4 18h16',
   copy: 'M9 9h11v11H9zM5 15V5a1 1 0 011-1h10',
   edit: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
+  document: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6',
 } as const;
 
 export type IconName = keyof typeof PATHS;

@@ -1,3 +1,4 @@
+import Icon from '../../components/Icon';
 import { DOC_LABEL } from '../franchise/types';
 import { DOCS, STEPS } from './joinInfo';
 
@@ -28,9 +29,14 @@ export default function JoinOverview() {
         </h4>
         <ul className="m-0 flex list-none flex-col p-0">
           {DOCS.map(([zone, note]) => (
-            <li key={zone} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 border-t border-line-soft py-3 first:border-t-0">
-              <span className="text-[15px] font-bold">{DOC_LABEL[zone]}</span>
-              {note && <span className="text-[13px] text-ink-muted">{note}</span>}
+            <li key={zone} className="flex items-center gap-3 border-t border-line-soft py-3 first:border-t-0">
+              <span className="inline-flex h-9 w-9 flex-none items-center justify-center rounded-lg bg-brand-tint text-brand-deep">
+                <Icon name="document" size={18} strokeWidth={1.9} />
+              </span>
+              <span className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+                <span className="text-[15px] font-bold">{DOC_LABEL[zone]}</span>
+                {note && <span className="text-[13px] text-ink-muted">{note}</span>}
+              </span>
             </li>
           ))}
         </ul>
