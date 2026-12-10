@@ -100,16 +100,21 @@ interface SheetProps extends Props {
   header?: ReactNode;
   /** Keeps the title for screen readers but does not draw it. */
   hideTitle?: boolean;
+  /** A small label above the title. */
+  eyebrow?: string;
 }
 
 /** Large centred dialog that fills the screen on a phone. For multi-step tasks such as the franchise wizard. */
-export function Sheet({ title, onClose, children, footer, header, hideTitle }: SheetProps) {
+export function Sheet({ title, onClose, children, footer, header, hideTitle, eyebrow }: SheetProps) {
   const ref = useDialog(onClose);
   return (
     <div className="fixed inset-0 z-70 flex items-stretch justify-center bg-brand-ink/45 md:items-center md:p-6" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={ref} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} className="flex h-full w-full flex-col border-2 border-line-strong bg-white shadow-pop outline-hidden md:h-auto md:max-h-[92vh] md:max-w-[780px] md:rounded-2xl">
         <div className="flex items-center gap-3 px-6 pb-2 pt-5">
-          <h2 className={`m-0 flex-1 font-heading text-[22px] font-normal tracking-tight ${hideTitle ? 'sr-only' : ''}`}>{title}</h2>
+          <div className="flex flex-1 flex-col gap-1">
+            {eyebrow && <p className="m-0 text-xs font-bold uppercase tracking-[0.18em] text-brand-deep">{eyebrow}</p>}
+            <h2 className={`m-0 font-heading text-[22px] font-normal tracking-tight ${hideTitle ? 'sr-only' : ''}`}>{title}</h2>
+          </div>
           {hideTitle && <span className="flex-1" />}
           <button type="button" aria-label="Close" onClick={onClose} className="h-11 w-11 rounded-xl text-2xl leading-none text-ink-soft hover:bg-page">
             ×

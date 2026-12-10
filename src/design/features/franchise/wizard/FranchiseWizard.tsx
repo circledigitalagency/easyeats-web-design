@@ -189,8 +189,8 @@ export default function FranchiseWizard({ rejected, onClose, onSubmitted, contex
   if (intro) {
     return (
       <Sheet
-        title={title}
-        hideTitle={introPage === 0}
+        title={introPage === 0 ? 'How to join EasyEats' : 'Documents you will need'}
+        eyebrow={introPage === 0 ? 'Become a member' : undefined}
         onClose={onClose}
         footer={
           <>

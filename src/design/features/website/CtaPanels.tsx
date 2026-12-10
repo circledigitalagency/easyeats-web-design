@@ -3,8 +3,6 @@ import { useRegistration } from '../membership/RegistrationProvider';
 import WhatsAppQr from './WhatsAppQr';
 import { ButtonLink, EYEBROW, PAGE_X, StoreIcon, WhatsAppIcon } from './parts';
 
-const HAND_URL = 'https://res.cloudinary.com/dfxorvtuc/image/upload/v1796302369/Hand_and_iPhone_16_Pro_m6b9zy.png';
-
 /** The closing pair: one panel for people who are hungry, one for restaurant owners. */
 export default function CtaPanels() {
   const register = useRegistration();
@@ -21,7 +19,7 @@ export default function CtaPanels() {
               Order on WhatsApp
             </ButtonLink>
           </div>
-          <div className="flex flex-col items-center justify-end gap-2 self-stretch pr-6 sm:w-[42%] sm:flex-none sm:pr-6 lg:pr-8">
+          <div className="flex flex-col items-center justify-center gap-2 self-stretch pb-8 pr-6 sm:w-[42%] sm:flex-none sm:pr-6 lg:pr-8">
             <div className="hidden w-[150px] flex-col items-center gap-2 text-center lg:flex">
               <style>{`@keyframes ee-scan{0%,100%{top:8%}50%{top:88%}}@media (prefers-reduced-motion:reduce){.ee-scan{animation:none!important;top:50%!important}}`}</style>
               {/* Viewfinder corners and a scan line, as if the phone below is aiming at the code. */}
@@ -34,7 +32,6 @@ export default function CtaPanels() {
               </div>
               <p className="m-0 text-[13px] leading-snug text-site-mute">On a computer? Point your phone camera here to start.</p>
             </div>
-            <img src={HAND_URL} alt="A hand holding a phone that shows the EasyEats ordering chat on WhatsApp" loading="lazy" className="-mb-px h-[190px] w-auto max-w-none object-contain object-bottom lg:h-[200px]" />
           </div>
         </div>
 
