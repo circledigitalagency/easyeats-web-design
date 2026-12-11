@@ -10,7 +10,7 @@ import {
 } from "./parts";
 
 const HERO_URL =
-	"https://res.cloudinary.com/dfxorvtuc/image/upload/v1796302899/Group_39808_compressed_appzvv.png";
+	"https://res.cloudinary.com/dfxorvtuc/image/upload/v1796975734/group_3000_mrwurv.png";
 
 const STEPS = [
 	{
@@ -81,8 +81,8 @@ export default function HomePage() {
 						<img
 							src={HERO_URL}
 							alt="EasyEats on WhatsApp: a phone showing the choice of cravings next to the full chat on a laptop"
-							width="10434"
-							height="8486"
+							width="3000"
+							height="2440"
 							fetchPriority="high"
 							className="ml-auto block h-auto w-full max-w-none lg:max-w-[1100px]"
 						/>
