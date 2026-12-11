@@ -2,6 +2,7 @@
  * Demo mode, for previews on Netlify where the real backend cannot be reached.
  * Build with VITE_DEMO=true. API calls are answered with sample data and any sign-in works.
  * Sign in with an email containing sales, manager or admin to pick that role (anything else is the owner).
+ * The sample people work too: kagiso@ is the owner, thabo@ a manager and lerato@ sales (any domain).
  * locked@, suspended@, ratelimit@ and expired@ (any domain) show the locked, suspended, too-many-attempts and must-change-password cases.
  * Or open a link with ?demo=owner | manager | sales | admin to start already signed in.
  * ?demo=new signs in as an owner whose restaurant has just been approved and has nothing set up yet (see lib/newAccount.ts).
@@ -45,11 +46,14 @@ function answer(url: string, body?: unknown): unknown {
     if (id.includes('locked')) refuse(423, 'This account is locked after too many wrong passwords.');
     if (id.includes('suspended')) refuse(403, 'This account has been suspended.');
     if (id.includes('ratelimit')) refuse(429, 'Too many attempts. Try again in a few minutes.');
-    const who = (['sales', 'manager', 'admin'] as const).find((r) => id.includes(r)) ?? 'owner';
+    // The sample people sign in as their own role; otherwise the role is picked from a word in the email.
+    const PEOPLE: Record<string, 'owner' | 'manager' | 'sales'> = { kagiso: 'owner', thabo: 'manager', lerato: 'sales' };
+    const who = (PEOPLE[id.split('@')[0]] ?? (['sales', 'manager', 'admin'] as const).find((r) => id.includes(r))) ?? 'owner';
     sessionStorage.setItem('demo_role', who);
     // An expired password signs in, then has to be changed before anything else (the same screen as a first sign-in).
     const firstLogin = id.includes('expired');
-    return { token: 'demo-token', role: ROLES[who], userId: 1, name: 'Thandi Mokoena', email: id || 'demo@easyeats.example', username: id, firstLogin };
+    const NAMES: Record<string, string> = { kagiso: 'Kagiso Mokoena', thabo: 'Thabo Nkosi', lerato: 'Lerato Sales' };
+    return { token: 'demo-token', role: ROLES[who], userId: 1, name: NAMES[id.split('@')[0]] ?? 'Thandi Mokoena', email: id || 'demo@easyeats.example', username: id, firstLogin };
   }
   if (path === '/api/franchises') return storesFor();
   if (path === '/api/users/me') return { firstName: 'Thandi', surname: 'Mokoena', email: 'demo@easyeats.example', companyName: 'EasyEats Demo' };
