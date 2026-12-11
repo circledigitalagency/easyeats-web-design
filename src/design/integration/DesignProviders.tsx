@@ -100,7 +100,10 @@ export default function DesignProviders({ children }: { children: ReactNode }) {
       user,
       endedReason: null,
       signIn: () => Promise.reject(new Error('Sign in is handled by the portal login.')),
-      signOut: async () => logout(),
+      signOut: async () => {
+        logout(); // theirs clears the session and heads for the website...
+        window.location.href = '/login'; // ...we send people to sign-in instead; the last address set wins.
+      },
       // Their session timer listens for these. Counts as activity (FR-137).
       keepAlive: () => window.dispatchEvent(new Event('mousemove')),
       // Settings returns what changed. Keep it so the menu and header show the new name or number.
