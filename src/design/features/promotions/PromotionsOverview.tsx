@@ -136,14 +136,14 @@ export default function PromotionsOverviewView({ storeId }: { storeId: string })
         <Card className="min-w-0">
           <CardTitle title="Top 5 promotions by ROI" subtitle="Which promotions earn back the most" />
           <div className="mt-3 overflow-x-auto">
-            <table className="w-full min-w-[480px] border-collapse text-left text-sm">
+            <table className="w-full border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-line text-ink-muted">
-                  <th className="py-2 pr-3 font-semibold">Promotion</th>
-                  <th className="py-2 pr-3 font-semibold">Type</th>
-                  <th className="py-2 pr-3 font-semibold">Status</th>
-                  <th className="py-2 pr-3 text-right font-semibold">ROI</th>
-                  <th className="py-2 pr-3 text-right font-semibold">Revenue</th>
+                  <th className="py-2 pr-2 font-semibold">Promotion</th>
+                  <th className="py-2 pr-2 font-semibold">Type</th>
+                  <th className="py-2 pr-2 font-semibold">Status</th>
+                  <th className="py-2 pr-2 text-right font-semibold">ROI</th>
+                  <th className="py-2 pr-2 text-right font-semibold">Revenue</th>
                   <th className="py-2 text-right font-semibold">Used</th>
                 </tr>
               </thead>
@@ -152,13 +152,13 @@ export default function PromotionsOverviewView({ storeId }: { storeId: string })
                   const st = STATUS_STYLE[p.status as PromoStatus];
                   return (
                     <tr key={p.name} className="border-b border-line-soft">
-                      <td className="py-3 pr-3 font-semibold">{p.name}</td>
-                      <td className="py-3 pr-3 text-ink-soft">{p.type}</td>
-                      <td className="py-3 pr-3">
+                      <td className="py-3 pr-2 font-semibold">{p.name}</td>
+                      <td className="py-3 pr-2 text-ink-soft whitespace-nowrap">{p.type}</td>
+                      <td className="py-3 pr-2">
                         <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${st?.chip ?? 'bg-st-completed-bg text-st-completed-fg'}`}>{p.status}</span>
                       </td>
-                      <td className={`py-3 pr-3 text-right font-bold tabular-nums ${p.roi < 0 ? 'text-st-declined-accent' : 'text-good'}`}>{p.roi}%</td>
-                      <td className="py-3 pr-3 text-right tabular-nums">{rand(p.revenue)}</td>
+                      <td className={`py-3 pr-2 text-right font-bold tabular-nums ${p.roi < 0 ? 'text-st-declined-accent' : 'text-good'}`}>{p.roi}%</td>
+                      <td className="py-3 pr-2 text-right tabular-nums whitespace-nowrap">{rand(p.revenue)}</td>
                       <td className="py-3 text-right tabular-nums">{n(p.redemptions)}</td>
                     </tr>
                   );
