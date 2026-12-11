@@ -1,8 +1,9 @@
 /**
  * Demo mode, for previews on Netlify where the real backend cannot be reached.
  * Build with VITE_DEMO=true. API calls are answered with sample data and any sign-in works.
- * Sign in with an email containing sales, manager or admin to pick that role (anything else is the owner),
- * or open a link with ?demo=owner | manager | sales | admin to start already signed in.
+ * Sign in with an email containing sales, manager or admin to pick that role (anything else is the owner).
+ * locked@, suspended@, ratelimit@ and expired@ (any domain) show the locked, suspended, too-many-attempts and must-change-password cases.
+ * Or open a link with ?demo=owner | manager | sales | admin to start already signed in.
  * ?demo=new signs in as an owner whose restaurant has just been approved and has nothing set up yet (see lib/newAccount.ts).
  * Off by default: without VITE_DEMO nothing here runs.
  */
@@ -32,14 +33,23 @@ const orders = [
 function answer(url: string, body?: unknown): unknown {
   const path = url.replace(/^https?:\/\/[^/]+/, '').split('?')[0];
   if (path === '/api/auth/login') {
-    // Any password works. The email picks the role: sales@..., manager@..., admin@..., otherwise owner.
+    // Any password works. The email picks the role: sales@..., manager@..., admin@..., otherwise owner. locked@, suspended@, ratelimit@, wrong@ and expired@ show those cases.
     let id = '';
     try {
       id = String((typeof body === 'string' ? JSON.parse(body) : body as { identifier?: string })?.identifier ?? '').toLowerCase();
     } catch { /* keep owner */ }
+    // These sign-ins fail the way the real backend does, so the locked, suspended and wrong-password screens can be seen.
+    const refuse = (status: number, message: string): never => {
+      throw Object.assign(new Error(message), { isAxiosError: true, response: { status, data: { message } } });
+    };
+    if (id.includes('locked')) refuse(423, 'This account is locked after too many wrong passwords.');
+    if (id.includes('suspended')) refuse(403, 'This account has been suspended.');
+    if (id.includes('ratelimit')) refuse(429, 'Too many attempts. Try again in a few minutes.');
     const who = (['sales', 'manager', 'admin'] as const).find((r) => id.includes(r)) ?? 'owner';
     sessionStorage.setItem('demo_role', who);
-    return { token: 'demo-token', role: ROLES[who], userId: 1, name: 'Thandi Mokoena', email: id || 'demo@easyeats.example', username: id, firstLogin: false };
+    // An expired password signs in, then has to be changed before anything else (the same screen as a first sign-in).
+    const firstLogin = id.includes('expired');
+    return { token: 'demo-token', role: ROLES[who], userId: 1, name: 'Thandi Mokoena', email: id || 'demo@easyeats.example', username: id, firstLogin };
   }
   if (path === '/api/franchises') return storesFor();
   if (path === '/api/users/me') return { firstName: 'Thandi', surname: 'Mokoena', email: 'demo@easyeats.example', companyName: 'EasyEats Demo' };
