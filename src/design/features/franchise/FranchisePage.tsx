@@ -106,6 +106,7 @@ export default function FranchisePage({
 				<span className="flex-1" />
 				{canManage && (
 					<Link
+						data-tour="franchise-add"
 						to={dash("/franchise/new")}
 						className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-brand px-5 text-[15px] font-bold text-brand-ink hover:bg-[#D9731A]"
 					>
@@ -345,6 +346,7 @@ function Row({
 							<Glyph name="edit" />
 						</Link>
 						<Link
+							data-tour="franchise-hours"
 							to={dash(`/franchise/${f.id}/hours`)}
 							className={ICON_BTN}
 							aria-label="Edit hours"
