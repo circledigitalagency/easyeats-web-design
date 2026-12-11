@@ -104,18 +104,21 @@ export const DesignActivateOwner = () => withApi('auth', <ActivatePage flow="cod
 
 /** Only for someone signed in with a temporary password. Everyone else goes home. */
 export function DesignChangePassword() {
+  const leave = (to = '/login') => {
+    clearSession();
+    sessionStorage.removeItem('cp_identifier');
+    sessionStorage.removeItem('cp_currentPassword');
+    window.location.href = to;
+  };
   const { user, authReady } = useTheirAuth() as unknown as TheirAuth & { user: { token?: string; firstLogin?: boolean } | null };
   if (!authReady) return null;
   if (!user?.token || !user?.firstLogin) return <Navigate to="/" replace />;
   return withApi(
     'auth',
     <ChangePasswordPage
-      onChanged={() => {
-        clearSession();
-        sessionStorage.removeItem('cp_identifier');
-        sessionStorage.removeItem('cp_currentPassword');
-        window.location.href = '/login';
-      }}
+      onChanged={() => leave()}
+      onBack={() => leave()}
+      onHome={() => leave('/')}
     />,
     ['changeFirstPassword'],
   );

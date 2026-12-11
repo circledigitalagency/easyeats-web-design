@@ -11,8 +11,9 @@ import { AuthError } from '../types';
 /**
  * The first sign-in of an account made with a temporary password. The person has to replace it before going anywhere else.
  * `onChanged` signs them out, so they sign in again with the new password.
+ * `onBack` signs them out and goes back to the sign-in page without changing anything. `onHome` does the same but lands on the website.
  */
-export default function ChangePasswordPage({ onChanged }: { onChanged: () => void }) {
+export default function ChangePasswordPage({ onChanged, onBack, onHome }: { onChanged: () => void; onBack: () => void; onHome: () => void }) {
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [busy, setBusy] = useState(false);
@@ -38,13 +39,13 @@ export default function ChangePasswordPage({ onChanged }: { onChanged: () => voi
 
   if (done)
     return (
-      <AuthLayout title="Password changed" subtitle="Sign in again with your new password." badge={{ icon: 'check', tone: 'good' }}>
+      <AuthLayout onHome={onHome} title="Password changed" subtitle="Sign in again with your new password." badge={{ icon: 'check', tone: 'good' }}>
         <Button onClick={onChanged}>Sign in</Button>
       </AuthLayout>
     );
 
   return (
-    <AuthLayout title="Create your password" subtitle="You signed in with a temporary password. Choose your own before you carry on.">
+    <AuthLayout onHome={onHome} title="Create your password" subtitle="You signed in with a temporary password. Choose your own before you carry on.">
       {error && <Notice>{error}</Notice>}
       <form onSubmit={submit} noValidate className="flex flex-col gap-[18px]">
         <TextField label="New password" type="password" autoComplete="new-password" value={password} onChange={setPassword} />
@@ -52,6 +53,12 @@ export default function ChangePasswordPage({ onChanged }: { onChanged: () => voi
         <PasswordRules rules={rules} />
         <Button type="submit" disabled={!ok || busy}>
           {busy ? 'Saving…' : 'Save password'}
+        </Button>
+        <Button variant="secondary" onClick={onBack} disabled={busy}>
+          Back to sign in
+        </Button>
+        <Button variant="link" onClick={onHome} disabled={busy}>
+          Back to website
         </Button>
       </form>
     </AuthLayout>

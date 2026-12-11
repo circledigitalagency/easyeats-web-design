@@ -9,6 +9,8 @@ interface Props {
 	/** Tinted icon above the title, for outcome screens. */
 	badge?: { icon: IconName; tone: "good" | "warn" | "bad" | "info" };
 	backTo?: string;
+	/** When set, the logo calls this instead of just linking home (used where someone is half signed in and must be signed out first). */
+	onHome?: () => void;
 	children?: ReactNode;
 }
 
@@ -25,6 +27,7 @@ export default function AuthLayout({
 	subtitle,
 	badge,
 	backTo,
+	onHome,
 	children,
 }: Props) {
 	return (
@@ -45,14 +48,19 @@ export default function AuthLayout({
 							"radial-gradient(ellipse at 50% 45%, #000 20%, transparent 72%)",
 					}}
 				/>
-				<div className="relative flex flex-col gap-1.5">
+				<Link
+					to="/"
+					aria-label="EasyEats website"
+					onClick={onHome ? (e) => { e.preventDefault(); onHome(); } : undefined}
+					className="relative flex flex-col gap-1.5 self-start"
+				>
 					<span className="font-display text-[32px] font-extrabold tracking-tight">
 						Easy<span className="text-brand">Eats</span>
 					</span>
 					<span className="text-[11px] uppercase tracking-[0.16em] text-side-label">
 						Vendor Portal
 					</span>
-				</div>
+				</Link>
 				<div className="hidden min-h-0 flex-1 lg:flex">
 					<LiveService />
 				</div>
